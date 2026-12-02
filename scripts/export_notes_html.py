@@ -44,6 +44,7 @@ from export_exam_docx import APEX_TYPES, KEYWORDS_BY_KIND, LANGS, TOKEN
 from courselib import PROFILE_MD, ROOT, add_course_arg, selected_courses
 from selfcheck import parse_samples
 from exam_web import exam_meta, parse_exam
+from skilljar_index import load as skilljar_load, skilljar_body
 
 # Các biến dưới đây trỏ tới khóa đang xuất; use_course() gán lại cho từng khóa.
 COURSE = COURSE_ID = COURSE_DIR = NOTES = OUT = CONFIG = SHORT = FLASH_SRC = None
@@ -279,7 +280,16 @@ def nav_html(depth, crumbs=''):
                if (COURSE_DIR / 'exam-guide.md').exists() else '')
             + (f'<a href="{up}self-assessment.html">🎯 Tự đánh giá</a><a href="{up}samples.html">🧪 Câu mẫu</a>'
                if (NOTES / 'self-assessment.md').exists() else '')
+            + (f'<a href="{up}skilljar.html">🎓 Skilljar</a>' if COURSE_ID in skilljar_courses() else '')
             + f'{crumbs}</nav>')
+
+
+def skilljar_courses():
+    """Id các khóa có path Skilljar trong .claude/skills/skilljar/paths.json (trang skilljar.html)."""
+    try:
+        return set(skilljar_load()[1])
+    except (OSError, ValueError):
+        return set()
 
 
 def page(title, body, depth, crumbs=''):
@@ -1043,6 +1053,9 @@ def build_course():
     samples = parse_samples(COURSE)
     if samples:
         (OUT / 'samples.html').write_text(samples_page(samples), encoding='utf-8')
+    sj = skilljar_body(COURSE_ID, NOTES)
+    if sj:
+        (OUT / 'skilljar.html').write_text(page(f'Tài liệu Skilljar {SHORT}', sj, 0), encoding='utf-8')
 
     # Bản đầy đủ theo chủ đề
     topic_pages = {}

@@ -59,3 +59,24 @@ Quy tắc riêng của khóa này. Quy tắc chung (người học, lệnh, các
 - Mock 20 câu (40 phút) `mock-1` … `mock-6` rải đều trong lịch, dày hơn ở 2 tuần cuối, độ khó tăng dần; full mock 60 câu (105 phút) `full-1`, `full-2` trong tuần cuối trước ngày thi.
 - Ngưỡng sẵn sàng (`pass_score_pct` = 72): < 65% chưa sẵn sàng · 65–71% sát ngưỡng · 72–81% khá · ≥ 82% sẵn sàng.
 - Trước ngày thi 2 tuần: nhắc tải lại Exam Guide PDF, kiểm tra version mới và ngôn ngữ đề khi đăng ký Pearson.
+
+<!-- skilljar:start -->
+
+## Tài liệu Skilljar (prep course)
+
+> Sinh tự động từ `.claude/skills/skilljar/paths.json` bằng `python scripts/skilljar_index.py`, đừng sửa tay. Trạng thái đã đọc và link note xem ở trang web của khóa (`notes/html/skilljar.html`). Tên EN ghi "(suy ra)" là đặt theo slug URL, chưa đối chiếu tiêu đề chính thức.
+
+**Path `p`:** [CCDV-P prep course (日本語) — 8 course = 8 domain](https://anthropic-partners.skilljar.com/path/claude-certified-developer-professional-prep-course-japanese)
+
+| # | Tên tiếng Anh | Tên tiếng Nhật | Link | Quy mô |
+|---|---|---|---|---|
+| 1 | Production Integration, Reliability, and Knowledge Grounding (suy ra) | 本番環境での統合、信頼性、ナレッジグラウンディング | [JA](https://anthropic-partners.skilljar.com/production-integration-reliability-and-knowledge-grounding-japanese) | 2 màn |
+| 2 | Advanced Agent Architecture and Orchestration (suy ra) | 高度なエージェントアーキテクチャとオーケストレーション | [JA](https://anthropic-partners.skilljar.com/advanced-agent-architecture-and-orchestration-japanese) | 12 màn |
+| 3 | Observability and Production Monitoring (suy ra) | オブザーバビリティと本番環境のモニタリング | [JA](https://anthropic-partners.skilljar.com/observability-and-production-monitoring-japanese) | 3 màn |
+| 4 | Evaluation Engineering and Quality Assurance (suy ra) | 評価エンジニアリングと品質保証 | [JA](https://anthropic-partners.skilljar.com/evaluation-engineering-and-quality-assurance-japanese) | 2 màn |
+| 5 | Runtime Guardrails and Production Security (suy ra) | ランタイムガードレールと本番環境のセキュリティ | [JA](https://anthropic-partners.skilljar.com/runtime-guardrails-and-production-security-japanese) | 9 màn |
+| 6 | Advanced Debugging and Incident Response (suy ra) | 高度なデバッグとインシデント対応 | [JA](https://anthropic-partners.skilljar.com/advanced-debugging-and-incident-response-japanese) | 4 màn |
+| 7 | Agent Fleet Operations for Software Delivery (suy ra) | ソフトウェアデリバリーのためのエージェントフリート運用 | [JA](https://anthropic-partners.skilljar.com/agent-fleet-operations-for-software-delivery-japanese) | 8 màn |
+| 8 | Cost and Latency Optimization at Scale (suy ra) | 大規模環境でのコストとレイテンシの最適化 | [JA](https://anthropic-partners.skilljar.com/cost-and-latency-optimization-at-scale-japanese) | 6 màn |
+
+<!-- skilljar:end -->

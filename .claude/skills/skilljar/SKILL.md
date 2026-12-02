@@ -70,7 +70,7 @@ Với `live`: mở tab riêng tới `base + path`, dùng `find`/`javascript_tool
    - `python scripts/check_note.py <note> --screens <số màn trừ CERT>` (PYTHONIOENCODING=utf-8). Lỗi ✗ → sửa (fence thiếu, thiếu mục) rồi chạy lại; cảnh báo JP dài → xem đoạn đó, viết lại bằng lời mình nếu là chép nguyên văn.
    - Đọc lướt phần đáp án checkpoint và các dòng ⚠️; kiểm tra `notes/release-updates.md` không bị trùng dòng / hỏng bảng.
    - Agent báo thiếu màn → đọc bù trong luồng chính hoặc ghi rõ trong note.
-5. **Cập nhật & xuất**: `paths.json` chỉ là danh mục dùng chung — chỉ bổ sung slug / `screens` mới, không ghi trạng thái đọc. Chạy `python scripts/export_notes_html.py --course <id>`. Note Skilljar là **dữ liệu cá nhân** (nội dung khóa học partner, `.gitignore`, sao lưu bằng `scripts/data_sync.py`), không đưa lên repo public.
+5. **Cập nhật & xuất**: `paths.json` chỉ là danh mục dùng chung — chỉ bổ sung slug / `screens` mới, không ghi trạng thái đọc. Chạy `python scripts/export_notes_html.py --course <id>` (dựng luôn trang `notes/html/skilljar.html`: danh sách course + đã đọc/chưa + link note). Có đổi danh mục trong `paths.json` (course mới, tên, slug) → chạy thêm `python scripts/skilljar_index.py` để cập nhật mục "Tài liệu Skilljar" trong `COURSE.md`. Note Skilljar là **dữ liệu cá nhân** (nội dung khóa học partner, `.gitignore`, sao lưu bằng `scripts/data_sync.py`), không đưa lên repo public.
 6. **Báo người học** (ngắn): note (link), số màn, 3–5 điểm thi quan trọng, đáp án đề xuất từng checkpoint (1 dòng), số mục ⚠️ cần đối chiếu docs, nối với ngày học nào trong `schedule.csv`. Gợi ý course tiếp theo (`/skilljar doc <path> tiep`).
 
 ## Ghi chú kỹ thuật

@@ -145,3 +145,23 @@ Lộ trình gợi ý là thi CCDV-F và CCDV-P trước, nên phần lớn kiế
 - Target tăng dần hướng tới `target_mock_pct` = 80: mock-1 55% · mock-2 62% · mock-3 68% · mock-4 72% · full-1 75% (đề xuất, chốt khi replan; mock cuối nên đạt ≥ 80% trước ngày thi).
 - Ngưỡng sẵn sàng (`pass_score_pct` = 72): < 65% chưa sẵn sàng · 65–71% sát ngưỡng · 72–81% khá · ≥ 82% sẵn sàng.
 - Trước ngày thi 2 tuần: đăng ký Pearson (chốt `exam_date`), tải lại Exam Guide kiểm tra version mới, kiểm tra ngôn ngữ đề và điều kiện dự thi.
+
+<!-- skilljar:start -->
+
+## Tài liệu Skilljar (prep course)
+
+> Sinh tự động từ `.claude/skills/skilljar/paths.json` bằng `python scripts/skilljar_index.py`, đừng sửa tay. Trạng thái đã đọc và link note xem ở trang web của khóa (`notes/html/skilljar.html`). Tên EN ghi "(suy ra)" là đặt theo slug URL, chưa đối chiếu tiêu đề chính thức.
+
+**Path `arf`:** [CCAR-F prep courses (日本語) — 7 course Anthropic Academy dùng chung](https://anthropic-partners.skilljar.com/page/claude-certified-architect-foundations-prep-courses-japanese) · bản EN: <https://anthropic-partners.skilljar.com/page/claude-certified-architect-foundations-prep-courses>
+
+| # | Tên tiếng Anh | Tên tiếng Nhật | Link | Quy mô |
+|---|---|---|---|---|
+| 1 | AI Fluency: Framework & Foundations | AI 活用力：フレームワーク&基礎 | [JA](https://anthropic-partners.skilljar.com/ai-fluency-framework-foundations-japanese) · [EN](https://anthropic-partners.skilljar.com/ai-fluency-framework-foundations) | 16 bài |
+| 2 | Building with the Claude API | Claude APIを使った構築 | [JA](https://anthropic-partners.skilljar.com/building-with-the-claude-api-japanese) · [EN](https://anthropic-partners.skilljar.com/claude-with-the-anthropic-api) | 75 bài |
+| 3 | Claude on Google Cloud | Google CloudのVertex AIを使用したClaude | [JA](https://anthropic-partners.skilljar.com/claude-on-google-cloud-japanese) · [EN](https://anthropic-partners.skilljar.com/claude-with-google-vertex) | 75 bài |
+| 4 | Claude Code in Action | Claude Codeを実践する | [JA](https://anthropic-partners.skilljar.com/claude-code-in-action-japanese) · [EN](https://anthropic-partners.skilljar.com/claude-code-in-action) | 10 bài |
+| 5 | Claude 101 | Claude 101（日本語） | [JA](https://anthropic-partners.skilljar.com/claude-101-japanese) · [EN](https://anthropic-partners.skilljar.com/claude-101) | 15 bài |
+| 6 | Claude with Amazon Bedrock | Amazon BedrockでのClaude | [JA](https://anthropic-partners.skilljar.com/claude-with-amazon-bedrock-japanese) · [EN](https://anthropic-partners.skilljar.com/claude-in-amazon-bedrock) | 73 bài |
+| 7 | Introduction to Model Context Protocol | Model Context Protocol入門 | [JA](https://anthropic-partners.skilljar.com/introduction-to-model-context-protocol-japanese) · [EN](https://anthropic-partners.skilljar.com/introduction-to-model-context-protocol) | 11 màn |
+
+<!-- skilljar:end -->

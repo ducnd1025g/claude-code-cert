@@ -57,3 +57,21 @@ Tên skill đầy đủ trong guide hơi khác tên chủ đề rút gọn (vd "
 - Target: mock-1 55% · mock-2 62% · mock-3 68% · mock-4 72% · full-1 75%.
 - Ngưỡng sẵn sàng (`pass_score_pct` = 72): < 65% chưa sẵn sàng · 65–71% sát ngưỡng · 72–81% khá · ≥ 82% sẵn sàng.
 - Trước ngày thi 2 tuần: đăng ký Pearson (chốt `exam_date`), tải lại Exam Guide kiểm tra version mới, kiểm tra ngôn ngữ đề.
+
+<!-- skilljar:start -->
+
+## Tài liệu Skilljar (prep course)
+
+> Sinh tự động từ `.claude/skills/skilljar/paths.json` bằng `python scripts/skilljar_index.py`, đừng sửa tay. Trạng thái đã đọc và link note xem ở trang web của khóa (`notes/html/skilljar.html`). Tên EN ghi "(suy ra)" là đặt theo slug URL, chưa đối chiếu tiêu đề chính thức.
+
+**Path `f`:** [CCDV-F prep course (日本語)](https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations-prep-course-japanese)
+
+| # | Tên tiếng Anh | Tên tiếng Nhật | Link | Quy mô |
+|---|---|---|---|---|
+| 1 | MSO Foundations | MSO Foundations | [JA](https://anthropic-partners.skilljar.com/mso-foundations-japanese) |  |
+| 2 | Production-Grade Prompting, Agents & Tool Use | 本番品質のプロンプティング、エージェント、ツールユース | [JA](https://anthropic-partners.skilljar.com/production-grade-prompting-agents-tool-use-japanese) | 28 màn |
+| 3 | Claude Code, MCP & Integrations | Claude Code、MCP & インテグレーション | [JA](https://anthropic-partners.skilljar.com/claude-code-mcp-integration-japanese) | 22 màn |
+| 4 | Production Engineering, Evals & Security | 本番運用エンジニアリング、エバル、セキュリティ | [JA](https://anthropic-partners.skilljar.com/production-engineering-evals-security-japanese) | 22 màn |
+| 5 | Accelerators & IP Contribution | アクセラレーターとIPコントリビューション | [JA](https://anthropic-partners.skilljar.com/accelerators-ip-contribution-japanese) | 24 màn |
+
+<!-- skilljar:end -->
