@@ -1,0 +1,37 @@
+name: Nhắc học Claude Certified qua Slack (repo dữ liệu cá nhân)
+
+# Workflow này nằm trong REPO DỮ LIỆU PRIVATE của bạn (tạo bằng: python scripts/data_sync.py reminder slack).
+# Nó lấy code từ repo khung public {{APP_REPO}}, chép dữ liệu học của bạn (learner.json, plan, progress) đè lên,
+# rồi gửi tin nhắc buổi sáng. Dữ liệu chỉ được đọc trong runner, không đi đâu khác ngoài tin nhắn gửi cho bạn.
+on:
+  schedule:
+    # 00:50 UTC = 09:50 giờ Nhật; GitHub hay chạy trễ vài phút nên đặt sớm. Đổi theo múi giờ của bạn.
+    - cron: '50 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  remind:
+    runs-on: windows-latest
+    steps:
+      - name: Lấy code repo khung (public)
+        uses: actions/checkout@v5
+        with:
+          repository: {{APP_REPO}}
+          path: app
+      - name: Lấy dữ liệu học (repo này)
+        uses: actions/checkout@v5
+        with:
+          path: data
+      - name: Ghép dữ liệu vào code
+        shell: powershell
+        run: |
+          Get-ChildItem data -Force | Where-Object { $_.Name -notin '.git', '.github' } |
+            ForEach-Object { Copy-Item $_.FullName -Destination app -Recurse -Force }
+      - name: Gửi tin nhắc qua Slack
+        shell: powershell
+        working-directory: app
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          if (-not $env:SLACK_WEBHOOK_URL) { 'Chưa cấu hình secret SLACK_WEBHOOK_URL — bỏ qua.'; exit 0 }
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/send-slack.ps1

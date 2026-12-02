@@ -1,0 +1,40 @@
+{
+  "_doc": "Danh mục khóa học (dùng chung, có trong git). Trạng thái, ngày bắt đầu, ngày thi, quỹ phút, ngôn ngữ của từng người học nằm trong learner.json (cá nhân, gitignore; tạo bằng scripts/learner.py init, sửa bằng /hoso). learner_defaults là giá trị khởi tạo cho người mới. Thêm khóa mới: /khoa them <id>.",
+  "learner_defaults": {
+    "timezone": "Asia/Tokyo",
+    "weekday_minutes": 45,
+    "weekend_minutes": 90,
+    "weekday_cap": 75,
+    "weekend_cap": 135,
+    "reminder_time": "21:00",
+    "constraints": [],
+    "languages": {
+      "lesson": "vi",
+      "quiz": "en",
+      "flashcard": "vi"
+    },
+    "daily_cap_note": "Quỹ thường lệ weekday_minutes/weekend_minutes; replan được nới tới trần weekday_cap/weekend_cap. Status chỉ cảnh báo khi tổng phút mọi khóa vượt trần."
+  },
+  "courses": [
+    {
+      "id": "ccdv-f",
+      "dir": "courses/ccdv-f",
+      "order": 1
+    },
+    {
+      "id": "ccdv-p",
+      "dir": "courses/ccdv-p",
+      "order": 2
+    },
+    {
+      "id": "ccar-f",
+      "dir": "courses/ccar-f",
+      "order": 3
+    },
+    {
+      "id": "ccar-p",
+      "dir": "courses/ccar-p",
+      "order": 4
+    }
+  ]
+}

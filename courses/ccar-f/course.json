@@ -1,0 +1,201 @@
+{
+  "id": "ccar-f",
+  "aliases": [
+    "arf",
+    "ccarf"
+  ],
+  "exam_name": "Claude Certified Architect – Foundations (CCAR-F)",
+  "exam_short": "CCAR-F",
+  "xlsx": "Lich-hoc-CCARF.xlsx",
+  "flashcard_groups": [
+    "Agentic Loop & SDK",
+    "Multi-Agent Orchestration",
+    "Hooks & Enforcement",
+    "Tool Design & tool_choice",
+    "MCP Config & Errors",
+    "CLAUDE.md, Rules & Skills",
+    "Plan Mode & CLI/CI",
+    "Prompting & Few-Shot",
+    "Structured Output & Validation",
+    "Batches & Review Architecture",
+    "Context & Sessions",
+    "Escalation, HITL & Provenance"
+  ],
+  "exam_guide": "exam-guide.md",
+  "exam_guide_url": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
+  "exam_format": {
+    "scored_questions": 60,
+    "unscored_questions": null,
+    "total_questions": 60,
+    "time_minutes": 120,
+    "pass_scaled": 720,
+    "pass_score_pct": 72,
+    "pass_note": "Điểm đậu là scaled 720 (thang 100–1000); 72% chỉ là quy đổi gần đúng để so điểm luyện tập",
+    "item_format": "Multiple-choice và multiple-response; mỗi câu ghi rõ số đáp án cần chọn",
+    "structure": "4 scenario chọn ngẫu nhiên từ bank 6 scenario",
+    "release": "Exam Guide v1.1 (hiệu lực từ 2026-11)",
+    "fee": "125 USD",
+    "validity_months": 12,
+    "official_language": "en",
+    "verified": true,
+    "verified_date": "2026-12-02",
+    "source": "PDF chính thức Claude Certification Program (CDN Skilljar): https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf ;"
+  },
+  "sections": {
+    "ARCH": {
+      "no": 1,
+      "name": "Agentic Architecture & Orchestration",
+      "weight": 27
+    },
+    "TOOL": {
+      "no": 2,
+      "name": "Tool Design & MCP Integration",
+      "weight": 18
+    },
+    "CODE": {
+      "no": 3,
+      "name": "Claude Code Configuration & Workflows",
+      "weight": 20
+    },
+    "PROMPT": {
+      "no": 4,
+      "name": "Prompt Engineering & Structured Output",
+      "weight": 20
+    },
+    "CTX": {
+      "no": 5,
+      "name": "Context Management & Reliability",
+      "weight": 15
+    }
+  },
+  "section_weights": {
+    "ARCH": 27,
+    "TOOL": 18,
+    "CODE": 20,
+    "PROMPT": 20,
+    "CTX": 15
+  },
+  "topics": [
+    [
+      "Agentic Loop & stop_reason",
+      "ARCH"
+    ],
+    [
+      "Coordinator-Subagent Orchestration",
+      "ARCH"
+    ],
+    [
+      "Subagent Invocation & Context Passing",
+      "ARCH"
+    ],
+    [
+      "Workflow Enforcement & Handoff",
+      "ARCH"
+    ],
+    [
+      "Agent SDK Hooks",
+      "ARCH"
+    ],
+    [
+      "Task Decomposition Strategy",
+      "ARCH"
+    ],
+    [
+      "Session Resume & Fork",
+      "ARCH"
+    ],
+    [
+      "Tool Interface Descriptions",
+      "TOOL"
+    ],
+    [
+      "MCP Structured Error Responses",
+      "TOOL"
+    ],
+    [
+      "Tool Distribution & tool_choice",
+      "TOOL"
+    ],
+    [
+      "MCP Server Integration",
+      "TOOL"
+    ],
+    [
+      "Built-in Tool Selection",
+      "TOOL"
+    ],
+    [
+      "CLAUDE.md Hierarchy & Modularity",
+      "CODE"
+    ],
+    [
+      "Slash Commands & Skills",
+      "CODE"
+    ],
+    [
+      "Path-Specific Rules",
+      "CODE"
+    ],
+    [
+      "Plan Mode vs Direct Execution",
+      "CODE"
+    ],
+    [
+      "Iterative Refinement Techniques",
+      "CODE"
+    ],
+    [
+      "Claude Code in CI/CD",
+      "CODE"
+    ],
+    [
+      "Explicit Criteria & False Positives",
+      "PROMPT"
+    ],
+    [
+      "Few-Shot Prompting",
+      "PROMPT"
+    ],
+    [
+      "Structured Output via tool_use",
+      "PROMPT"
+    ],
+    [
+      "Validation, Retry & Feedback Loops",
+      "PROMPT"
+    ],
+    [
+      "Message Batches Strategy",
+      "PROMPT"
+    ],
+    [
+      "Multi-Instance & Multi-Pass Review",
+      "PROMPT"
+    ],
+    [
+      "Long-Conversation Context Preservation",
+      "CTX"
+    ],
+    [
+      "Escalation & Ambiguity Resolution",
+      "CTX"
+    ],
+    [
+      "Multi-Agent Error Propagation",
+      "CTX"
+    ],
+    [
+      "Large Codebase Context Management",
+      "CTX"
+    ],
+    [
+      "Human Review & Confidence Calibration",
+      "CTX"
+    ],
+    [
+      "Provenance & Multi-Source Synthesis",
+      "CTX"
+    ]
+  ],
+  "target_mock_pct": 80
+}

@@ -1,0 +1,32 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(python3 \"$CLAUDE_PROJECT_DIR/scripts/learner.py\" init --quiet || python \"$CLAUDE_PROJECT_DIR/scripts/learner.py\" init --quiet) >/dev/null 2>&1; (powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/scripts/status.ps1\" -Hook 2>/dev/null || pwsh -NoProfile -File \"$CLAUDE_PROJECT_DIR/scripts/status.ps1\" -Hook 2>/dev/null) || true",
+            "timeout": 30,
+            "statusMessage": "Đang kiểm tra tiến độ các khóa ôn thi..."
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/notes_server.py\" --ensure 2>/dev/null || python \"$CLAUDE_PROJECT_DIR/scripts/notes_server.py\" --ensure 2>/dev/null || true",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/scripts/reminder.ps1\" 2>/dev/null || true",
+            "timeout": 150,
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}

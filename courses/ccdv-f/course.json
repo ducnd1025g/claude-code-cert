@@ -1,0 +1,193 @@
+{
+  "id": "ccdv-f",
+  "aliases": [
+    "f",
+    "found",
+    "ccdvf"
+  ],
+  "exam_name": "Claude Certified Developer – Foundations (CCDV-F)",
+  "exam_short": "CCDV-F",
+  "xlsx": "Lich-hoc-CCDVF.xlsx",
+  "flashcard_groups": [
+    "Messages API & Streaming",
+    "Integration & Config",
+    "Tools & MCP",
+    "Agents & SDK",
+    "Claude Code",
+    "Prompt & Context",
+    "Structured Output & Grounding",
+    "Model & Cost",
+    "Eval & Debugging",
+    "Security"
+  ],
+  "exam_guide": "exam-guide.md",
+  "exam_guide_url": "https://anthropic-partners.skilljar.com/page/partner-certifications",
+  "exam_format": {
+    "scored_questions": 60,
+    "unscored_questions": 10,
+    "total_questions": 70,
+    "time_minutes": 120,
+    "pass_scaled": 720,
+    "pass_score_pct": 72,
+    "pass_note": "Điểm đậu là scaled 720/1000; 72% chỉ là quy đổi gần đúng để so điểm luyện tập",
+    "item_format": "Scenario-based multiple-choice; mỗi câu ghi rõ số đáp án cần chọn (có câu chọn nhiều)",
+    "release": "Exam Guide v1.1 (hiệu lực từ 2026-12-07)",
+    "fee": "125 USD",
+    "validity_months": 12,
+    "official_language": "en",
+    "verified": true,
+    "verified_date": "2026-11-30",
+    "source": "PDF chính thức Claude Certification Program (CDN của Skilljar)"
+  },
+  "sections": {
+    "AGENT": {
+      "no": 1,
+      "name": "Agents and Workflows",
+      "weight": 17
+    },
+    "APP": {
+      "no": 2,
+      "name": "Applications and Integration",
+      "weight": 20
+    },
+    "CC": {
+      "no": 3,
+      "name": "Claude Code",
+      "weight": 8
+    },
+    "EVAL": {
+      "no": 4,
+      "name": "Eval, Testing, and Debugging",
+      "weight": 10
+    },
+    "MODEL": {
+      "no": 5,
+      "name": "Model Selection and Optimization",
+      "weight": 12
+    },
+    "PROMPT": {
+      "no": 6,
+      "name": "Prompt and Context Engineering",
+      "weight": 15
+    },
+    "SEC": {
+      "no": 7,
+      "name": "Security and Safety",
+      "weight": 8
+    },
+    "TOOL": {
+      "no": 8,
+      "name": "Tools and MCP",
+      "weight": 10
+    }
+  },
+  "section_weights": {
+    "AGENT": 17,
+    "APP": 20,
+    "CC": 8,
+    "EVAL": 10,
+    "MODEL": 12,
+    "PROMPT": 15,
+    "SEC": 8,
+    "TOOL": 10
+  },
+  "topics": [
+    [
+      "Architecture & Runtime Selection",
+      "AGENT"
+    ],
+    [
+      "Agent SDK & Hooks",
+      "AGENT"
+    ],
+    [
+      "Agent Pattern Diagnosis",
+      "AGENT"
+    ],
+    [
+      "Messages API Mechanics",
+      "APP"
+    ],
+    [
+      "Application Boundary & Surfaces",
+      "APP"
+    ],
+    [
+      "Configuration & SDLC Integration",
+      "APP"
+    ],
+    [
+      "Integration Resilience",
+      "APP"
+    ],
+    [
+      "Claude Code Operation",
+      "CC"
+    ],
+    [
+      "Claude Code Customization & Extension",
+      "CC"
+    ],
+    [
+      "Evaluation Design",
+      "EVAL"
+    ],
+    [
+      "Failure-Mode Diagnosis",
+      "EVAL"
+    ],
+    [
+      "Generation Mechanics & Model Options",
+      "MODEL"
+    ],
+    [
+      "Model Tier Selection & Release Planning",
+      "MODEL"
+    ],
+    [
+      "Cost Diagnosis & Optimization",
+      "MODEL"
+    ],
+    [
+      "Context Management for Long Sessions",
+      "PROMPT"
+    ],
+    [
+      "Prompt Revision",
+      "PROMPT"
+    ],
+    [
+      "Structured Output & Defensive Parsing",
+      "PROMPT"
+    ],
+    [
+      "Grounding & Source Citation",
+      "PROMPT"
+    ],
+    [
+      "Prompt Injection & Jailbreak Defense",
+      "SEC"
+    ],
+    [
+      "Deterministic Guardrails & Least Privilege",
+      "SEC"
+    ],
+    [
+      "API Key & Credential Handling",
+      "SEC"
+    ],
+    [
+      "Tool Design & Response Shaping",
+      "TOOL"
+    ],
+    [
+      "MCP Server Development",
+      "TOOL"
+    ],
+    [
+      "Capability Mechanism Selection",
+      "TOOL"
+    ]
+  ],
+  "target_mock_pct": 80
+}

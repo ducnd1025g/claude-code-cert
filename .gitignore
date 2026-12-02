@@ -1,0 +1,49 @@
+# Thông tin xác thực LINE / Slack — không bao giờ đưa lên GitHub
+.line-secret.json
+.slack-secret.json
+
+# ---------- Dữ liệu cá nhân của người học: không đưa lên GitHub ----------
+# Người clone repo lần đầu nhận mọi khóa ở trạng thái khởi tạo; hook SessionStart
+# (scripts/learner.py init) tự tạo lại các file trống còn thiếu.
+learner.json
+learner.md
+courses/*/plan/
+courses/*/progress/
+courses/*/exams/
+courses/*/reports/
+courses/*/flashcards/
+# Bài học, sổ bẫy, tự đánh giá, note Skilljar (nội dung khóa học partner, mỗi người tự đọc bằng /skilljar) là cá nhân.
+# Chỉ danh sách tính năng beta / mới (release-updates.md) là tài liệu chung.
+courses/*/notes/*
+!courses/*/notes/release-updates.md
+# PDF Exam Guide thuộc bản quyền Anthropic: repo chỉ ghi link Skilljar (course.json → exam_guide_url).
+# Ai tải PDF về để đọc thì để ở docs/ — cá nhân, không commit.
+courses/*/docs/
+# Repo dữ liệu cá nhân (scripts/data_sync.py) và workflow nhắc học của nó
+.data-git/
+.data-git.tmp/
+.github/workflows/data-*.yml
+
+# File Excel tạo lại từ dữ liệu (scripts/export_schedule_xlsx.py)
+courses/*/Lich-hoc-*.xlsx
+
+# Tài liệu HTML tạo lại từ notes/ (scripts/export_notes_html.py)
+courses/*/notes/html/
+
+# Cổng tổng hợp các khóa (scripts/export_notes_html.py)
+courses/index.html
+
+# Log các job chạy từ trang web (scripts/notes_server.py) và cache
+.cache/
+*.log
+
+# Cấu hình editor cá nhân
+.vscode/
+.idea/
+
+# Bản thuyết trình
+*.pptx
+~$*
+
+# Python cache
+__pycache__/

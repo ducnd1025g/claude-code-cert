@@ -1,0 +1,307 @@
+{
+  "_doc": "Danh mục learning path Skilljar → khóa trong repo (dùng chung): slug, tên file note, số màn. Không ghi trạng thái đọc cá nhân — đã đọc = có file note trong courses/<id>/notes/ (gitignore, sao lưu bằng scripts/data_sync.py).",
+  "base": "https://anthropic-partners.skilljar.com",
+  "catalog": "/page/claude-certification-exam-prep-courses",
+  "paths": [
+    {
+      "key": "f",
+      "course": "ccdv-f",
+      "title": "CCDV-F prep course (日本語)",
+      "path": "/path/claude-certified-developer-foundations-prep-course-japanese",
+      "note_prefix": "skilljar-ccdvf-",
+      "courses": [
+        {
+          "no": 1,
+          "slug": "mso-foundations-japanese",
+          "note": "skilljar-ccdvf-mso-foundations.md"
+        },
+        {
+          "no": 2,
+          "slug": "production-grade-prompting-agents-tool-use-japanese",
+          "note": "skilljar-ccdvf-prompting-agents-tool-use.md",
+          "screens": 28
+        },
+        {
+          "no": 3,
+          "slug": "claude-code-mcp-integration-japanese",
+          "note": "skilljar-ccdvf-claude-code-mcp.md",
+          "screens": 22
+        },
+        {
+          "no": 4,
+          "slug": "production-engineering-evals-security-japanese",
+          "note": "skilljar-ccdvf-prod-evals-security.md",
+          "screens": 22
+        },
+        {
+          "no": 5,
+          "slug": "accelerators-ip-contribution-japanese",
+          "note": "skilljar-ccdvf-accelerators-ip.md",
+          "screens": 24
+        }
+      ]
+    },
+    {
+      "key": "p",
+      "course": "ccdv-p",
+      "title": "CCDV-P prep course (日本語) — 8 course = 8 domain",
+      "path": "/path/claude-certified-developer-professional-prep-course-japanese",
+      "note_prefix": "skilljar-ccdvp-",
+      "courses": [
+        {
+          "no": 1,
+          "slug": "production-integration-reliability-and-knowledge-grounding-japanese",
+          "title_ja": "本番環境での統合、信頼性、ナレッジグラウンディング",
+          "minutes": 13,
+          "note": "skilljar-ccdvp-integration-grounding.md",
+          "screens": 2,
+          "format": "html-lessons (không phải SCORM)"
+        },
+        {
+          "no": 2,
+          "slug": "advanced-agent-architecture-and-orchestration-japanese",
+          "title_ja": "高度なエージェントアーキテクチャとオーケストレーション",
+          "minutes": 109,
+          "note": "skilljar-ccdvp-agent-architecture.md",
+          "screens": 12,
+          "format": "html-lessons (không phải SCORM)",
+          "gaps": "489417 code tool_use/tool runner, 489424 JSON hook settings, widget 489421/489423 bị bộ lọc chặn"
+        },
+        {
+          "no": 3,
+          "slug": "observability-and-production-monitoring-japanese",
+          "title_ja": "オブザーバビリティと本番環境のモニタリング",
+          "minutes": 29,
+          "note": "skilljar-ccdvp-observability.md",
+          "screens": 3,
+          "format": "html-lessons (không phải SCORM)",
+          "gaps": "bài 2: 1 đoạn script Python phát hiện control band bị bộ lọc chặn"
+        },
+        {
+          "no": 4,
+          "slug": "evaluation-engineering-and-quality-assurance-japanese",
+          "title_ja": "評価エンジニアリングと品質保証",
+          "minutes": 14,
+          "note": "skilljar-ccdvp-evaluation.md",
+          "screens": 2,
+          "format": "html-lessons (không phải SCORM)",
+          "gaps": "bài 1: workflow agent-evals.yml, evals/check.sh, đầu log_bodies.py bị bộ lọc chặn"
+        },
+        {
+          "no": 5,
+          "slug": "runtime-guardrails-and-production-security-japanese",
+          "title_ja": "ランタイムガードレールと本番環境のセキュリティ",
+          "minutes": 79,
+          "note": "skilljar-ccdvp-guardrails-security.md",
+          "screens": 9,
+          "format": "html-lessons (không phải SCORM)",
+          "gaps": "489433 thân release-gate.sh bị bộ lọc chặn; widget bài 9; companion Word/PDF bài 7 không tải"
+        },
+        {
+          "no": 6,
+          "slug": "advanced-debugging-and-incident-response-japanese",
+          "title_ja": "高度なデバッグとインシデント対応",
+          "minutes": 40,
+          "note": "skilljar-ccdvp-debugging-incident.md",
+          "screens": 4,
+          "format": "html-lessons (không phải SCORM)",
+          "gaps": "ảnh Slack/Cowork không có text; mô phỏng Slack bài 2 thu gọn một phần"
+        },
+        {
+          "no": 7,
+          "slug": "agent-fleet-operations-for-software-delivery-japanese",
+          "title_ja": "ソフトウェアデリバリーのためのエージェントフリート運用",
+          "minutes": 52,
+          "note": "skilljar-ccdvp-fleet-ops.md",
+          "screens": 8,
+          "format": "html-lessons (không phải SCORM)",
+          "gaps": "video bài 4-6; widget bài 7 chỉ trạng thái Pluto; bài tập bài 8 chỉ bước 1"
+        },
+        {
+          "no": 8,
+          "slug": "cost-and-latency-optimization-at-scale-japanese",
+          "title_ja": "大規模環境でのコストとレイテンシの最適化",
+          "minutes": 58,
+          "note": "skilljar-ccdvp-cost-latency.md",
+          "screens": 6,
+          "format": "html-lessons (không phải SCORM)",
+          "gaps": "video 5/6 bài; bài tập tương tác chỉ đọc được mục 1"
+        }
+      ],
+      "_slugs_verified": "2026-11-30",
+      "path_enrolled": "8/8 course đã đăng ký 2026-11-30",
+      "_live_note": "2026-11-30: trang path hiện nút 「登録 | 無料」 cấp path → chưa đăng ký path; thứ tự 'no' theo thứ tự hiển thị trên trang"
+    },
+    {
+      "key": "ccar-p",
+      "course": "ccar-p",
+      "title": "CCAR-P prep course (日本語)",
+      "path": "/path/claude-certified-architect-professional-prep-course-japanese",
+      "note_prefix": "skilljar-ccar-p-",
+      "courses": [
+        {
+          "no": 1,
+          "slug": "claude-platform-solution-design-japanese",
+          "note": "skilljar-ccar-p-m1.md",
+          "title_ja": "Claudeプラットフォームとソリューション設計",
+          "alt_en": {
+            "url": "/claude-platform-solution-design",
+            "title": "Claude Platform & Solution Design",
+            "status": "read (2026-11-30)",
+            "scorm": "/claude-platform-solution-design/486647/scorm/2gvs1pi0tq0sq",
+            "screens": 34,
+            "chars": 156113,
+            "checkpoints": "S04 S06 S09 S10 S15 S18 S23 S30 S31; exercise S20 S27"
+          },
+          "screens": 34,
+          "read_from": "alt_en"
+        },
+        {
+          "no": 2,
+          "slug": "enterprise-integration-production-japanese",
+          "note": "skilljar-ccar-p-m2.md",
+          "title_ja": "エンタープライズ統合と本番運用"
+        },
+        {
+          "no": 3,
+          "slug": "responsible-ai-safety-risk-for-architects-japanese",
+          "note": "skilljar-ccar-p-m3.md",
+          "title_ja": "責任あるAI、安全性、リスク"
+        },
+        {
+          "no": 4,
+          "slug": "stake-holder-engagement-lifecycle-gtm-japanese",
+          "note": "skilljar-ccar-p-m4.md",
+          "title_ja": "ステークホルダーエンゲージメント、ライフサイクル、Go-to-Market"
+        },
+        {
+          "no": 5,
+          "slug": "team-enablement-and-operational-productivity-japanese",
+          "note": "skilljar-ccar-p-m5.md",
+          "title_ja": "チームイネーブルメントと運用面の生産性"
+        }
+      ],
+      "_slugs_verified": "2026-11-30",
+      "_live_note": "2026-11-30: path hiển thị 5 course; M1 bản JA báo 'not available to you' dù có nhãn Complete; bản EN /claude-platform-solution-design mở được (chưa đăng ký)"
+    },
+    {
+      "key": "arf",
+      "course": "ccar-f",
+      "title": "CCAR-F prep courses (日本語) — 7 course Anthropic Academy dùng chung",
+      "path": "/page/claude-certified-architect-foundations-prep-courses-japanese",
+      "note_prefix": "skilljar-ccarf-",
+      "courses": [
+        {
+          "no": 1,
+          "slug": "ai-fluency-framework-foundations-japanese",
+          "title_ja": "AI 活用力：フレームワーク&基礎",
+          "title_en": "AI Fluency: Framework & Foundations",
+          "note": "skilljar-ccarf-ai-fluency.md",
+          "priority": "thấp — nền chung, không có domain riêng",
+          "lessons": 16,
+          "format": "html-lessons (không phải SCORM)"
+        },
+        {
+          "no": 2,
+          "slug": "building-with-the-claude-api-japanese",
+          "title_ja": "Claude APIを使った構築",
+          "title_en": "Building with the Claude API",
+          "note": null,
+          "priority": "cao — ARCH/TOOL/PROMPT (tool use, agent loop, structured output, batches)",
+          "lessons": 75,
+          "format": "html-lessons (không phải SCORM)",
+          "parts": [
+            {
+              "part": 1,
+              "lessons": "1–22 (488231…488317): API cơ bản, prompt eval, prompt engineering",
+              "note": "skilljar-ccarf-claude-api-1.md",
+              "status": "enrolled"
+            },
+            {
+              "part": 2,
+              "lessons": "23–51 (488256…488319): tool use, RAG, tính năng Claude (thinking, caching, citations, files)",
+              "note": "skilljar-ccarf-claude-api-2.md",
+              "status": "enrolled"
+            },
+            {
+              "part": 3,
+              "lessons": "52–75 (488288…488322): MCP, Claude Code, agents & workflows, final",
+              "note": "skilljar-ccarf-claude-api-3.md",
+              "status": "enrolled"
+            }
+          ]
+        },
+        {
+          "no": 3,
+          "slug": "claude-on-google-cloud-japanese",
+          "title_ja": "Google CloudのVertex AIを使用したClaude",
+          "title_en": "Claude on Google Cloud",
+          "note": "skilljar-ccarf-google-cloud.md",
+          "priority": "thấp — cấu hình cloud provider là out-of-scope; trùng phần API",
+          "lessons": 75,
+          "format": "html-lessons (không phải SCORM)",
+          "read_mode": "diff vs course 2 (Claude API): đọc đầy đủ bài khác biệt (cloud setup/auth/feature support), bài trùng chỉ ghi khác biệt"
+        },
+        {
+          "no": 4,
+          "slug": "claude-code-in-action-japanese",
+          "title_ja": "Claude Codeを実践する",
+          "title_en": "Claude Code in Action",
+          "note": "skilljar-ccarf-claude-code-in-action.md",
+          "priority": "cao — CODE/CTX (CLAUDE.md, skills, hooks, plan mode, CI)",
+          "lessons": 10,
+          "format": "html-lessons (không phải SCORM)"
+        },
+        {
+          "no": 5,
+          "slug": "claude-101-japanese",
+          "title_ja": "Claude 101（日本語）",
+          "title_en": "Claude 101",
+          "note": "skilljar-ccarf-claude-101.md",
+          "priority": "thấp — dùng Claude hằng ngày",
+          "lessons": 15,
+          "format": "html-lessons (không phải SCORM)"
+        },
+        {
+          "no": 6,
+          "slug": "claude-with-amazon-bedrock-japanese",
+          "title_ja": "Amazon BedrockでのClaude",
+          "title_en": "Claude with Amazon Bedrock",
+          "note": "skilljar-ccarf-bedrock.md",
+          "priority": "thấp — cấu hình cloud provider là out-of-scope; trùng phần API",
+          "lessons": 73,
+          "format": "html-lessons (không phải SCORM)",
+          "read_mode": "diff vs course 2 (Claude API): đọc đầy đủ bài khác biệt (cloud setup/auth/feature support), bài trùng chỉ ghi khác biệt"
+        },
+        {
+          "no": 7,
+          "slug": "introduction-to-model-context-protocol-japanese",
+          "title_ja": "Model Context Protocol入門",
+          "title_en": "Introduction to Model Context Protocol",
+          "note": "skilljar-ccarf-mcp-intro.md",
+          "priority": "cao — TOOL (MCP tools/resources/prompts)",
+          "lessons": 11,
+          "format": "html-lessons (không phải SCORM)",
+          "screens": 11,
+          "gaps": "bài 10 'MCPに関する最終評価' (7 câu) chỉ hiện sau khi bấm Start → không đọc; 3 sơ đồ ảnh"
+        }
+      ],
+      "_slugs_verified": true,
+      "_live_note": "2026-12-02: trang prep CCAR-F là /page/ liệt kê 7 course chung (không phải path riêng); cả 7 bản JA đều hiện 登録 | 無料 / Register | FREE → chưa đăng ký. Bản EN: /ai-fluency-framework-foundations, /claude-with-the-anthropic-api, /claude-with-google-vertex, /claude-code-in-action, /claude-101, /claude-in-amazon-bedrock, /introduction-to-model-context-protocol.",
+      "path_en": "/page/claude-certified-architect-foundations-prep-courses",
+      "course_url": "base/<slug> (trang /page/ không phải learning path, nên KHÔNG ghép path + slug)",
+      "path_enrolled": "7/7 course đã đăng ký 2026-12-02 (người học cho phép trong chat)",
+      "read_order": [
+        7,
+        4,
+        "2.1",
+        "2.2",
+        "2.3",
+        1,
+        5,
+        3,
+        6
+      ]
+    }
+  ]
+}

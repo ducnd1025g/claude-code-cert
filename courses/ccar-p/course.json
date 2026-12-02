@@ -1,0 +1,248 @@
+{
+  "id": "ccar-p",
+  "aliases": [
+    "arp",
+    "ccarp"
+  ],
+  "exam_name": "Claude Certified Architect – Professional (CCAR-P)",
+  "exam_short": "CCAR-P",
+  "xlsx": "Lich-hoc-CCARP.xlsx",
+  "flashcard_groups": [
+    "Architecture & Delegation",
+    "Deployment Surfaces & Runtimes",
+    "Models & Prompting",
+    "Context & Caching",
+    "Tools, MCP & Access",
+    "Retrieval, Reliability & Observability",
+    "Eval Design & Judge",
+    "Debugging, Cost & Migration",
+    "Guardrails, Injection & HITL",
+    "Compliance, Risk & Bias",
+    "Stakeholders & Handoff",
+    "Claude Code & Team Enablement"
+  ],
+  "exam_guide": "exam-guide.md",
+  "exam_guide_url": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+  "exam_format": {
+    "scored_questions": 60,
+    "unscored_questions": 10,
+    "total_questions": 70,
+    "time_minutes": 120,
+    "pass_scaled": 720,
+    "pass_score_pct": 72,
+    "pass_note": "Điểm đậu là scaled 720/1000; 72% chỉ là quy đổi gần đúng để so điểm luyện tập",
+    "item_format": "Scenario-based multiple-choice; mỗi câu ghi rõ số đáp án cần chọn (có câu chọn nhiều)",
+    "release": "Exam Guide v1.1 (hiệu lực từ 2026-12-07)",
+    "fee": "175 USD",
+    "validity_months": 12,
+    "official_language": "en",
+    "verified": true,
+    "verified_date": "2026-11-30",
+    "source": "PDF chính thức Claude Certification Program (CDN của Skilljar): https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf ;"
+  },
+  "sections": {
+    "DESIGN": {
+      "no": 1,
+      "name": "Solution Design and Architecture",
+      "weight": 18
+    },
+    "PROMPT": {
+      "no": 2,
+      "name": "Claude Models, Prompting, and Context Engineering",
+      "weight": 13
+    },
+    "INTG": {
+      "no": 3,
+      "name": "Integration",
+      "weight": 21
+    },
+    "EVAL": {
+      "no": 4,
+      "name": "Evaluation, Testing, and Optimization",
+      "weight": 17
+    },
+    "GOV": {
+      "no": 5,
+      "name": "Governance, Safety, and Risk Management",
+      "weight": 16
+    },
+    "STAKE": {
+      "no": 6,
+      "name": "Stakeholder Communication and Lifecycle Management",
+      "weight": 7
+    },
+    "DEVX": {
+      "no": 7,
+      "name": "Developer Productivity and Operational Enablement",
+      "weight": 8
+    }
+  },
+  "section_weights": {
+    "DESIGN": 18,
+    "PROMPT": 13,
+    "INTG": 21,
+    "EVAL": 17,
+    "GOV": 16,
+    "STAKE": 7,
+    "DEVX": 8
+  },
+  "topics": [
+    [
+      "Task Delegation: Claude vs Humans",
+      "DESIGN"
+    ],
+    [
+      "End-to-End Architecture Evaluation",
+      "DESIGN"
+    ],
+    [
+      "Architectural Pattern Selection",
+      "DESIGN"
+    ],
+    [
+      "Orchestrator & Subagent Decomposition",
+      "DESIGN"
+    ],
+    [
+      "Value-Based Architectural Decisions",
+      "DESIGN"
+    ],
+    [
+      "Deployment Surface & Agent Runtime Selection",
+      "DESIGN"
+    ],
+    [
+      "Model Tier Selection",
+      "PROMPT"
+    ],
+    [
+      "System Prompt Diagnosis & Revision",
+      "PROMPT"
+    ],
+    [
+      "Prompting Technique Selection",
+      "PROMPT"
+    ],
+    [
+      "Context Composition & Token Economics",
+      "PROMPT"
+    ],
+    [
+      "Cache Breakpoints & Reusable Packaging",
+      "PROMPT"
+    ],
+    [
+      "Reasoning Effort & Context Lifecycle",
+      "PROMPT"
+    ],
+    [
+      "Least-Privilege Tool Configuration",
+      "INTG"
+    ],
+    [
+      "Authentication & Authorization Posture",
+      "INTG"
+    ],
+    [
+      "Relieving the Binding Performance Constraint",
+      "INTG"
+    ],
+    [
+      "Instrumentation & Monitoring Gaps",
+      "INTG"
+    ],
+    [
+      "Retrieval Architecture Selection",
+      "INTG"
+    ],
+    [
+      "Connection Mechanism Selection",
+      "INTG"
+    ],
+    [
+      "Progressive Discovery vs Monolithic Context",
+      "INTG"
+    ],
+    [
+      "Production Reliability Controls",
+      "INTG"
+    ],
+    [
+      "Evaluation Coverage Gaps",
+      "EVAL"
+    ],
+    [
+      "Deriving Evaluations from Business Processes",
+      "EVAL"
+    ],
+    [
+      "LLM-as-Judge Design & Bias",
+      "EVAL"
+    ],
+    [
+      "Experimental Design for Configuration Comparison",
+      "EVAL"
+    ],
+    [
+      "Root-Cause Isolation from Logs & Traces",
+      "EVAL"
+    ],
+    [
+      "Cost & Latency Optimization",
+      "EVAL"
+    ],
+    [
+      "Model Version Migration",
+      "EVAL"
+    ],
+    [
+      "Guardrail Placement",
+      "GOV"
+    ],
+    [
+      "Prompt Injection Surface & Controls",
+      "GOV"
+    ],
+    [
+      "Risk Assessment & Ranking",
+      "GOV"
+    ],
+    [
+      "Human-in-the-Loop Checkpoints",
+      "GOV"
+    ],
+    [
+      "Architectural Controls for Compliance",
+      "GOV"
+    ],
+    [
+      "Bias Source Identification & Mitigation",
+      "GOV"
+    ],
+    [
+      "Unsupportable Commitments in Requirements & SLAs",
+      "STAKE"
+    ],
+    [
+      "Architecture Decision Records",
+      "STAKE"
+    ],
+    [
+      "Operational Handoff Completeness",
+      "STAKE"
+    ],
+    [
+      "Packaging & Distributing Claude Code Workflows",
+      "DEVX"
+    ],
+    [
+      "Agent SDK & Claude Code Configuration",
+      "DEVX"
+    ],
+    [
+      "Accountability for AI-Generated Code",
+      "DEVX"
+    ]
+  ],
+  "target_mock_pct": 80
+}

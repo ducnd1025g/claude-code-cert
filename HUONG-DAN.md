@@ -1,0 +1,304 @@
+# Hướng dẫn cài đặt và sử dụng
+
+Hướng dẫn từng bước cho người mới: cài công cụ → clone repo → khởi tạo hồ sơ → học mỗi ngày → sao lưu dữ liệu sang repo private → nhắc học qua LINE / Slack. Tổng quan và danh sách lệnh: [README.md](README.md).
+
+## Mục lục
+
+1. [Mô hình: repo khung + dữ liệu của bạn](#1-mô-hình-repo-khung--dữ-liệu-của-bạn)
+2. [Công cụ cần cài](#2-công-cụ-cần-cài)
+3. [Clone repo và chạy lần đầu](#3-clone-repo-và-chạy-lần-đầu)
+4. [Khởi tạo hồ sơ và khóa học](#4-khởi-tạo-hồ-sơ-và-khóa-học)
+5. [Sao lưu dữ liệu sang repo private](#5-sao-lưu-dữ-liệu-sang-repo-private)
+6. [Nhắc học: Windows, LINE, Slack](#6-nhắc-học-windows-line-slack)
+7. [Cập nhật bản mới](#7-cập-nhật-bản-mới)
+8. [Gỡ lỗi thường gặp](#8-gỡ-lỗi-thường-gặp)
+
+---
+
+## 1. Mô hình: repo khung + dữ liệu của bạn
+
+```text
+github.com/ducnd1025g/claude-code-cert  (public, chỉ đọc)      github.com/<bạn>/ccd-data  (PRIVATE, của riêng bạn)
+  code, agent, skill, khóa học, Exam Guide tóm tắt                learner.json, learner.md, lịch, check-in,
+                │ git clone / git pull                             điểm, đề, bài học, flashcard, note Skilljar
+                ▼                                                  + workflow nhắc LINE / Slack mỗi sáng
+        Thư mục trên máy bạn  ──── python scripts/data_sync.py push / pull ────►
+```
+
+- **Repo khung** (repo này): bạn chỉ `git clone` và `git pull`. Không commit vào đây (bạn cũng không có quyền push).
+- **Dữ liệu học** được tạo ngay trong thư mục clone, nhưng bị `.gitignore` loại khỏi repo khung, nên `git pull` không bao giờ đụng tới.
+- **Repo dữ liệu private** (tùy chọn, mục 5): để sao lưu, học trên nhiều máy, và chạy nhắc LINE / Slack bằng GitHub Actions.
+
+## 2. Công cụ cần cài
+
+| Công cụ | Bắt buộc? | Dùng để | Kiểm tra |
+|---|---|---|---|
+| **Git** (Windows: [Git for Windows](https://git-scm.com/download/win)) | Bắt buộc | clone / pull repo; Claude Code trên Windows cũng cần Git Bash | `git --version` |
+| **Claude Code** + gói Claude Pro / Max (hoặc tài khoản Claude Console) | Bắt buộc | toàn bộ lệnh `/hoc`, `/quiz`... và các nút trên trang web | `claude --version` |
+| **Python 3.10+** và 3 thư viện trong `requirements.txt` | Bắt buộc | script xuất HTML / Excel / docx, server web cục bộ, `learner.py`, `data_sync.py` | `python --version` |
+| **PowerShell** | Bắt buộc | báo cáo tiến độ (`status.ps1`), nhắc học, gửi LINE / Slack. Windows có sẵn (5.1); macOS / Linux cài **PowerShell 7** (`pwsh`) | `pwsh --version` |
+| **GitHub CLI** (`gh`) | Nên có | tạo repo dữ liệu private, đặt secret LINE / Slack bằng lệnh | `gh --version` |
+| **Google Chrome** + extension **Claude in Chrome** | Tùy chọn | `/skilljar` đọc prep course trên Skilljar (cần tài khoản Claude Partner Network) | |
+| Tài khoản **LINE** hoặc **Slack** | Tùy chọn | nhận tin nhắc học buổi sáng | |
+
+### Cài trên Windows
+
+```powershell
+# Git, Python, GitHub CLI (winget có sẵn trên Windows 10/11)
+winget install --id Git.Git -e
+winget install --id Python.Python.3.12 -e
+winget install --id GitHub.cli -e
+
+# Claude Code (bộ cài chính thức) — mở lại PowerShell sau khi cài
+irm https://claude.ai/install.ps1 | iex
+```
+
+### Cài trên macOS
+
+```bash
+brew install git python gh
+brew install --cask powershell          # cung cấp lệnh pwsh
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+### Cài trên Linux (Ubuntu / Debian)
+
+```bash
+sudo apt install -y git python3 python3-pip
+# PowerShell 7 và gh: theo hướng dẫn chính thức của Microsoft và GitHub cho bản phân phối của bạn
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+Lệnh cài Claude Code có thể thay đổi; nguồn chính thức: <https://code.claude.com/docs/en/setup>. Lần đầu chạy `claude`, đăng nhập bằng tài khoản Claude (Pro / Max) hoặc Claude Console.
+
+## 3. Clone repo và chạy lần đầu
+
+```bash
+git clone https://github.com/ducnd1025g/claude-code-cert.git
+cd claude-code-cert
+python -m pip install -r requirements.txt     # macOS / Linux: python3 -m pip ...
+claude
+```
+
+Khi mở Claude Code lần đầu trong thư mục:
+
+1. Claude Code hỏi có **tin cậy thư mục** không. Repo có hook SessionStart (`.claude/settings.json`) tự chạy 3 việc mỗi khi mở phiên:
+   - `python scripts/learner.py init`: tạo `learner.json` mặc định và các file học trống (lịch, tiến độ, flashcard) cho mọi khóa;
+   - `scripts/status.ps1`: đọc tiến độ, đưa nhiệm vụ hôm nay vào phiên;
+   - `scripts/notes_server.py --ensure`: bật server web cục bộ ở `http://127.0.0.1:8765` (chỉ nghe trên máy bạn).
+2. Dòng trạng thái báo **"Chưa có hồ sơ người học → /hoso"** và mọi khóa đang `draft` — đúng trạng thái khởi tạo.
+
+Kiểm tra nhanh (ngoài Claude Code):
+
+```bash
+python scripts/learner.py show
+```
+
+## 4. Khởi tạo hồ sơ và khóa học
+
+### 4.1 Hồ sơ người học — `/hoso`
+
+Trong Claude Code gõ `/hoso` (hoặc nói "mình muốn giới thiệu bản thân"):
+
+1. **Tự mô tả bằng lời**, một tin nhắn: nghề nghiệp, số năm kinh nghiệm, công nghệ đang dùng; đã dùng Claude / Claude Code / Claude API tới đâu; điểm mạnh, điểm yếu; giờ học được trong ngày, ngày bận / nghỉ sắp tới; chứng chỉ muốn thi và ngày dự kiến.
+2. Chọn **ngôn ngữ** (mã `vi` / `ja` / `en`):
+   - bài học — note, giải thích đề;
+   - đề quiz / mock — câu hỏi và lựa chọn (gợi ý: ngôn ngữ sẽ chọn khi thi thật; khác `en` thì mock cuối tự trộn ~30% câu tiếng Anh);
+   - flashcard.
+3. Chọn **quỹ thời gian** (ngày thường / cuối tuần) và múi giờ.
+
+Kết quả: `learner.md` (hồ sơ, được nạp vào mọi phiên) và `learner.json`. Xem lại: `/hoso xem`. Đổi ngôn ngữ: `/hoso ngonngu`. Đổi thời gian học: `/hoso thoigian`.
+
+### 4.2 Chọn khóa và lập lịch — `/khoa batdau`
+
+```text
+/khoa                 # xem 4 khóa có sẵn
+/khoa batdau f        # CCDV-F: Claude hỏi ngày bắt đầu, ngày thi → lập lịch theo quỹ thời gian → chờ bạn xác nhận
+```
+
+Hoặc trên web: `python scripts/notes_server.py --url f` in địa chỉ trang → mở **cổng** `http://127.0.0.1:8765/index.html` → thẻ khóa → chọn ngày → **🗓 Lập lịch** → xem lịch đề xuất → **✅ Áp dụng lịch & khởi động**.
+
+Học nhiều khóa cùng lúc: lịch tự tính tổng phút của mọi khóa, không vượt quỹ thời gian chung.
+
+### 4.3 (Tùy chọn) Exam Guide gốc và Skilljar
+
+- PDF Exam Guide chính thức: link Skilljar trong `courses/<id>/course.json` → `exam_guide_url`. Tải về để đọc thì để ở `courses/<id>/docs/` (không bị commit).
+- Có tài khoản Skilljar partner: cài extension **Claude in Chrome**, đăng nhập Skilljar trên Chrome, rồi `/skilljar ds f live` → `/skilljar doc f 1`. Claude đọc từng màn và ghi note vào `courses/<id>/notes/skilljar-*.md` (dữ liệu cá nhân).
+
+### 4.4 Mỗi ngày
+
+```text
+(mở Claude Code)  → nhiệm vụ hôm nay tự hiện
+/hoc              → bài học hôm nay
+/quiz             → làm đề (trên web: bấm Nộp bài là chấm ngay)
+/checkin          → ghi buổi học (không check-in = nợ bài)
+```
+
+## 5. Sao lưu dữ liệu sang repo private
+
+Dữ liệu học chỉ nằm trên máy bạn. Kết nối một repo private để sao lưu, dùng nhiều máy, và chạy nhắc LINE / Slack (mục 6).
+
+### 5.1 Tạo repo dữ liệu private
+
+Bằng GitHub CLI (đăng nhập một lần: `gh auth login`, rồi `gh auth setup-git` để git dùng chung đăng nhập):
+
+```bash
+gh repo create ccd-data --private --description "Dữ liệu học Claude Certified (cá nhân)"
+```
+
+Hoặc trên web: GitHub → **New repository** → tên `ccd-data` → chọn **Private** → **không** thêm README / .gitignore / license → Create.
+
+> Repo này chứa hồ sơ, điểm và bài làm của bạn: **luôn để Private**.
+
+### 5.2 Kết nối lần đầu (máy đang có dữ liệu)
+
+```bash
+python scripts/data_sync.py init https://github.com/<tài-khoản>/ccd-data.git
+```
+
+Script tạo repo git riêng ở `.data-git/` (dùng chung thư mục làm việc, dữ liệu không phải dời đi đâu), commit và push. Sao lưu gồm: `learner.json`, `learner.md`, `courses/<id>/plan|progress|exams|reports|flashcards|notes|docs/`. **Không bao giờ** sao lưu `.line-secret.json`, `.slack-secret.json`, `notes/html/`, Excel, `.cache/`.
+
+### 5.3 Dùng hằng ngày
+
+```bash
+python scripts/data_sync.py status     # file đã đổi, chưa sao lưu
+python scripts/data_sync.py push       # sao lưu (/checkin và /tiendo replan tự chạy nếu đã có .data-git)
+python scripts/data_sync.py pull       # lấy dữ liệu mới từ máy khác
+```
+
+### 5.4 Máy mới / clone lại
+
+```bash
+git clone https://github.com/ducnd1025g/claude-code-cert.git
+cd claude-code-cert
+python -m pip install -r requirements.txt
+python scripts/learner.py init                                   # hoặc mở Claude Code một lần
+python scripts/data_sync.py clone https://github.com/<tài-khoản>/ccd-data.git
+python scripts/learner.py show                                   # kiểm tra hồ sơ, khóa, ngày thi đã về
+```
+
+Máy đã có `learner.md` thì `clone` từ chối ghi đè; thêm `--force` nếu chắc chắn muốn thay bằng dữ liệu trên repo. Học trên 2 máy: luôn `pull` trước khi học, `push` sau khi học; nếu hai máy rẽ nhánh, `pull` dừng lại và báo để bạn xử lý thủ công.
+
+## 6. Nhắc học: Windows, LINE, Slack
+
+Nội dung tin nhắn = nhiệm vụ hôm nay, nợ bài, mock kế tiếp của mọi khóa đang học (tạo bởi `scripts/status.ps1 -Line`). Xem trước trên máy:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\status.ps1 -Line
+```
+
+### 6.1 Thông báo Windows (không cần GitHub)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup-reminder.ps1            # bật, giờ theo learner.json → reminder_time
+powershell -ExecutionPolicy Bypass -File scripts\setup-reminder.ps1 -Remove    # tắt
+```
+
+Chỉ hiện khi còn khóa có lịch hôm nay mà chưa check-in. Đổi giờ: `/hoso thoigian` rồi chạy lại lệnh bật.
+
+### 6.2 LINE
+
+**a. Tạo kênh LINE nhận tin** (một lần):
+
+1. Tạo **LINE Official Account** tại <https://entry.line.biz/> (gói miễn phí đủ cho 1 tin / ngày).
+2. Trong LINE Official Account Manager → **Settings → Messaging API** → **Enable Messaging API**, chọn hoặc tạo Provider.
+3. Mở <https://developers.line.biz/console/> → Provider → kênh vừa tạo:
+   - tab **Messaging API** → **Channel access token (long-lived)** → **Issue** → chép token;
+   - tab **Basic settings** → **Your user ID** (dạng `U` + 32 ký tự) → chép.
+4. Tab **Messaging API** có mã QR: dùng app LINE quét để **kết bạn** với Official Account (không kết bạn thì không nhận được tin).
+
+**b. Thử gửi từ máy**: tạo file `.line-secret.json` ở thư mục gốc repo (đã `.gitignore`, không bị sao lưu):
+
+```json
+{
+  "channel_access_token": "<token dài ở bước a.3>",
+  "user_id": "U0123456789abcdef0123456789abcdef"
+}
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\send-line.ps1 -DryRun   # chỉ in nội dung
+powershell -ExecutionPolicy Bypass -File scripts\send-line.ps1          # gửi thật
+```
+
+**c. Gửi tự động mỗi sáng (GitHub Actions trong repo dữ liệu)** — cần làm mục 5 trước:
+
+```bash
+python scripts/data_sync.py reminder line      # tạo .github/workflows/data-line-reminder.yml trỏ tới repo khung
+python scripts/data_sync.py push               # đưa workflow lên repo dữ liệu
+
+# đặt secret cho repo dữ liệu (dán giá trị khi được hỏi)
+gh secret set LINE_CHANNEL_ACCESS_TOKEN --repo <tài-khoản>/ccd-data
+gh secret set LINE_USER_ID --repo <tài-khoản>/ccd-data
+
+# chạy thử ngay
+gh workflow run data-line-reminder.yml --repo <tài-khoản>/ccd-data
+gh run list --repo <tài-khoản>/ccd-data --limit 3
+```
+
+(Không dùng `gh`: repo dữ liệu → **Settings → Secrets and variables → Actions → New repository secret**; chạy thử ở tab **Actions** → workflow → **Run workflow**.)
+
+### 6.3 Slack
+
+**a. Tạo Incoming Webhook** (một lần):
+
+1. Mở <https://api.slack.com/apps> → **Create New App** → **From scratch** → đặt tên (vd `Nhắc học`) → chọn workspace.
+2. **Incoming Webhooks** → bật **Activate Incoming Webhooks** → **Add New Webhook to Workspace** → chọn kênh (hoặc DM chính mình) → **Allow**.
+3. Chép **Webhook URL** dạng `https://hooks.slack.com/services/...` (giữ bí mật: ai có URL đều gửi được vào kênh).
+
+**b. Thử gửi từ máy**: tạo `.slack-secret.json` ở thư mục gốc repo:
+
+```json
+{ "webhook_url": "https://hooks.slack.com/services/XXX/YYY/ZZZ" }
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\send-slack.ps1 -DryRun
+powershell -ExecutionPolicy Bypass -File scripts\send-slack.ps1
+```
+
+**c. Gửi tự động mỗi sáng**:
+
+```bash
+python scripts/data_sync.py reminder slack
+python scripts/data_sync.py push
+gh secret set SLACK_WEBHOOK_URL --repo <tài-khoản>/ccd-data
+gh workflow run data-slack-reminder.yml --repo <tài-khoản>/ccd-data
+```
+
+### 6.4 Ghi chú về nhắc tự động
+
+- **Giờ gửi**: cron trong workflow tính theo **UTC**. Mặc định `50 0 * * *` = 09:50 giờ Nhật (GitHub hay trễ vài phút nên gửi sớm 10 phút). Múi giờ khác: sửa dòng `cron` trong `.github/workflows/data-*-reminder.yml` rồi `data_sync.py push`. Ví dụ 10:00 giờ Việt Nam (UTC+7) ≈ `50 2 * * *`.
+- **Dữ liệu mới nhất**: workflow đọc dữ liệu đã **push** lên repo dữ liệu. Check-in xong mà chưa push thì tin sáng hôm sau vẫn báo nợ.
+- **Chi phí**: workflow chạy trên runner Windows của GitHub, mỗi lần khoảng 1 phút; nằm trong hạn mức phút miễn phí hằng tháng của repo private.
+- Không có khóa nào đang học, hoặc đã qua ngày thi → workflow chạy nhưng không gửi gì.
+- Repo dữ liệu nên để private. GitHub chỉ tự tắt workflow theo lịch sau 60 ngày không hoạt động với repo **public**; nếu lỡ để public thì `data_sync.py push` thường xuyên là đủ giữ workflow chạy.
+
+## 7. Cập nhật bản mới
+
+```bash
+git pull
+python -m pip install -r requirements.txt     # khi requirements.txt thay đổi
+```
+
+- Dữ liệu học không bao giờ bị `git pull` ghi đè.
+- **Đừng sửa file có trong git** (`CLAUDE.md`, skill, script, `COURSE.md`...): lần pull sau sẽ conflict. Muốn Claude làm khác đi cho riêng bạn → ghi vào `learner.md` (`/hoso sua`).
+- Đã lỡ sửa: `git stash` → `git pull` → `git stash pop` (hoặc `git checkout -- <file>` để bỏ sửa).
+
+## 8. Gỡ lỗi thường gặp
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Mở Claude Code không thấy trạng thái học | Chưa tin cậy thư mục, hoặc thiếu PowerShell: Windows dùng `powershell.exe` có sẵn; macOS / Linux cài `pwsh`. Chạy tay `python scripts/learner.py init` rồi `pwsh -File scripts/status.ps1` để xem lỗi |
+| `pip install -r requirements.txt` lỗi `UnicodeDecodeError` / `cp932` | Đang dùng bản cũ của file; `git pull` lấy bản mới (file chỉ chứa ASCII) |
+| Tiếng Việt trong PowerShell bị lỗi font / dấu `?` | Chỉ là hiển thị console; file vẫn đúng. Dùng Windows Terminal, hoặc chạy `chcp 65001` trước |
+| Trang web báo "Chưa bật chế độ lưu" | Server cục bộ chưa chạy: mở một phiên Claude Code trong thư mục repo, hoặc `python scripts/notes_server.py --ensure` |
+| Nút trên web báo "không tìm thấy lệnh claude" | Claude Code chưa nằm trong `PATH`: mở terminal mới sau khi cài, kiểm tra `claude --version` |
+| `data_sync.py push` lỗi đăng nhập | `gh auth login` rồi `gh auth setup-git`; hoặc dùng Git Credential Manager đi kèm Git for Windows |
+| `data_sync.py pull` báo "đã rẽ nhánh" | Hai máy cùng sửa mà chưa đồng bộ: `git --git-dir=.data-git --work-tree=. pull` rồi xử lý conflict như git thường |
+| LINE không nhận tin | Chưa kết bạn với Official Account; token hết hạn / sai; `user_id` phải là "Your user ID" của bạn trong kênh, không phải LINE ID |
+| Slack báo 403 / 404 | Webhook bị thu hồi hoặc app bị gỡ khỏi workspace: tạo webhook mới, cập nhật secret |
+| Workflow nhắc chạy nhưng không gửi | Chưa push dữ liệu, chưa có khóa `active`, hoặc thiếu secret (log có dòng "bỏ qua") |
+| `git pull` repo khung báo conflict | Bạn đã sửa file có trong git — xem mục 7 |
+
+Vẫn gặp lỗi: mở Issue trên repo (đừng dán dữ liệu cá nhân, token hay webhook URL vào issue).

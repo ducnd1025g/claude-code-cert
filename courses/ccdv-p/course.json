@@ -1,0 +1,211 @@
+{
+  "id": "ccdv-p",
+  "aliases": [
+    "p",
+    "pro",
+    "ccdvp"
+  ],
+  "exam_name": "Claude Certified Developer – Professional (CCDV-P)",
+  "exam_short": "CCDV-P",
+  "xlsx": "Lich-hoc-CCDVP.xlsx",
+  "flashcard_groups": [
+    "Foundations",
+    "Reliability & Fallback",
+    "Throughput & Batches",
+    "MCP & Change Management",
+    "Retrieval & Grounding",
+    "Multi-Agent & Durable",
+    "Context & Memory",
+    "Observability",
+    "Incident Response",
+    "Eval & LLM-as-Judge",
+    "Cost & Latency",
+    "Guardrails",
+    "Threat Defense",
+    "Identity & Secrets",
+    "Fleet Operations"
+  ],
+  "exam_guide": "exam-guide.md",
+  "exam_guide_url": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794947325/Claude_Certified_Developer-Professional_Exam_Guide.pdf",
+  "exam_format": {
+    "scored_questions": 60,
+    "unscored_questions": 10,
+    "total_questions": 70,
+    "time_minutes": 120,
+    "pass_scaled": 720,
+    "pass_score_pct": 72,
+    "pass_note": "Điểm đậu là scaled 720/1000; 72% chỉ là quy đổi gần đúng để so điểm luyện tập",
+    "item_format": "Scenario-based multiple-choice và multiple-response; mỗi câu ghi rõ số đáp án cần chọn",
+    "release": "Exam Guide v1.0 (November 2026)",
+    "fee": "175 USD",
+    "validity_months": 12,
+    "official_language": "en",
+    "verified": true,
+    "verified_date": "2026-11-30",
+    "source": ""
+  },
+  "sections": {
+    "ARCH": {
+      "no": 1,
+      "name": "Advanced Agent Architecture and Orchestration",
+      "weight": 17
+    },
+    "INTG": {
+      "no": 2,
+      "name": "Production Integration, Reliability, and Knowledge Grounding",
+      "weight": 20
+    },
+    "OBS": {
+      "no": 3,
+      "name": "Observability and Production Monitoring",
+      "weight": 12
+    },
+    "DBG": {
+      "no": 4,
+      "name": "Advanced Debugging and Incident Response",
+      "weight": 10
+    },
+    "EVAL": {
+      "no": 5,
+      "name": "Evaluation Engineering and Quality Assurance",
+      "weight": 12
+    },
+    "COST": {
+      "no": 6,
+      "name": "Cost and Latency Optimization at Scale",
+      "weight": 8
+    },
+    "SEC": {
+      "no": 7,
+      "name": "Runtime Guardrails and Production Security",
+      "weight": 11
+    },
+    "FLEET": {
+      "no": 8,
+      "name": "Agent Fleet Operations for Software Delivery",
+      "weight": 10
+    },
+    "FND": {
+      "no": 0,
+      "name": "Developer Foundations (kiến thức nền, không có trọng số riêng)",
+      "weight": 0
+    }
+  },
+  "section_weights": {
+    "ARCH": 17,
+    "INTG": 20,
+    "OBS": 12,
+    "DBG": 10,
+    "EVAL": 12,
+    "COST": 8,
+    "SEC": 11,
+    "FLEET": 10
+  },
+  "topics": [
+    [
+      "Multi-Agent Orchestration",
+      "ARCH"
+    ],
+    [
+      "Durable Execution & State",
+      "ARCH"
+    ],
+    [
+      "Architecture Selection",
+      "ARCH"
+    ],
+    [
+      "Context & Memory Architecture",
+      "ARCH"
+    ],
+    [
+      "Reliability Engineering",
+      "INTG"
+    ],
+    [
+      "Scale & Throughput",
+      "INTG"
+    ],
+    [
+      "Production MCP & Change Management",
+      "INTG"
+    ],
+    [
+      "Retrieval & Knowledge Grounding",
+      "INTG"
+    ],
+    [
+      "Telemetry & Instrumentation",
+      "OBS"
+    ],
+    [
+      "Monitoring & Alerting",
+      "OBS"
+    ],
+    [
+      "Trace Analysis",
+      "OBS"
+    ],
+    [
+      "Failure Diagnosis",
+      "DBG"
+    ],
+    [
+      "Incident Response",
+      "DBG"
+    ],
+    [
+      "Evaluation System Design",
+      "EVAL"
+    ],
+    [
+      "LLM-as-Judge",
+      "EVAL"
+    ],
+    [
+      "Online Quality Measurement",
+      "EVAL"
+    ],
+    [
+      "Cost Architecture",
+      "COST"
+    ],
+    [
+      "Latency Engineering",
+      "COST"
+    ],
+    [
+      "Runtime Guardrails",
+      "SEC"
+    ],
+    [
+      "Threat Defense",
+      "SEC"
+    ],
+    [
+      "Identity, Secrets & Audit",
+      "SEC"
+    ],
+    [
+      "Parallel Agent Orchestration",
+      "FLEET"
+    ],
+    [
+      "AI Code Review Operations",
+      "FLEET"
+    ],
+    [
+      "Unattended Agent Operations",
+      "FLEET"
+    ],
+    [
+      "Org-wide Agent Configuration",
+      "FLEET"
+    ],
+    [
+      "Developer Foundations",
+      "FND"
+    ]
+  ],
+  "target_mock_pct": 80
+}

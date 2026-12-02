@@ -1,0 +1,26 @@
+name: Kiểm tra repo (không có dữ liệu cá nhân, script chạy được)
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Chặn dữ liệu cá nhân, PDF, note Skilljar, secret
+        run: python scripts/git_sync.py check
+      - name: Bản clone sạch khởi tạo được (learner.py init + status + xuất HTML)
+        run: |
+          pip install --quiet -r requirements.txt
+          python scripts/learner.py init
+          python scripts/learner.py show
+          pwsh -NoProfile -File scripts/status.ps1
+          python scripts/export_notes_html.py --course f
