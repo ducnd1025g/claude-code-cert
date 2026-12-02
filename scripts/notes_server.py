@@ -53,7 +53,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from courselib import (PROFILE_MD, ROOT, agenda_items, agenda_status, is_maintainer, registry, resolve,  # noqa: E402
-                       save_agenda, save_profile, save_settings, set_course_state)
+                       save_agenda, save_exam_day, save_profile, save_settings, set_course_state)
 from selfcheck import apply_samples, apply_self_assessment  # noqa: E402
 from exam_web import grade  # noqa: E402
 import git_sync  # noqa: E402
@@ -251,6 +251,8 @@ def build_job(course, kind, key, data):
         def check():
             new = sorted(exam_ids(course) - before)
             eid = new[-1] if new else (expect if expect in exam_ids(course) else None)
+            if eid:   # nhớ đề thuộc buổi nào (lịch và trang bài học của buổi hiện link đề)
+                save_exam_day(course.dir, eid, key)
             return bool(eid), (f'exams/{eid}.html' if eid else None)
         return prompt, check
     if kind == 'checkin':

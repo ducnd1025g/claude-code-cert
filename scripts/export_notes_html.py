@@ -41,7 +41,8 @@ import markdown
 
 from export_exam_docx import APEX_TYPES, KEYWORDS_BY_KIND, LANGS, TOKEN
 
-from courselib import PROFILE_MD, ROOT, add_course_arg, agenda_items, agenda_status, load_agenda, selected_courses
+from courselib import (PROFILE_MD, ROOT, add_course_arg, agenda_items, agenda_status, exam_day, exam_done_days,
+                       load_agenda, load_exam_days, selected_courses)
 from selfcheck import parse_samples
 from exam_web import exam_meta, parse_exam
 from skilljar_index import load as skilljar_load, skilljar_body
@@ -1075,7 +1076,8 @@ def build_course():
 
     # Trang theo ngày học
     ticks = load_agenda(COURSE_DIR)
-    score_days = {x['date'] for x in scores}
+    score_days = exam_done_days(COURSE_DIR)
+    day_exams = exams_by_day()
     day_links, study_days = {}, {}
     for r in plan:
         d = r['date']
@@ -1098,6 +1100,7 @@ def build_course():
                 f'{r["minutes"]} phút{q} · {status}</div>{task_list(r["tasks"], bool(entry), d, states)}'
                 + ''.join(f'<div class="meta">Đọc thêm: {related_link(n, r, "../", groups)}</div>'
                           for n in related_notes(r, s))
+                + (f'<div class="meta">Đề của buổi: {" · ".join(exam_links(day_exams[d], scores, "../"))}</div>' if d in day_exams else '')
                 + f'<div class="jobbar"><button class="job ljob" data-kind="quiz" title="Nhờ Claude Code ra đề quiz theo bài này, làm trên web">📝 Tạo quiz</button>'
                   f'<button class="job ljob" data-kind="flashcard" title="Nhờ Claude Code bổ sung flashcard cho các ý của bài này chưa có thẻ">🃏 Tạo flashcard</button>'
                   f'{ck}</div>'
@@ -1291,7 +1294,8 @@ Saver.start(null, setMsg, 'các nút ✨ 📝 ✅ 📋 gửi lệnh cho Claude C
 
 
 def build_index(plan, logs, scores, stats, moved, day_links, study_days, topic_pages, today, cards, groups, course_status=None):
-    ticks, score_days = load_agenda(COURSE_DIR), {x['date'] for x in scores}
+    ticks, score_days = load_agenda(COURSE_DIR), exam_done_days(COURSE_DIR)
+    day_exams = exams_by_day()
     exam = next((r['date'] for r in plan if r['type'] == 'exam'), '')
     left = (date.fromisoformat(exam) - date.fromisoformat(today)).days if exam else ''
     score_by_date = {}
@@ -1338,8 +1342,13 @@ def build_index(plan, logs, scores, stats, moved, day_links, study_days, topic_p
         for n in related_notes(r, (primary_material(r) or ('',))[0]):
             docs.append(related_link(n, r, '', groups))
         acts = []
+        mine = day_exams.get(d, [])
+        if mine:
+            docs.append(' · '.join(exam_links(mine, scores)))
         for kind in ('quiz', 'mock'):
             m = re.search(rf'/{kind}\s+(?:\S+\s+)?([1-6])\b', r['tasks']) if kind == 'mock' else None
+            if any(eid.startswith('mock') == (kind == 'mock') for eid, _ in mine):
+                continue   # buổi đã có đề loại này (link ở trên)
             if m and f'mock-{m.group(1)}' in exams_now:
                 acts.append(f'<a href="exams/mock-{m.group(1)}.html">✍️ mock-{m.group(1)}</a>')
             elif re.search(rf'/{kind}\s', r['tasks']):
@@ -1547,6 +1556,26 @@ def exam_take_page(eid, text, results):
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{SHORT} · {eid}</title><style>{CSS}{EXAM_CSS}</style></head><body>'
             + nav_html(1) + f'<main>{body}</main></body></html>')
+
+
+def exams_by_day():
+    """{ngày buổi học: [(id, info exam_files)]} — theo progress/exam-days.json, không có thì ngày thư mục đề."""
+    mapping, out = load_exam_days(COURSE_DIR), {}
+    for eid, e in sorted(exam_files().items()):
+        if e['q']:
+            out.setdefault(exam_day(eid, e['folder'], mapping), []).append((eid, e))
+    return out
+
+
+def exam_links(items, scores, prefix=''):
+    """Link đề của một buổi: ✍️ chưa làm / ✅ điểm gần nhất."""
+    last = {s['id']: s for s in scores}
+    out = []
+    for eid, e in items:
+        s = last.get(eid)
+        out.append(f'<a href="{prefix}exams/{eid}.html">✅ {html.escape(eid)} <b>{s["score_pct"]}%</b></a>' if s
+                   else f'<a href="{prefix}exams/{eid}.html">✍️ Làm bài: {html.escape(eid)}</a>')
+    return out
 
 
 def exam_files():

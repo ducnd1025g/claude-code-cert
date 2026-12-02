@@ -396,16 +396,50 @@ def load_agenda(cdir):
         return {}
 
 
+# Đề thuộc buổi nào: progress/exam-days.json {id đề: ngày buổi học} — server ghi khi job ra đề của một buổi xong
+# (vd đề tạo từ nút 📝 Tạo quiz của bài 03/12 nhưng ra ngày 02/12). Không có trong file → ngày của thư mục đề.
+
+def load_exam_days(cdir):
+    try:
+        data = json.loads((Path(cdir) / 'progress' / 'exam-days.json').read_text(encoding='utf-8-sig'))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_exam_day(cdir, exam_id, day):
+    data = load_exam_days(cdir)
+    data[exam_id] = day
+    path = Path(cdir) / 'progress' / 'exam-days.json'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(dict(sorted(data.items())), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+
+
+def exam_day(exam_id, folder, mapping):
+    return mapping.get(exam_id) or f'{folder[:4]}-{folder[4:6]}-{folder[6:8]}'
+
+
+def exam_done_days(cdir):
+    """Ngày đã có kết quả đề: ngày trong scores.csv + ngày buổi học của các đề đã có <id>.result*.md."""
+    days = set()
+    path = Path(cdir) / 'progress' / 'scores.csv'
+    if path.exists():
+        with path.open(encoding='utf-8-sig', newline='') as f:
+            days = {r.get('date', '') for r in csv.DictReader(f)}
+    mapping = load_exam_days(cdir)
+    for res in (Path(cdir) / 'exams').glob('*/*.result*.md'):
+        m = re.match(r'(.+?)\.result(-\d+)?\.md$', res.name)
+        if m:
+            days.add(exam_day(m.group(1), res.parent.name, mapping))
+    return days
+
+
 def agenda_status(cdir, day, tasks, ticks=None, score_days=None):
     """→ (danh sách trạng thái từng mục: 'done' | 'auto' | '', đã xong hết?)."""
     if ticks is None:
         ticks = load_agenda(cdir)
     if score_days is None:
-        path = Path(cdir) / 'progress' / 'scores.csv'
-        score_days = set()
-        if path.exists():
-            with path.open(encoding='utf-8-sig', newline='') as f:
-                score_days = {r.get('date', '') for r in csv.DictReader(f)}
+        score_days = exam_done_days(cdir)
     manual = set(ticks.get(day, []))
     states = []
     for i, (head, _) in enumerate(agenda_items(tasks)):
