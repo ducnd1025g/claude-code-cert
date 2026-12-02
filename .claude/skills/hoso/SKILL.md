@@ -20,6 +20,8 @@ Ngôn ngữ (mã `vi` tiếng Việt · `ja` tiếng Nhật · `en` tiếng Anh)
 
 ## `/hoso` (chưa có `learner.md`) — khởi tạo lần đầu
 
+Người học cũng có thể tự khởi tạo trên **cổng web** `courses/index.html` (khung "👋 Bước 1 · Khởi tạo hồ sơ" khi chưa có `learner.md`, sau đó là "👤 Hồ sơ người học"): các mục hồ sơ, ngôn ngữ, quỹ phút, giờ nhắc, múi giờ → `POST /api/learner` ghi thẳng `learner.md` + `learner.json` (không chạy Claude). Cấu trúc `learner.md` của web và của skill giống nhau (các mục `## Nền tảng`, `## Điểm mạnh / điểm yếu`, `## Lịch và ràng buộc`, `## Mục tiêu`, `## Ghi chú cho tutor / examiner`), nên sửa ở đâu cũng được. Người học chọn làm trên web → chỉ cần đưa địa chỉ: `python scripts/notes_server.py --url <khóa>`.
+
 1. Chạy `python scripts/learner.py init` (tạo `learner.json` mặc định và file cá nhân trống của mọi khóa nếu thiếu).
 2. Mời người học **tự mô tả** bằng lời (một tin nhắn, không cần theo mẫu). Gợi ý các ý: nghề nghiệp và số năm kinh nghiệm, công nghệ đang dùng; đã dùng Claude / Claude Code / Claude API tới đâu; điểm mạnh, điểm yếu; lịch làm việc, múi giờ, những ngày bận hoặc nghỉ sắp tới; chứng chỉ muốn thi, thứ tự, ngày thi dự kiến; mục tiêu (đậu lần đầu, điểm...). Gọi từ web (prompt có "Yêu cầu gửi từ trang web") thì không hỏi: chỉ chạy bước 1 và trả lời hướng dẫn chạy `/hoso` trong chat.
 3. Sau khi người học mô tả, hỏi **một** lượt AskUserQuestion cho phần còn thiếu (đã nói thì không hỏi lại):

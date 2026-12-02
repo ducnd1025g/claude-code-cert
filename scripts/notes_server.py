@@ -22,6 +22,8 @@ Phục vụ thư mục courses/ tại http://127.0.0.1:<cổng>/ (cổng đầu 
                                            → chấm (exam_web.grade, đọc key sau khi nộp) → <id>.result*.md, scores.csv,
                                              topic-stats.csv, rồi xuất docx kết quả + HTML ngay trước khi trả lời
     GET  /api/git                          → git_sync.state(): nhánh, file sẽ commit, file cá nhân bị chặn (chỉ maintainer)
+    POST /api/learner                      {profile: {mục: nội dung}, languages, weekday_minutes, ..., timezone} → learner.md +
+                                           learner.json (khởi tạo / sửa hồ sơ trên cổng web, không gọi Claude)
     POST /api/git                          {message, push} → git_sync.commit (chỉ phần dùng chung theo .gitignore; chỉ maintainer)
 Sau mỗi lần ghi, xuất lại HTML của khóa (export_notes_html.py) sau vài giây.
 Không phục vụ *.key.md (đáp án) và file .bak.
@@ -32,6 +34,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -42,7 +45,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from courselib import ROOT, is_maintainer, registry, resolve, set_course_state  # noqa: E402
+from courselib import (PROFILE_MD, ROOT, is_maintainer, registry, resolve, save_profile, save_settings,  # noqa: E402
+                       set_course_state)
 from selfcheck import apply_samples, apply_self_assessment  # noqa: E402
 from exam_web import grade  # noqa: E402
 import git_sync  # noqa: E402
@@ -450,7 +454,8 @@ class Handler(SimpleHTTPRequestHandler):
             threading.Thread(target=self.server.shutdown, daemon=True).start()
             return
         is_git = parts == ['api', 'git']
-        if not is_git and (len(parts) != 3 or parts[0] != 'api' or parts[2] not in ('self-assessment', 'samples', 'exam', 'job', 'course', 'discard')):
+        is_learner = parts == ['api', 'learner']
+        if not (is_git or is_learner) and (len(parts) != 3 or parts[0] != 'api' or parts[2] not in ('self-assessment', 'samples', 'exam', 'job', 'course', 'discard')):
             return self._json(404, {'ok': False, 'error': 'không có API này'})
         if 'application/json' not in (self.headers.get('Content-Type') or ''):
             return self._json(415, {'ok': False, 'error': 'cần Content-Type: application/json'})
@@ -459,6 +464,16 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(413, {'ok': False, 'error': 'dữ liệu rỗng hoặc quá lớn'})
         try:
             data = json.loads(self.rfile.read(length).decode('utf-8'))
+            if is_learner:   # khởi tạo / sửa hồ sơ trên cổng: ghi thẳng file, không chạy Claude
+                if not isinstance(data.get('profile'), dict):
+                    raise ValueError('thiếu nội dung hồ sơ')
+                text = save_profile(data['profile'], write=False)   # kiểm tra hồ sơ, rồi thiết lập, cuối cùng mới ghi
+                learner = save_settings(data)
+                PROFILE_MD.write_text(text, encoding='utf-8')
+                with EXPORT_LOCK:
+                    subprocess.run([sys.executable, str(ROOT / 'scripts' / 'export_notes_html.py'), '--portal'], cwd=ROOT,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+                return self._json(200, {'ok': True, 'languages': learner['languages']})
             if is_git:   # người học bấm Commit trên cổng: chỉ phần dùng chung (theo .gitignore), push khi được chọn
                 with GIT_LOCK:
                     try:
@@ -500,12 +515,23 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(500, {'ok': False, 'error': f'không ghi được file: {e}'})
 
 
+class Server(ThreadingHTTPServer):
+    """Giữ cổng độc quyền. Mặc định HTTPServer bật SO_REUSEADDR: trên Windows điều đó cho phép server thứ hai (vd hai bản
+    clone repo mở cùng lúc) bind chung cổng 8765 mà không báo lỗi, request đi lạc sang server kia."""
+    allow_reuse_address = os.name != 'nt'
+
+    def server_bind(self):
+        if os.name == 'nt' and hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 def serve():
     for port in PORTS:
         try:
             Handler.port = port
             Handler.exporter = Exporter()
-            httpd = ThreadingHTTPServer(('127.0.0.1', port), partial(Handler, directory=str(SERVE_DIR)))
+            httpd = Server(('127.0.0.1', port), partial(Handler, directory=str(SERVE_DIR)))
         except OSError:
             continue
         print(f'ccd-notes: http://127.0.0.1:{port}/  (Ctrl+C để dừng)', flush=True)

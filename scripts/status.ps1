@@ -147,7 +147,7 @@ function Get-DailyCap([datetime]$day) {
 $langs   = $learner.languages
 $langTxt = "Ngôn ngữ: bài học $($langs.lesson) · đề $($langs.quiz) · flashcard $($langs.flashcard) (đổi: /hoso ngonngu)"
 $onboard = if (Test-LearnerProfile) { $null } else {
-    'CHƯA KHỞI TẠO HỒ SƠ NGƯỜI HỌC (learner.md). Câu trả lời đầu tiên: mời người học chạy /hoso để mô tả bản thân, quỹ thời gian và chọn ngôn ngữ bài học / đề / flashcard.'
+    'CHƯA KHỞI TẠO HỒ SƠ NGƯỜI HỌC (learner.md). Câu trả lời đầu tiên: mời người học khởi tạo hồ sơ — chạy /hoso trong chat, hoặc mở cổng web (python scripts/notes_server.py --url f → trang index.html, khung "Bước 1 · Khởi tạo hồ sơ") — để mô tả bản thân, quỹ thời gian và chọn ngôn ngữ bài học / đề / flashcard.'
 }
 
 $all    = @($courses | ForEach-Object { Get-CourseStatus $_ })
@@ -240,7 +240,7 @@ function Emit($lines) {
         if ($s.Badge -eq 'CẢNH BÁO') { $notice.Add("  Nên chạy /tiendo $($s.Course.Id) replan") }
     }
     if ($todayMinutes -gt $cap) { $notice.Add("⚠ Tổng lịch hôm nay $todayMinutes phút > trần $cap phút") }
-    if ($onboard) { $notice.Add('Chưa có hồ sơ người học → /hoso') }
+    if ($onboard) { $notice.Add('Chưa có hồ sơ người học → /hoso hoặc cổng web (Bước 1 · Khởi tạo hồ sơ)') }
     [ordered]@{
         systemMessage      = $notice -join "`n"
         hookSpecificOutput = [ordered]@{

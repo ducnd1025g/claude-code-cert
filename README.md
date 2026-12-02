@@ -17,7 +17,7 @@ Repo này là **khung dùng chung**: mỗi người clone về và có bộ dữ
 
 1. Cần: Git, [Claude Code](https://code.claude.com), Python 3.10+ (`python -m pip install -r requirements.txt`), và PowerShell (Windows có sẵn; macOS / Linux cài [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell) để có `pwsh`).
 2. `git clone <url repo này>` rồi mở Claude Code trong thư mục đó. Claude Code hỏi có tin cậy thư mục không: repo có **hook SessionStart** tự chạy `scripts/learner.py init`, `scripts/status.ps1` và server web cục bộ `scripts/notes_server.py` (chỉ nghe `127.0.0.1`). Đọc `.claude/settings.json` trước nếu muốn kiểm tra.
-3. Gõ **`/hoso`**:
+3. Khởi tạo hồ sơ: trên **cổng web** `courses/index.html` (khung "👋 Bước 1 · Khởi tạo hồ sơ", địa chỉ: `python scripts/notes_server.py --url f`) hoặc gõ **`/hoso`** trong Claude Code:
    - tự mô tả bằng lời: nghề nghiệp, kinh nghiệm, đã dùng Claude tới đâu, điểm mạnh/yếu, lịch bận, mục tiêu;
    - chọn **ngôn ngữ** cho bài học, đề quiz/mock và flashcard (Tiếng Việt / 日本語 / English, chọn riêng từng loại);
    - chọn quỹ thời gian mỗi ngày và múi giờ.

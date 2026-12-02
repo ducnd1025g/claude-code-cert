@@ -162,6 +162,92 @@ def init_learner_state() -> dict:
             'learner': learner, 'courses': {}}
 
 
+# ---------- hồ sơ người học (learner.md) và thiết lập (learner.json) — dùng cho /hoso và trang web ----------
+
+PROFILE_SECTIONS = [
+    ('nen_tang', 'Nền tảng', 'nghề, số năm kinh nghiệm, công nghệ chính; đã dùng Claude / Claude Code / Claude API / MCP tới đâu'),
+    ('manh_yeu', 'Điểm mạnh / điểm yếu', 'phần đã vững, phần còn mơ hồ'),
+    ('lich', 'Lịch và ràng buộc', 'giờ học được trong ngày, tuần bận, ngày nghỉ sắp tới'),
+    ('muc_tieu', 'Mục tiêu', 'chứng chỉ, thứ tự, ngày thi dự kiến, mục tiêu điểm'),
+    ('ghi_chu', 'Ghi chú cho tutor / examiner', 'cách giải thích ưa thích, ví dụ nên liên hệ (vd so sánh với công nghệ quen thuộc)'),
+]
+SUPPORTED_LANGS = ('vi', 'ja', 'en')
+TIME_RE = re.compile(r'([01]\d|2[0-3]):[0-5]\d')
+TZ_RE = re.compile(r'[A-Za-z][A-Za-z0-9_+\-]*(/[A-Za-z0-9_+\-]+){0,2}')
+
+
+def read_profile() -> dict:
+    """{key: nội dung} của từng mục trong learner.md (mục lạ gom vào ghi_chu)."""
+    out = {k: '' for k, _, _ in PROFILE_SECTIONS}
+    if not PROFILE_MD.exists():
+        return out
+    by_title = {t.lower(): k for k, t, _ in PROFILE_SECTIONS}
+    cur, extra = None, []
+    for line in PROFILE_MD.read_text(encoding='utf-8-sig').splitlines():
+        if line.startswith('## '):
+            cur = by_title.get(line[3:].strip().lower())
+            if cur is None:
+                extra.append(line)
+            continue
+        if line.startswith('# '):
+            continue
+        if cur:
+            out[cur] += line + '\n'
+        elif extra:
+            extra.append(line)
+    out = {k: v.strip() for k, v in out.items()}
+    if extra:
+        out['ghi_chu'] = (out['ghi_chu'] + '\n\n' + '\n'.join(extra)).strip()
+    return out
+
+
+def save_profile(sections: dict, write: bool = True) -> str:
+    """Kiểm tra và (nếu write) ghi learner.md; trả về nội dung. write=False: chỉ kiểm tra, để ghi sau khi mọi thứ hợp lệ."""
+    parts = ['# Hồ sơ người học', '']
+    for key, title, _ in PROFILE_SECTIONS:
+        text = str(sections.get(key, '') or '').strip()
+        if len(text) > 4000:
+            raise ValueError(f'mục "{title}" quá dài (tối đa 4000 ký tự)')
+        parts += [f'## {title}', text or '-', '']
+    if not any(str(sections.get(k, '') or '').strip() for k, _, _ in PROFILE_SECTIONS):
+        raise ValueError('hãy mô tả ít nhất một mục của hồ sơ')
+    text = '\n'.join(parts).rstrip() + '\n'
+    if write:
+        PROFILE_MD.write_text(text, encoding='utf-8')
+    return text
+
+
+def save_settings(data: dict) -> dict:
+    """Ghi ngôn ngữ, quỹ phút, trần, giờ nhắc, múi giờ vào learner.json (kiểm tra giá trị). Trả về learner đã ghép."""
+    st = learner_state() or init_learner_state()
+    L = st.setdefault('learner', {})
+    langs = data.get('languages') or {}
+    for k in LANG_KEYS:
+        if k in langs:
+            if langs[k] not in SUPPORTED_LANGS:
+                raise ValueError(f'ngôn ngữ {k} không hợp lệ: {langs[k]}')
+            L.setdefault('languages', {})[k] = langs[k]
+    for k in ('weekday_minutes', 'weekend_minutes', 'weekday_cap', 'weekend_cap'):
+        if data.get(k) not in (None, ''):
+            v = int(data[k])
+            if not 0 <= v <= 600:
+                raise ValueError(f'{k} phải trong 0–600 phút')
+            L[k] = v
+    merged = {**DEFAULT_LEARNER, **L}
+    if merged['weekday_cap'] < merged['weekday_minutes'] or merged['weekend_cap'] < merged['weekend_minutes']:
+        raise ValueError('trần phút phải ≥ quỹ phút thường lệ')
+    if data.get('reminder_time'):
+        if not TIME_RE.fullmatch(str(data['reminder_time'])):
+            raise ValueError('giờ nhắc phải có dạng HH:MM')
+        L['reminder_time'] = str(data['reminder_time'])
+    if data.get('timezone'):
+        if not TZ_RE.fullmatch(str(data['timezone'])):
+            raise ValueError('múi giờ không hợp lệ (vd Asia/Tokyo, Asia/Ho_Chi_Minh)')
+        L['timezone'] = str(data['timezone'])
+    save_learner_state(st)
+    return registry()['learner']
+
+
 # ---------- file cá nhân của một khóa (tạo khi thiếu, không ghi đè) ----------
 
 def _write_new(path: Path, text: str, log) -> None:

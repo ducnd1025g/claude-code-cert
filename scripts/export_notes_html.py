@@ -41,7 +41,7 @@ import markdown
 
 from export_exam_docx import APEX_TYPES, KEYWORDS_BY_KIND, LANGS, TOKEN
 
-from courselib import ROOT, add_course_arg, selected_courses
+from courselib import PROFILE_MD, ROOT, add_course_arg, selected_courses
 from selfcheck import parse_samples
 from exam_web import exam_meta, parse_exam
 
@@ -1009,8 +1009,9 @@ def main():
     sys.stdout.reconfigure(encoding='utf-8')
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     add_course_arg(ap)
+    ap.add_argument('--portal', action='store_true', help='chỉ xuất lại cổng courses/index.html')
     args = ap.parse_args()
-    for course in selected_courses(args):
+    for course in ([] if args.portal else selected_courses(args)):
         use_course(course)
         build_course()
     write_portal()
@@ -1997,6 +1998,25 @@ document.addEventListener('click', async e => {
   try { await api(c, 'job', body); setMsg(`Đã gửi cho Claude Code (${c}).`); poll(); }
   catch (err) { setMsg('Không gửi được: ' + err.message, 'bad'); }
 });
+// ---- Hồ sơ người học: khởi tạo / sửa trên web (POST /api/learner → learner.md + learner.json) ----
+if ($('profsave')) $('profsave').addEventListener('click', async () => {
+  if (!Saver.HTTP) { setMsg('Cần chế độ lưu (server cục bộ) — mở một phiên Claude Code trong dự án, trang sẽ tự chuyển sang.', 'warn'); return; }
+  const f = $('prof'), v = n => f.elements[n] ? f.elements[n].value.trim() : '';
+  const profile = {};
+  f.querySelectorAll('textarea').forEach(t => { profile[t.name] = t.value.trim(); });
+  if (!Object.values(profile).some(Boolean)) { setMsg('Hãy mô tả ít nhất một mục của hồ sơ.', 'warn'); return; }
+  const body = {profile, languages: {lesson: v('lesson'), quiz: v('quiz'), flashcard: v('flashcard')},
+    weekday_minutes: v('weekday_minutes'), weekend_minutes: v('weekend_minutes'), weekday_cap: v('weekday_cap'),
+    weekend_cap: v('weekend_cap'), reminder_time: v('reminder_time'), timezone: v('timezone')};
+  $('profsave').disabled = true; setMsg('Đang lưu hồ sơ…');
+  try {
+    const r = await fetch('/api/learner', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+    setMsg('✓ Đã lưu hồ sơ. Mở phiên Claude Code mới để Claude dùng hồ sơ này.', 'ok');
+    setTimeout(() => location.reload(), 1200);
+  } catch (e) { setMsg('Chưa lưu được: ' + e.message, 'bad'); $('profsave').disabled = false; }
+});
 // ---- Đồng bộ GitHub: commit phần dùng chung (git_sync.py), dữ liệu cá nhân bị .gitignore loại ----
 let GIT = null;
 function gitButton() {
@@ -2046,6 +2066,50 @@ if (HAS_GIT) $('gitgo').addEventListener('click', async () => {
 });
 Saver.start(null, setMsg, 'khóa draft/paused: chọn ngày, lập lịch và khởi động ngay trên trang').then(ok => { if (ok && COURSES.length) poll(); if (HAS_GIT) gitLoad(); });
 """
+
+
+LANG_LABEL = {'vi': 'Tiếng Việt', 'ja': '日本語', 'en': 'English'}
+TZ_CHOICES = ['Asia/Tokyo', 'Asia/Ho_Chi_Minh', 'Asia/Seoul', 'Asia/Singapore', 'Asia/Shanghai', 'Europe/London',
+              'Europe/Berlin', 'America/New_York', 'America/Los_Angeles', 'UTC']
+
+
+def profile_form(learner, has_profile):
+    """Khung 👤 hồ sơ người học trên cổng: khởi tạo lần đầu (Bước 1) hoặc sửa; lưu qua POST /api/learner."""
+    from courselib import PROFILE_SECTIONS, read_profile
+    prof = read_profile()
+    esc = html.escape
+    langs = learner.get('languages', {})
+
+    def sel(name, cur):
+        return (f'<select name="{name}">' + ''.join(
+            f'<option value="{c}"{" selected" if c == cur else ""}>{n}</option>' for c, n in LANG_LABEL.items()) + '</select>')
+
+    def num(name, label, hint=''):
+        return (f'<label>{label}<input type="number" name="{name}" min="0" max="600" step="5" '
+                f'value="{esc(str(learner.get(name, "")))}">{f"<small>{hint}</small>" if hint else ""}</label>')
+    fields = ''.join(
+        f'<label><b>{esc(title)}</b> <small>— {esc(hint)}</small>'
+        f'<textarea name="{key}" rows="3" maxlength="4000" placeholder="{esc(hint)}">{esc(prof.get(key, ""))}</textarea></label>'
+        for key, title, hint in PROFILE_SECTIONS)
+    form = (f'<form class="cset prof" id="prof" onsubmit="return false">{fields}'
+            f'<div class="grid">'
+            f'<label>Ngôn ngữ bài học{sel("lesson", langs.get("lesson", "vi"))}<small>note, giải thích đề</small></label>'
+            f'<label>Ngôn ngữ đề quiz / mock{sel("quiz", langs.get("quiz", "en"))}<small>khác English → mock cuối trộn ~30% câu tiếng Anh</small></label>'
+            f'<label>Ngôn ngữ flashcard{sel("flashcard", langs.get("flashcard", "vi"))}</label></div>'
+            f'<div class="grid">{num("weekday_minutes", "Phút / ngày thường")}{num("weekend_minutes", "Phút / cuối tuần, ngày lễ")}'
+            f'{num("weekday_cap", "Trần ngày thường", "replan được nới tới đây")}{num("weekend_cap", "Trần cuối tuần")}'
+            f'<label>Giờ nhắc học<input type="time" name="reminder_time" value="{esc(str(learner.get("reminder_time", "21:00")))}"></label>'
+            f'<label>Múi giờ<input name="timezone" list="tzs" value="{esc(str(learner.get("timezone", "Asia/Tokyo")))}">'
+            f'<datalist id="tzs">' + ''.join(f'<option value="{t}">' for t in TZ_CHOICES) + '</datalist></label></div>'
+            f'<div class="row"><button type="button" id="profsave">💾 Lưu hồ sơ</button>'
+            f'<span class="muted">Lưu vào <code>learner.md</code> và <code>learner.json</code> trên máy bạn — không đưa lên GitHub. '
+            f'Bài / thẻ / đề đã tạo giữ ngôn ngữ cũ.</span></div></form>')
+    if not has_profile:
+        return ('<section class="task onboard"><h2>👋 Bước 1 · Khởi tạo hồ sơ người học</h2>'
+                '<p>Mô tả bản thân để bài giảng, ví dụ và lịch học hợp với bạn (viết tự nhiên, bỏ trống mục nào cũng được), '
+                'chọn ngôn ngữ và quỹ thời gian. Cũng làm được trong Claude Code bằng <code>/hoso</code>.</p>'
+                f'{form}</section>')
+    return f'<h2>👤 Hồ sơ người học</h2><details class="task"><summary>Xem / sửa hồ sơ, ngôn ngữ, quỹ thời gian</summary>{form}</details>'
 
 
 def write_portal():
@@ -2141,14 +2205,25 @@ def write_portal():
                               'border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}'
                               ':is(form.setup,form.cset) button{font:inherit;font-size:14px;padding:4px 12px;border-radius:6px;border:1px solid var(--accent);'
                               'background:var(--soft);color:var(--fg);cursor:pointer}:is(form.setup,form.cset) button:disabled{opacity:.6;cursor:default;border-color:var(--line)}'
-                              '#out{white-space:pre-wrap}')
+                              '#out{white-space:pre-wrap}'
+                              'form.prof textarea,form.prof select,form.prof input:not([type=checkbox]){font:inherit;font-size:14px;display:block;width:100%;'
+                              'box-sizing:border-box;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}'
+                              'form.prof .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 14px;margin:6px 0}'
+                              'form.prof label{display:block;margin:8px 0}form.prof small{color:var(--muted)}'
+                              'section.onboard{border:2px solid var(--accent)}')
+    has_profile = PROFILE_MD.exists()
+    prof = profile_form(learner, has_profile)
     body = (f'<h1>🎓 Các khóa ôn thi chứng chỉ Claude</h1>'
             f'<p class="muted">Cập nhật {today} · tạo bằng <code>python scripts/export_notes_html.py</code> · '
             f'danh sách khóa trong <code>courses.json</code></p>'
             f'<div id="msg" class="muted"></div><section id="out" class="task" hidden><h2 id="outt"></h2><div id="outb"></div></section>'
+            + ('' if has_profile else prof) +
             f'{today_html}<h2>Khóa học</h2>'
+            + ('' if has_profile else '<p class="muted"><b>Bước 2 · chọn khóa:</b> ở thẻ khóa muốn học, chọn ngày bắt đầu và ngày thi → '
+               '💾 Lưu ngày → 🗓 Lập lịch → xem lịch đề xuất → ✅ Áp dụng lịch &amp; khởi động.</p>')
             + (f'<div class="cards wide">{"".join(cards_html)}</div>' if cards_html else
                '<p class="muted">Chưa có khóa học nào. Trong Claude Code gõ <code>/khoa them &lt;id&gt;</code> để thêm khóa đầu tiên.</p>')
+            + (prof if has_profile else '')
             + ('' if not is_maintainer() else
               '<h2>🔁 Đồng bộ GitHub <span class="muted" style="font-size:.7em">· chỉ maintainer</span></h2>'
               '<section class="task"><p class="muted">Commit phần <b>dùng chung</b> của repo '

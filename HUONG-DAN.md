@@ -86,7 +86,7 @@ Khi mở Claude Code lần đầu trong thư mục:
    - `python scripts/learner.py init`: tạo `learner.json` mặc định và các file học trống (lịch, tiến độ, flashcard) cho mọi khóa;
    - `scripts/status.ps1`: đọc tiến độ, đưa nhiệm vụ hôm nay vào phiên;
    - `scripts/notes_server.py --ensure`: bật server web cục bộ ở `http://127.0.0.1:8765` (chỉ nghe trên máy bạn).
-2. Dòng trạng thái báo **"Chưa có hồ sơ người học → /hoso"** và mọi khóa đang `draft` — đúng trạng thái khởi tạo.
+2. Dòng trạng thái báo **"Chưa có hồ sơ người học → /hoso hoặc cổng web"** và mọi khóa đang `draft` — đúng trạng thái khởi tạo.
 
 Kiểm tra nhanh (ngoài Claude Code):
 
@@ -96,9 +96,11 @@ python scripts/learner.py show
 
 ## 4. Khởi tạo hồ sơ và khóa học
 
-### 4.1 Hồ sơ người học — `/hoso`
+### 4.1 Hồ sơ người học — trên web hoặc `/hoso`
 
-Trong Claude Code gõ `/hoso` (hoặc nói "mình muốn giới thiệu bản thân"):
+**Cách 1 · trên web (không tốn hạn mức Claude):** mở **cổng** `http://127.0.0.1:8765/index.html` (địa chỉ chính xác: `python scripts/notes_server.py --url f`; server tự bật khi mở Claude Code, hoặc chạy `python scripts/notes_server.py --ensure`). Khung **👋 Bước 1 · Khởi tạo hồ sơ** ở đầu trang: điền các mục mô tả bản thân (bỏ trống mục nào cũng được), chọn ngôn ngữ bài học / đề / flashcard, quỹ phút, trần replan, giờ nhắc, múi giờ → **💾 Lưu hồ sơ**. Sau này sửa ở khung **👤 Hồ sơ người học** cuối trang.
+
+**Cách 2 · trong Claude Code:** gõ `/hoso` (hoặc nói "mình muốn giới thiệu bản thân"):
 
 1. **Tự mô tả bằng lời**, một tin nhắn: nghề nghiệp, số năm kinh nghiệm, công nghệ đang dùng; đã dùng Claude / Claude Code / Claude API tới đâu; điểm mạnh, điểm yếu; giờ học được trong ngày, ngày bận / nghỉ sắp tới; chứng chỉ muốn thi và ngày dự kiến.
 2. Chọn **ngôn ngữ** (mã `vi` / `ja` / `en`):
