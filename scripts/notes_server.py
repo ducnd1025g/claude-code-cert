@@ -364,8 +364,9 @@ def start_job(course, kind, key, data):
         log_dir.mkdir(parents=True, exist_ok=True)
         log = log_dir / f'{course.id}-{kind}-{key}-{time.strftime("%H%M%S")}.log'
         env = {k: v for k, v in os.environ.items() if k not in ('CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT')}
+        env['CCD_WEB_JOB'] = '1'   # learner.py reset từ chối chạy trong job web
         args = cmd + ['-p', prompt, '--permission-mode', 'acceptEdits', '--allowedTools', *ALLOWED_TOOLS,
-                      '--disallowedTools', 'AskUserQuestion']
+                      '--disallowedTools', 'AskUserQuestion', 'Bash(python scripts/learner.py reset:*)']
         kw = dict(cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stderr=subprocess.STDOUT)
         if os.name == 'nt':
             kw['creationflags'] = 0x08000000   # CREATE_NO_WINDOW
@@ -531,10 +532,10 @@ class Handler(SimpleHTTPRequestHandler):
 def data_action(data):
     """Chạy scripts/data_sync.py theo nút trên cổng web → (mã HTTP, kết quả)."""
     action, url = str(data.get('action', '')), str(data.get('url', '')).strip()
-    if action not in ('init', 'clone', 'push', 'pull'):
+    if action not in ('check', 'init', 'clone', 'push', 'pull'):
         raise ValueError('hành động không hợp lệ')
     args = [action]
-    if action in ('init', 'clone'):
+    if action in ('check', 'init', 'clone'):
         if not data_sync.valid_remote(url):
             raise ValueError('URL phải là repo GitHub, dạng https://github.com/<tài-khoản>/<repo>.git')
         args.append(url)
@@ -553,11 +554,16 @@ def data_action(data):
             if re.search(r'Authentication|could not read Username|terminal prompts disabled|403|Repository not found', out):
                 msg += ' — máy chưa đăng nhập GitHub hoặc không có quyền với repo: chạy gh auth login rồi gh auth setup-git'
             return 409, {'ok': False, 'error': msg}
-        if action in ('clone', 'pull'):   # dữ liệu mới về: tạo file còn thiếu, xuất lại HTML mọi khóa đang học
+        if action == 'check':
+            rep = json.loads(out.splitlines()[-1])
+            return 200, {**rep, 'ok': True}
+        pulled = bool(re.search(r'kéo về [1-9]', out))
+        if action in ('init', 'clone', 'pull') or pulled:   # dữ liệu có thể mới về: tạo file còn thiếu, xuất lại HTML
             subprocess.run([sys.executable, str(ROOT / 'scripts' / 'learner.py'), 'init', '--quiet'], timeout=120, **run)
             with EXPORT_LOCK:
                 subprocess.run([sys.executable, str(ROOT / 'scripts' / 'export_notes_html.py')], timeout=600, **run)
-    return 200, {'ok': True, 'message': out.splitlines()[-1].lstrip('✓ ').strip() if out else 'xong', **data_sync.info()}
+    msg = next((l for l in reversed(out.splitlines()) if l.startswith('✓')), out.splitlines()[-1] if out else 'xong')
+    return 200, {'ok': True, 'message': msg.lstrip('✓ ').strip(), 'pulled': pulled, **data_sync.info()}
 
 
 class Server(ThreadingHTTPServer):

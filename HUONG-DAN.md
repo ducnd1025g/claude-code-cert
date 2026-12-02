@@ -11,7 +11,8 @@ Hướng dẫn từng bước cho người mới: cài công cụ → clone repo
 5. [Sao lưu dữ liệu sang repo private](#5-sao-lưu-dữ-liệu-sang-repo-private)
 6. [Nhắc học: Windows, LINE, Slack](#6-nhắc-học-windows-line-slack)
 7. [Cập nhật bản mới](#7-cập-nhật-bản-mới)
-8. [Gỡ lỗi thường gặp](#8-gỡ-lỗi-thường-gặp)
+8. [Làm lại từ đầu (reset dữ liệu)](#8-làm-lại-từ-đầu-reset-dữ-liệu)
+9. [Gỡ lỗi thường gặp](#9-gỡ-lỗi-thường-gặp)
 
 ---
 
@@ -167,13 +168,13 @@ Bằng GitHub CLI (đăng nhập một lần: `gh auth login`, rồi `gh auth se
 gh repo create claude-code-cert-data --private --description "Dữ liệu học Claude Certified (cá nhân)"
 ```
 
-Hoặc trên web: GitHub → **New repository** → tên `claude-code-cert-data` → chọn **Private** → **không** thêm README / .gitignore / license → Create.
+Hoặc trên web: GitHub → **New repository** → tên `claude-code-cert-data` → chọn **Private** → Create. Nên để trống; nếu lỡ tick README / license / .gitignore thì vẫn dùng được (các file đó bị bỏ khỏi repo dữ liệu ở lần kết nối đầu).
 
 > Repo này chứa hồ sơ, điểm và bài làm của bạn: **luôn để Private**.
 
-### 5.2 Kết nối lần đầu (máy đang có dữ liệu)
+### 5.2 Kết nối lần đầu
 
-**Trên web:** cổng `index.html` → khung **☁ Sao lưu dữ liệu** (cuối trang) → dán URL repo → **🔗 Kết nối & sao lưu lần đầu**. Sau đó khung hiện số file chưa sao lưu và hai nút **⬆ Sao lưu** / **⬇ Lấy về**.
+**Trên web:** cổng `index.html` → khung **☁ Sao lưu dữ liệu** (cuối trang) → dán URL repo → **🔗 Kiểm tra & kết nối**. Trang kiểm tra repo trước, hiện kết quả để bạn xác nhận, rồi mới kết nối. Sau đó khung hiện số file chưa sao lưu và hai nút **⬆ Sao lưu** / **🔄 Đồng bộ**.
 
 ![Khung hồ sơ và khung Sao lưu dữ liệu khi chưa kết nối repo private](docs/images/05-ho-so-sao-luu.png)
 
@@ -182,8 +183,17 @@ Hoặc trên web: GitHub → **New repository** → tên `claude-code-cert-data`
 **Bằng lệnh:**
 
 ```bash
-python scripts/data_sync.py init https://github.com/<tài-khoản>/claude-code-cert-data.git
+python scripts/data_sync.py check https://github.com/<tài-khoản>/claude-code-cert-data.git   # chỉ kiểm tra, không đổi gì
+python scripts/data_sync.py init  https://github.com/<tài-khoản>/claude-code-cert-data.git
 ```
+
+Khi kết nối, repo được kiểm tra trước:
+
+| Repo | Việc làm |
+|---|---|
+| Rỗng (hoặc chỉ có README / LICENSE / .gitignore do GitHub tạo) | Sao lưu toàn bộ dữ liệu trên máy lên |
+| Có dữ liệu học hợp lệ (đã sao lưu từ máy khác bằng `data_sync.py`) | **Kéo về và đồng bộ**: file chỉ có trên repo → tải về; file có ở cả hai nơi mà khác nhau → **giữ bản trên máy**, trừ file mẫu trống do lần khởi tạo tạo ra (lấy bản trên repo); rồi đẩy phần của máy lên |
+| Không phù hợp: có file không phải dữ liệu học (vd dán nhầm URL repo khung), `learner.json` hỏng, không có nhánh `main` | Dừng, báo lý do, **không thay đổi gì** trên máy |
 
 Repo phải **tạo trước** trên GitHub và máy phải đăng nhập được (mục 5.1): nếu repo chưa có, sai URL, hoặc chưa đăng nhập, script **dừng và không commit gì** — dữ liệu vẫn nguyên trên máy, chỉ hiện cảnh báo. Khi chưa kết nối, đầu mỗi phiên Claude Code và khung ☁ trên web đều cảnh báo "chưa sao lưu".
 
@@ -194,12 +204,14 @@ Script tạo repo git riêng ở `.data-git/` (dùng chung thư mục làm việ
 ```bash
 python scripts/data_sync.py status     # file đã đổi, chưa sao lưu
 python scripts/data_sync.py push       # sao lưu (/checkin và /tiendo replan tự chạy nếu đã có .data-git)
-python scripts/data_sync.py pull       # lấy dữ liệu mới từ máy khác
+python scripts/data_sync.py pull       # đồng bộ hai chiều: kéo dữ liệu máy khác về, đẩy thay đổi của máy này lên
 ```
+
+`push` và `pull` đều đồng bộ hai chiều: repo có commit mới từ máy khác thì merge trước. Cùng một file sửa ở cả hai nơi → **giữ bản trên máy đang chạy lệnh** (máy kia nhận bản này ở lần đồng bộ sau).
 
 ### 5.4 Máy mới / clone lại
 
-**Trên web:** repo vừa clone, mở cổng `index.html` → khung **⬇ Bước 0 · Đã có dữ liệu học trên repo private?** → dán URL → **⬇ Khôi phục dữ liệu**. Hồ sơ, lịch, điểm, bài học về máy; trang không hiện bước khởi tạo nữa. Bước 0 chỉ có ở repo mới clone (chưa có hồ sơ).
+**Trên web:** repo vừa clone, mở cổng `index.html` → khung **⬇ Bước 0 · Đã có dữ liệu học trên repo private?** → dán URL → **⬇ Khôi phục dữ liệu**. Repo được kiểm tra như mục 5.2; hợp lệ thì hồ sơ, lịch, điểm, bài học về máy và trang không hiện bước khởi tạo nữa. Bước 0 chỉ có ở repo mới clone (chưa có hồ sơ).
 
 **Bằng lệnh:**
 
@@ -212,7 +224,7 @@ python scripts/data_sync.py clone https://github.com/<tài-khoản>/claude-code-
 python scripts/learner.py show                                   # kiểm tra hồ sơ, khóa, ngày thi đã về
 ```
 
-Máy đã có `learner.md` thì `clone` từ chối ghi đè; thêm `--force` nếu chắc chắn muốn thay bằng dữ liệu trên repo. Học trên 2 máy: luôn `pull` trước khi học, `push` sau khi học; nếu hai máy rẽ nhánh, `pull` dừng lại và báo để bạn xử lý thủ công.
+`clone` và `init` là cùng một việc (mục 5.2). Máy đã có dữ liệu thì file khác repo vẫn **giữ bản trên máy**, không bị ghi đè. Học trên 2 máy: `pull` trước khi học, `push` sau khi học; lỡ quên thì lần đồng bộ sau tự merge, xung đột giữ bản trên máy đang chạy lệnh.
 
 ## 6. Nhắc học: Windows, LINE, Slack
 
@@ -320,7 +332,24 @@ python -m pip install -r requirements.txt     # khi requirements.txt thay đổi
 - **Đừng sửa file có trong git** (`CLAUDE.md`, skill, script, `COURSE.md`...): lần pull sau sẽ conflict. Muốn Claude làm khác đi cho riêng bạn → ghi vào `learner.md` (`/hoso sua`).
 - Đã lỡ sửa: `git stash` → `git pull` → `git stash pop` (hoặc `git checkout -- <file>` để bỏ sửa).
 
-## 8. Gỡ lỗi thường gặp
+## 8. Làm lại từ đầu (reset dữ liệu)
+
+Muốn đưa máy về đúng trạng thái **vừa clone, chưa khởi tạo** (xóa hồ sơ, lịch, điểm, đề, bài học, flashcard, note Skilljar...):
+
+```bash
+python scripts/learner.py reset                # chỉ liệt kê những gì sẽ xóa, không xóa gì
+python scripts/learner.py reset --yes          # xóa thật
+```
+
+- Lệnh này **chỉ chạy bằng tay trong terminal** — không có nút trên web, và các job web chạy ngầm bị chặn gọi nó.
+- Xóa mọi dữ liệu cá nhân trên máy: `learner.json`, `learner.md`, `courses/*/{plan,progress,exams,reports,flashcards,docs}/`, mọi file trong `courses/*/notes/` (trừ `release-updates.md` của repo khung), Excel, `courses/index.html`, `.data-git/` (liên kết sao lưu), token LINE / Slack, workflow `data-*.yml`, log job web, PDF trong `docs/`. **File có trong git không bị đụng.**
+- Trước khi xóa, mọi thứ được nén vào `<tên-repo>-reset-<ngày-giờ>.zip` ở **thư mục cha của repo** (đổi bằng `--backup-dir <thư mục ngoài repo>`; bỏ bằng `--no-backup`). Khôi phục: giải nén file zip vào thư mục repo.
+- Repo dữ liệu private trên GitHub **không bị xóa**. Lệnh báo trước nếu còn file chưa sao lưu lên đó. Muốn lấy lại sau này: Bước 0 trên web hoặc `python scripts/data_sync.py clone <url>`.
+- Không gỡ tác vụ nhắc học trong Windows Task Scheduler (nếu đã cài ở mục 6.1).
+
+Sau khi reset: mở lại Claude Code rồi `/hoso`, hoặc `python scripts/export_notes_html.py` và mở `courses/index.html` (hiện lại Bước 0 / Bước 1).
+
+## 9. Gỡ lỗi thường gặp
 
 | Hiện tượng | Cách xử lý |
 |---|---|
@@ -331,7 +360,8 @@ python -m pip install -r requirements.txt     # khi requirements.txt thay đổi
 | Nút trên web báo "không tìm thấy lệnh claude" | Claude Code chưa nằm trong `PATH`: mở terminal mới sau khi cài, kiểm tra `claude --version` |
 | `data_sync.py push` lỗi đăng nhập | `gh auth login` rồi `gh auth setup-git`; hoặc dùng Git Credential Manager đi kèm Git for Windows |
 | Cảnh báo "không liên kết được repo dữ liệu" | Repo chưa tạo / sai URL / máy chưa đăng nhập GitHub (`gh auth login`, `gh auth setup-git`). Chưa có gì bị commit; sửa xong bấm ⬆ Sao lưu hoặc `data_sync.py push` |
-| `data_sync.py pull` báo "đã rẽ nhánh" | Hai máy cùng sửa mà chưa đồng bộ: `git --git-dir=.data-git --work-tree=. pull` rồi xử lý conflict như git thường |
+| Kết nối báo "không phù hợp" | Dán nhầm URL (vd repo khung), hoặc repo chứa file khác dữ liệu học. Dùng repo private rỗng mới; `data_sync.py check <url>` để xem lý do |
+| Sau đồng bộ, máy kia mất phần vừa sửa | Hai máy cùng sửa một file: bản của máy chạy đồng bộ sau thắng. Bản cũ vẫn còn trong lịch sử repo dữ liệu (`git --git-dir=.data-git log -p -- <file>`) |
 | LINE không nhận tin | Chưa kết bạn với Official Account; token hết hạn / sai; `user_id` phải là "Your user ID" của bạn trong kênh, không phải LINE ID |
 | Slack báo 403 / 404 | Webhook bị thu hồi hoặc app bị gỡ khỏi workspace: tạo webhook mới, cập nhật secret |
 | Workflow nhắc chạy nhưng không gửi | Chưa push dữ liệu, chưa có khóa `active`, hoặc thiếu secret (log có dòng "bỏ qua") |

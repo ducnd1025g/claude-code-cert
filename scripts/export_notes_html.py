@@ -2064,16 +2064,34 @@ async function dataDo(action, url, btn, ask) {
     let j = {}; try { j = await r.json(); } catch (e) {}
     if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
     setMsg('✓ ' + (j.message || 'xong'), 'ok');
-    if (action === 'clone' || action === 'pull') { setTimeout(() => location.reload(), 1200); return; }
+    if (action === 'clone' || action === 'init' || action === 'pull' || j.pulled) { setTimeout(() => location.reload(), 1200); return; }
   } catch (e) { setMsg('⚠ ' + e.message, 'bad'); }
   btn.disabled = false; dataLoad();
 }
-if ($('dataclone')) $('dataclone').addEventListener('click', e => dataDo('clone', $('dataurl0').value.trim(), e.target,
-  'Tải dữ liệu học từ repo private về máy này? Các file trống do lần khởi tạo tạo ra sẽ được thay bằng dữ liệu của bạn.'));
-if ($('datainitgo')) $('datainitgo').addEventListener('click', e => dataDo('init', $('dataurl').value.trim(), e.target,
-  'Kết nối repo này và sao lưu toàn bộ dữ liệu học lên đó?\nChỉ dùng repo PRIVATE của riêng bạn.'));
+// Kết nối lần đầu: kiểm tra repo trước (rỗng / dữ liệu hợp lệ / không phù hợp), người học xác nhận rồi mới kết nối
+async function dataConnect(action, url, btn) {
+  if (!Saver.HTTP) { setMsg('Cần chế độ lưu (server cục bộ) — mở một phiên Claude Code trong dự án.', 'warn'); return; }
+  if (!url) { setMsg('Nhập URL repo dữ liệu private.', 'warn'); return; }
+  btn.disabled = true; setMsg('Đang kiểm tra repo…');
+  let j = {};
+  try {
+    const r = await fetch('/api/data', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'check', url})});
+    try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  } catch (e) { setMsg('⚠ ' + e.message, 'bad'); btn.disabled = false; return; }
+  btn.disabled = false; setMsg('');
+  const ask = j.kind === 'data'
+    ? `Repo có ${j.summary}.\n\nKéo dữ liệu này về máy và đồng bộ?\n- File chỉ có trên repo → tải về.\n` +
+      '- File có ở cả hai nơi mà khác nhau → GIỮ BẢN TRÊN MÁY (file mẫu trống do lần khởi tạo tạo ra thì lấy bản trên repo).\n' +
+      '- Dữ liệu trên máy rồi được sao lưu lên repo.'
+    : `Repo hợp lệ: ${j.summary}.\n\nSao lưu toàn bộ dữ liệu học trên máy lên đó?\nChỉ dùng repo PRIVATE của riêng bạn.`;
+  dataDo(action, url, btn, ask);
+}
+if ($('dataclone')) $('dataclone').addEventListener('click', e => dataConnect('clone', $('dataurl0').value.trim(), e.target));
+if ($('datainitgo')) $('datainitgo').addEventListener('click', e => dataConnect('init', $('dataurl').value.trim(), e.target));
 if ($('datapush')) $('datapush').addEventListener('click', e => dataDo('push', '', e.target));
-if ($('datapull')) $('datapull').addEventListener('click', e => dataDo('pull', '', e.target, 'Lấy dữ liệu mới nhất từ repo private về máy này?'));
+if ($('datapull')) $('datapull').addEventListener('click', e => dataDo('pull', '', e.target,
+  'Đồng bộ hai chiều với repo private?\nDữ liệu mới từ máy khác được kéo về; cùng một file sửa ở cả hai nơi thì giữ bản trên máy này.'));
 if ($('datare')) $('datare').addEventListener('click', dataLoad);
 // ---- Đồng bộ GitHub: commit phần dùng chung (git_sync.py), dữ liệu cá nhân bị .gitignore loại ----
 let GIT = null;
@@ -2179,7 +2197,8 @@ def data_sections(has_profile):
     step0 = '' if has_profile or connected else (
         '<section class="task onboard"><h2>⬇ Bước 0 · Đã có dữ liệu học trên repo private?</h2>'
         '<p>Đã học trên máy khác và sao lưu sang repo private (<code>scripts/data_sync.py</code>)? Nhập URL để tải hồ sơ, lịch, '
-        'điểm, bài học về máy này — xong là học tiếp, không cần Bước 1. <b>Học lần đầu thì bỏ qua bước này.</b></p>'
+        'điểm, bài học về máy này — xong là học tiếp, không cần Bước 1. <b>Học lần đầu thì bỏ qua bước này.</b> '
+        'Repo được kiểm tra trước: rỗng, hay có dữ liệu học hợp lệ; repo không phù hợp thì không thay đổi gì.</p>'
         '<form class="cset prof" onsubmit="return false"><label>URL repo dữ liệu private'
         f'<input id="dataurl0" placeholder="{DATA_URL_HINT}"></label>'
         '<div class="row"><button type="button" id="dataclone">⬇ Khôi phục dữ liệu</button>'
@@ -2188,12 +2207,14 @@ def data_sections(has_profile):
     cloud = '' if not has_profile else (
         '<h2>☁ Sao lưu dữ liệu</h2><section class="task" id="datasec"><div id="datainfo" class="muted">Đang kiểm tra kết nối…</div>'
         '<form class="cset prof" id="datainit" onsubmit="return false" hidden>'
-        '<p class="muted">Tạo một repo <b>Private</b> trên GitHub (New repository → Private, không thêm README), ví dụ '
-        '<code>claude-code-cert-data</code>, rồi dán URL vào đây. Repo chưa có hoặc không truy cập được thì không sao lưu gì.</p>'
+        '<p class="muted">Tạo một repo <b>Private</b> trên GitHub (New repository → Private), ví dụ '
+        '<code>claude-code-cert-data</code>, rồi dán URL vào đây — hoặc dán URL repo dữ liệu đã có từ máy khác. Repo được kiểm '
+        'tra trước: rỗng → sao lưu lên; có dữ liệu học hợp lệ → kéo về và đồng bộ (file khác nhau giữ bản trên máy); '
+        'không phù hợp, chưa có hoặc không truy cập được → không thay đổi gì.</p>'
         f'<label>URL repo dữ liệu private<input id="dataurl" placeholder="{DATA_URL_HINT}"></label>'
-        '<div class="row"><button type="button" id="datainitgo">🔗 Kết nối &amp; sao lưu lần đầu</button></div></form>'
+        '<div class="row"><button type="button" id="datainitgo">🔗 Kiểm tra &amp; kết nối</button></div></form>'
         '<div class="row" id="dataops" hidden><button type="button" id="datapush">⬆ Sao lưu</button>'
-        '<button type="button" id="datapull">⬇ Lấy về</button> <button type="button" id="datare">↻</button></div></section>')
+        '<button type="button" id="datapull">🔄 Đồng bộ</button> <button type="button" id="datare">↻</button></div></section>')
     return step0, cloud
 
 

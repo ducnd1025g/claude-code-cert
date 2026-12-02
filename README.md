@@ -75,7 +75,7 @@ Bỏ lỡ buổi học: `/checkin f 2026-12-05 skip`. Học bù ngày cũ: `/che
 | `courses/<id>/notes/release-updates.md` | các file khác trong `notes/` (bài học, sổ bẫy, tự đánh giá, note Skilljar), `notes/html/` |
 | `.claude/` (agent, skill, hook), `scripts/`, `templates/` | PDF tự tải về `docs/`, Excel, `.cache/` (log), `.vscode/`, `.data-git/` |
 
-Thiếu file nào thì hook SessionStart (`python scripts/learner.py init`) tạo lại bản trống. Xem nhanh: `python scripts/learner.py show`.
+Thiếu file nào thì hook SessionStart (`python scripts/learner.py init`) tạo lại bản trống. Xem nhanh: `python scripts/learner.py show`. Làm lại từ đầu (xóa toàn bộ dữ liệu cá nhân, có zip sao lưu trước): `python scripts/learner.py reset` (chỉ liệt kê) → `--yes` — chỉ chạy bằng tay, xem [HUONG-DAN.md](HUONG-DAN.md) mục 8.
 
 ### Sao lưu và dùng nhiều máy
 
@@ -91,7 +91,7 @@ Dữ liệu cá nhân chỉ nằm trên máy bạn. Để sao lưu hoặc học 
 
 3. Máy khác: clone repo này, mở Claude Code một lần, rồi `python scripts/data_sync.py clone https://github.com/<bạn>/claude-code-cert-data.git`. Từ đó dùng `pull` / `push`.
 
-Làm được trên **cổng web**: repo vừa clone có **Bước 0** để khôi phục dữ liệu; sau đó khung **☁ Sao lưu dữ liệu** để kết nối, sao lưu, lấy về. Repo dữ liệu chưa có hoặc không truy cập được thì không commit gì và hiện cảnh báo. `data_sync.py` dùng một repo git riêng ở `.data-git/` trỏ vào cùng thư mục, nên dữ liệu vẫn ở chỗ cũ, không lẫn vào repo này. File bí mật (`.line-secret.json`, `.slack-secret.json`) không bao giờ được sao lưu.
+Làm được trên **cổng web**: repo vừa clone có **Bước 0** để khôi phục dữ liệu; sau đó khung **☁ Sao lưu dữ liệu** để kết nối, sao lưu, lấy về. Repo dữ liệu chưa có hoặc không truy cập được thì không commit gì và hiện cảnh báo. Khi kết nối, repo được kiểm tra trước: rỗng → sao lưu lên; có dữ liệu học hợp lệ → kéo về và đồng bộ (file khác nhau **giữ bản trên máy**); không phù hợp → dừng. `push` / `pull` đều đồng bộ hai chiều, xung đột giữ bản trên máy. `data_sync.py` dùng một repo git riêng ở `.data-git/` trỏ vào cùng thư mục, nên dữ liệu vẫn ở chỗ cũ, không lẫn vào repo này. File bí mật (`.line-secret.json`, `.slack-secret.json`) không bao giờ được sao lưu.
 
 ## Nhắc học (tùy chọn)
 

@@ -14,6 +14,7 @@ Mỗi khóa là một Course(id, dir, cfg): dir là thư mục courses/<id>/, cf
 from __future__ import annotations
 
 import csv
+import io
 import json
 import re
 from dataclasses import dataclass
@@ -294,31 +295,53 @@ def self_assessment_template(cdir: Path, cfg: dict) -> str:
             '| Domain | Skill | Lần 1 | Lần 2 | Ghi chú |\n|---|---|---|---|---|\n' + '\n'.join(lines) + '\n')
 
 
-def ensure_course_files(cdir: Path, cfg: dict | None = None, log=print) -> None:
-    """Tạo các file cá nhân còn thiếu của một khóa ở trạng thái khởi tạo (lịch rỗng, chưa có điểm, chưa có bài)."""
+def course_templates(cdir: Path, cfg: dict | None = None) -> dict[str, str]:
+    """Nội dung các file cá nhân ở trạng thái khởi tạo của một khóa: {đường dẫn tương đối trong thư mục khóa: nội dung}."""
     cfg = cfg or _read_json(cdir / 'course.json')
     short = cfg.get('exam_short', cdir.name.upper())
     groups = cfg.get('flashcard_groups', [])
-    _write_new(cdir / 'plan' / 'schedule.csv', 'date,dow,week,type,section,topic,title,tasks,minutes,questions,target\n', log)
-    _write_new(cdir / 'plan' / 'roadmap.md', f'# Lộ trình {short}\n\n(chưa lập — /khoa batdau {cfg.get("id", cdir.name)} hoặc 🗓 Lập lịch trên cổng web)\n', log)
-    _write_new(cdir / 'progress' / 'log.csv', 'date,status,minutes,completed_tasks,confidence,notes\n', log)
-    _write_new(cdir / 'progress' / 'scores.csv', 'date,type,id,topics,score_pct,correct,total,difficulty,weak_topics\n', log)
-    stats = cdir / 'progress' / 'topic-stats.csv'
-    if not stats.exists():
-        stats.parent.mkdir(parents=True, exist_ok=True)
-        with stats.open('w', encoding='utf-8', newline='') as f:
-            w = csv.writer(f)
-            w.writerow(['topic', 'section', 'attempted', 'correct', 'accuracy_pct', 'last_date'])
-            for topic, sec in cfg.get('topics', []):
-                w.writerow([topic, sec, 0, 0, '', ''])
-        log(f'  tạo {stats.relative_to(ROOT).as_posix()}')
-    _write_new(cdir / 'notes' / 'traps.md', f'# Sổ bẫy đã mắc — {short}\n\nMỗi lần làm sai vì bẫy, ghi 1 dòng: ngày, đề/câu, bẫy, quy tắc đúng.\n\n'
-               '| Ngày | Đề · câu | Bẫy | Quy tắc đúng |\n|---|---|---|---|\n', log)
-    _write_new(cdir / 'notes' / 'release-updates.md', f'# Tính năng beta, preview, hoặc mới hơn Exam Guide {short}\n\n'
-               'Không ra đề có đáp án duy nhất đúng phụ thuộc vào các mục này. Kiểm tra lại docs chính thức trước khi đưa vào note.\n\n'
-               '| Tính năng | Trạng thái (ngày tra) | Nguyên tắc vẫn thi | Chủ đề |\n|---|---|---|---|\n', log)
-    _write_new(cdir / 'notes' / 'self-assessment.md', self_assessment_template(cdir, cfg), log)
-    _write_new(cdir / 'flashcards' / 'flashcards.md', f'# Flashcard Revision Pack — {short}\n\nTổng: 0 thẻ · Mục tiêu: ≥ 120 thẻ, mỗi nhóm ≥ 6 thẻ\n\n'
-               + (f'Nhóm: {" · ".join(groups)}\n\n' if groups else '') + ''.join(f'## {g}\n\n' for g in groups), log)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(['topic', 'section', 'attempted', 'correct', 'accuracy_pct', 'last_date'])
+    for topic, sec in cfg.get('topics', []):
+        w.writerow([topic, sec, 0, 0, '', ''])
+    return {
+        'plan/schedule.csv': 'date,dow,week,type,section,topic,title,tasks,minutes,questions,target\n',
+        'plan/roadmap.md': f'# Lộ trình {short}\n\n(chưa lập — /khoa batdau {cfg.get("id", cdir.name)} hoặc 🗓 Lập lịch trên cổng web)\n',
+        'progress/log.csv': 'date,status,minutes,completed_tasks,confidence,notes\n',
+        'progress/scores.csv': 'date,type,id,topics,score_pct,correct,total,difficulty,weak_topics\n',
+        'progress/topic-stats.csv': buf.getvalue(),
+        'notes/traps.md': f'# Sổ bẫy đã mắc — {short}\n\nMỗi lần làm sai vì bẫy, ghi 1 dòng: ngày, đề/câu, bẫy, quy tắc đúng.\n\n'
+                          '| Ngày | Đề · câu | Bẫy | Quy tắc đúng |\n|---|---|---|---|\n',
+        'notes/release-updates.md': f'# Tính năng beta, preview, hoặc mới hơn Exam Guide {short}\n\n'
+                                    'Không ra đề có đáp án duy nhất đúng phụ thuộc vào các mục này. Kiểm tra lại docs chính thức trước khi đưa vào note.\n\n'
+                                    '| Tính năng | Trạng thái (ngày tra) | Nguyên tắc vẫn thi | Chủ đề |\n|---|---|---|---|\n',
+        'notes/self-assessment.md': self_assessment_template(cdir, cfg),
+        'flashcards/flashcards.md': f'# Flashcard Revision Pack — {short}\n\nTổng: 0 thẻ · Mục tiêu: ≥ 120 thẻ, mỗi nhóm ≥ 6 thẻ\n\n'
+                                    + (f'Nhóm: {" · ".join(groups)}\n\n' if groups else '') + ''.join(f'## {g}\n\n' for g in groups),
+    }
+
+
+def blank_templates() -> dict[str, str]:
+    """File cá nhân mà hook / learner.py init tạo sẵn (chưa có dữ liệu thật): {đường dẫn từ gốc repo: nội dung}.
+    data_sync dùng để nhận ra file "trống" trên máy — file trống không được coi là dữ liệu khi đồng bộ."""
+    out = {'learner.json': json.dumps(init_learner_state(), ensure_ascii=False, indent=2) + '\n'}
+    for e in catalog().get('courses', []):
+        d = ROOT / e['dir']
+        if (d / 'course.json').exists():
+            out.update({f'{e["dir"]}/{rel}': text for rel, text in course_templates(d).items()})
+    return out
+
+
+def ensure_course_files(cdir: Path, cfg: dict | None = None, log=print) -> None:
+    """Tạo các file cá nhân còn thiếu của một khóa ở trạng thái khởi tạo (lịch rỗng, chưa có điểm, chưa có bài)."""
+    for rel, text in course_templates(cdir, cfg).items():
+        path = cdir / rel
+        if rel.endswith('.csv') and not path.exists():   # csv.writer: giữ nguyên dòng như file csv thường
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding='utf-8', newline='')
+            log(f'  tạo {path.relative_to(ROOT).as_posix()}')
+        else:
+            _write_new(path, text, log)
     for sub in ('exams', 'reports'):
         (cdir / sub).mkdir(parents=True, exist_ok=True)
