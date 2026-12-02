@@ -28,6 +28,10 @@ Phục vụ thư mục courses/ tại http://127.0.0.1:<cổng>/ (cổng đầu 
     POST /api/data                         {action: init|clone|push|pull, url} → scripts/data_sync.py (sao lưu / khôi phục
                                            dữ liệu cá nhân); clone / pull xong thì tạo file còn thiếu và xuất lại HTML
     POST /api/git                          {message, push} → git_sync.commit (chỉ phần dùng chung theo .gitignore; chỉ maintainer)
+    POST /api/<khóa>/agenda                {date, done: [chỉ số mục]} → progress/agenda.json (tick agenda của buổi; xong hết thì
+                                           trang hiện nút ✅ Check-in), xuất lại HTML của khóa
+    POST /api/export                       {course?} → nút 🔄 Cập nhật trang: chạy lại export_notes_html.py (một khóa, hoặc
+                                           mọi khóa đang học + cổng khi không truyền course)
 Sau mỗi lần ghi, xuất lại HTML của khóa (export_notes_html.py) sau vài giây.
 Không phục vụ *.key.md (đáp án) và file .bak.
 """
@@ -48,8 +52,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from courselib import (PROFILE_MD, ROOT, is_maintainer, registry, resolve, save_profile, save_settings,  # noqa: E402
-                       set_course_state)
+from courselib import (PROFILE_MD, ROOT, agenda_items, agenda_status, is_maintainer, registry, resolve,  # noqa: E402
+                       save_agenda, save_profile, save_settings, set_course_state)
 from selfcheck import apply_samples, apply_self_assessment  # noqa: E402
 from exam_web import grade  # noqa: E402
 import git_sync  # noqa: E402
@@ -107,12 +111,32 @@ def export_now(course_id, exam_id=None):
         subprocess.run([sys.executable, str(ROOT / 'scripts' / 'export_notes_html.py'), '--course', course_id], **quiet)
 
 
+def export_pages(course_id=''):
+    """Xuất lại HTML theo yêu cầu từ trang: một khóa (kèm cổng), hoặc mọi khóa đang học + cổng."""
+    args = [sys.executable, str(ROOT / 'scripts' / 'export_notes_html.py')]
+    if course_id:
+        try:
+            args += ['--course', resolve(course_id).id]
+        except SystemExit as e:
+            raise ValueError(str(e))
+    with EXPORT_LOCK:
+        try:
+            r = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace',
+                               env={**os.environ, 'PYTHONIOENCODING': 'utf-8'}, timeout=600)
+        except subprocess.TimeoutExpired:
+            return 500, {'ok': False, 'error': 'xuất HTML quá 10 phút'}
+    if r.returncode:
+        tail = (r.stderr or r.stdout).strip().splitlines()
+        return 500, {'ok': False, 'error': tail[-1] if tail else f'export_notes_html.py lỗi {r.returncode}'}
+    return 200, {'ok': True}
+
+
 # ---------- chạy lệnh Claude Code từ trang web (claude -p, không dùng API key) ----------
 # Mỗi lần chỉ 1 job (tránh hai lần ghi chồng vào cùng file). Log: .cache/jobs/.
 
 JOBS, JOB_LOCK = {}, threading.Lock()      # (course_id, kind, key) → {kind, key, state, started, log, error, page, output}
 JOB_TIMEOUT = 40 * 60
-KINDS = ('hoc', 'quiz', 'mock', 'checkin', 'lich', 'tiendo', 'plan', 'activate', 'examdate', 'applyplan')
+KINDS = ('hoc', 'quiz', 'mock', 'checkin', 'lich', 'tiendo', 'plan', 'activate', 'examdate', 'applyplan', 'flashcard')
 NO_LESSON_TYPES = {'mock', 'quiz', 'exam', 'setup', 'rest'}
 ALLOWED_TOOLS = [
     'Read', 'Write', 'Edit', 'Glob', 'Grep', 'WebSearch', 'WebFetch', 'Agent', 'Task', 'Skill', 'SendMessage',
@@ -176,9 +200,11 @@ def build_job(course, kind, key, data):
         return course_job(course, kind)
     if kind in ('examdate', 'applyplan'):
         return active_course_job(course, kind, data)
+    if kind == 'tiendo' and key == 'replan':
+        return replan_job(course, data)
     if kind == 'tiendo':
         if key not in ('ngay', 'tuan', 'full'):
-            raise ValueError('chế độ tiến độ: ngay | tuan | full (replan làm trong chat)')
+            raise ValueError('chế độ tiến độ: ngay | tuan | full | replan')
         return f'/tiendo {_with_alias(course, key)}\n\n{WEB_NOTE} Không replan, không đổi schedule.csv.', None
     _need_date(key)
     row = schedule_row(course, key)
@@ -195,8 +221,22 @@ def build_job(course, kind, key, data):
         prompt = (f'/hoc {args}\n\n{WEB_NOTE} Soạn bài cho buổi {key} — {row["title"]}. Nhiệm vụ của ngày: {row["tasks"]}. '
                   f'Làm đủ các bước của skill /hoc, gồm chạy `python scripts/export_notes_html.py --course {course.id}` ở cuối.')
         return prompt, lambda: (bool(day_page(course, key)), day_page(course, key))
+    if kind == 'flashcard':
+        if not day_page(course, key):
+            raise ValueError(f'buổi {key} chưa có bài học')
+        prompt = (f'{WEB_NOTE} Bổ sung flashcard cho bài học buổi {key} — {row["title"]} (khóa {course.id}, chủ đề '
+                  f'{row["topic"]}, nhiệm vụ: {row["tasks"]}). Gọi agent ccd-tutor với course = courses/{course.id} và languages '
+                  f'của khóa (`python scripts/learner.py show --json`): đọc note của chủ đề trong courses/{course.id}/notes/ (phần '
+                  f'của buổi này), so với courses/{course.id}/flashcards/flashcards.md, thêm thẻ cho các ý trọng tâm và bẫy đề thi '
+                  f'CHƯA có thẻ (không trùng thẻ cũ, đúng nhóm flashcard_groups trong course.json); đã đủ thì không thêm. '
+                  f'Sau đó chạy `python scripts/export_notes_html.py --course {course.id}`. Trả lời: số thẻ đã thêm theo nhóm.')
+        return prompt, None
     if kind in ('quiz', 'mock'):
         args = _task_cmd(row, kind)
+        if not args and kind == 'quiz' and data.get('from') == 'lesson':   # nút 📝 Tạo quiz trên trang bài học
+            if not day_page(course, key):
+                raise ValueError(f'buổi {key} chưa có bài học')
+            args = f'{row["topic"]} 10'
         if not args:
             raise ValueError(f'buổi {key} không có lệnh /{kind} trong nhiệm vụ')
         args = _with_alias(course, args)
@@ -277,7 +317,7 @@ def course_job(course, kind):
     span = f'từ {cfg.get("start_date")} đến ngày thi {cfg.get("exam_date")}'
     if kind == 'plan':
         if st not in ('draft', 'paused'):
-            raise ValueError('lập lịch trên web chỉ cho khóa draft/paused; khóa đang học dùng /tiendo replan trong chat')
+            raise ValueError('lập lịch trên web chỉ cho khóa draft/paused; khóa đang học dùng nút 🗓 Replan trên trang khóa')
         prompt = (f'/khoa them {course.id}\n\n{WEB_NOTE} Khóa {course.id} đã dựng khung (status {st}). Chỉ làm bước LẬP LỊCH: '
                   f'gọi agent ccd-coach chế độ replan với course = courses/{course.id}, lịch {span}, không vượt trần phút chung '
                   f'của mọi khóa (learner.json → learner). Coach ghi courses/{course.id}/plan/schedule.proposed.csv. '
@@ -335,6 +375,41 @@ def active_course_job(course, kind, data):
               f'`python scripts/export_schedule_xlsx.py --course {course.id}` và `python scripts/export_notes_html.py --course {course.id}`; '
               f'Không commit (dữ liệu cá nhân đã gitignore). KHÔNG gọi coach lập lịch mới. Trả lời: đã áp dụng, số buổi, file sao lưu.')
     return prompt, lambda: (not prop.exists(), None)
+
+
+def replan_job(course, data):
+    """Nút 🗓 Replan trên trang khóa: coach lập lịch bù → plan/schedule.proposed.csv (CHƯA áp dụng).
+    Người học xem rồi bấm ✅ Áp dụng lịch mới (applyplan) hoặc ✗ Bỏ đề xuất (discard)."""
+    if course_status(course.id) != 'active':
+        raise ValueError('replan chỉ dùng cho khóa đang active')
+    prop = proposed_path(course)
+    before = prop.stat().st_mtime if prop.exists() else None
+    note = re.sub(r'\s+', ' ', str(data.get('note') or '')).strip()[:500]
+    prompt = (f'/tiendo {course.id} replan\n\n{WEB_NOTE} Người học bấm “🗓 Replan” trên trang khóa. Làm bước replan của skill '
+              f'/tiendo đến hết phần coach: gọi agent ccd-coach chế độ replan (course = courses/{course.id}, ngày hôm nay '
+              f'{time.strftime("%Y-%m-%d")}), tính tổng phút mọi khóa, ghi plan/schedule.proposed.csv. '
+              + (f'Yêu cầu thêm của người học: "{note}". ' if note else '')
+              + 'KHÔNG thay schedule.csv, KHÔNG xóa file proposed — người học sẽ xem rồi bấm “Áp dụng lịch mới” hoặc “Bỏ đề xuất” '
+              'trên web. Sau đó chạy `python scripts/export_notes_html.py --course ' + course.id + '`. '
+              'Trả lời: bảng | Ngày | Trước | Sau | (chỉ các ngày đổi), số buổi, rủi ro còn lại.')
+    return prompt, lambda: (prop.exists() and prop.stat().st_mtime != before, None)
+
+
+def set_agenda(course, data):
+    """Người học tick agenda của một buổi trên web → progress/agenda.json, xuất lại HTML (nút Check-in hiện khi xong hết)."""
+    day = str(data.get('date', ''))
+    _need_date(day)
+    row = schedule_row(course, day)
+    if not row:
+        raise ValueError(f'không có buổi học ngày {day} trong lịch')
+    n = len(agenda_items(row['tasks']))
+    done = data.get('done')
+    if not isinstance(done, list) or not all(isinstance(i, int) and 0 <= i < n for i in done):
+        raise ValueError('danh sách mục agenda không hợp lệ')
+    save_agenda(course.dir, day, done)
+    states, complete = agenda_status(course.dir, day, row['tasks'])
+    export_now(course.id)
+    return {'complete': complete, 'done': sum(map(bool, states)), 'total': len(states)}
 
 
 def discard_proposed(course):
@@ -467,7 +542,8 @@ class Handler(SimpleHTTPRequestHandler):
         is_git = parts == ['api', 'git']
         is_learner = parts == ['api', 'learner']
         is_data = parts == ['api', 'data']
-        if not (is_git or is_learner or is_data) and (len(parts) != 3 or parts[0] != 'api' or parts[2] not in ('self-assessment', 'samples', 'exam', 'job', 'course', 'discard')):
+        is_export = parts == ['api', 'export']
+        if not (is_git or is_learner or is_data or is_export) and (len(parts) != 3 or parts[0] != 'api' or parts[2] not in ('self-assessment', 'samples', 'exam', 'job', 'course', 'discard', 'agenda')):
             return self._json(404, {'ok': False, 'error': 'không có API này'})
         if 'application/json' not in (self.headers.get('Content-Type') or ''):
             return self._json(415, {'ok': False, 'error': 'cần Content-Type: application/json'})
@@ -486,6 +562,8 @@ class Handler(SimpleHTTPRequestHandler):
                     subprocess.run([sys.executable, str(ROOT / 'scripts' / 'export_notes_html.py'), '--portal'], cwd=ROOT,
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
                 return self._json(200, {'ok': True, 'languages': learner['languages']})
+            if is_export:   # nút 🔄 Cập nhật trang
+                return self._json(*export_pages(str(data.get('course') or '')))
             if is_data:   # sao lưu / khôi phục dữ liệu cá nhân qua repo private (scripts/data_sync.py)
                 return self._json(*data_action(data))
             if is_git:   # người học bấm Commit trên cổng: chỉ phần dùng chung (theo .gitignore), push khi được chọn
@@ -499,6 +577,8 @@ class Handler(SimpleHTTPRequestHandler):
                 course = resolve(parts[1])
             except SystemExit as e:
                 raise ValueError(str(e))
+            if parts[2] == 'agenda':
+                return self._json(200, {'ok': True, **set_agenda(course, data)})
             if parts[2] == 'discard':
                 return self._json(200, {'ok': True, **discard_proposed(course)})
             if parts[2] == 'course':

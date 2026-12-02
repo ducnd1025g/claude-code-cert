@@ -345,3 +345,83 @@ def ensure_course_files(cdir: Path, cfg: dict | None = None, log=print) -> None:
             _write_new(path, text, log)
     for sub in ('exams', 'reports'):
         (cdir / sub).mkdir(parents=True, exist_ok=True)
+
+
+# ---------- agenda của buổi học (cột tasks trong schedule.csv) ----------
+# Mỗi mục agenda là một ý cấp 1 của tasks ("/hoc X phần N: a; b" → mục "/hoc X phần N" có ý con a, b).
+# Người học tick trên web → progress/agenda.json {ngày: [chỉ số mục đã xong]}; mục /quiz, /mock tự xong khi ngày đó có điểm.
+# Nút ✅ Check-in trên web chỉ hiện khi mọi mục đã xong.
+
+def split_tasks(s):
+    parts, buf, depth = [], '', 0
+    for c in s:
+        if c == '(':
+            depth += 1
+        elif c == ')' and depth:
+            depth -= 1
+        if c == ';' and depth == 0:
+            parts.append(buf.strip())
+            buf = ''
+            continue
+        buf += c
+    parts.append(buf.strip())
+    return [p for p in parts if p]
+
+
+def agenda_items(tasks):
+    """→ [(mục, [ý con])] (chuỗi gốc, chưa escape)."""
+    items, sub = [], None
+    for item in split_tasks(tasks or ''):
+        is_cmd, i = item.startswith('/'), item.find(': ')
+        if is_cmd and i > 0:
+            sub = [item[i + 2:]]
+            items.append((item[:i], sub))
+        elif sub is not None and not is_cmd and i < 0:
+            sub.append(item)
+        else:
+            items.append((item, None))
+            sub = None
+    return items
+
+
+def agenda_path(cdir):
+    return Path(cdir) / 'progress' / 'agenda.json'
+
+
+def load_agenda(cdir):
+    try:
+        data = json.loads(agenda_path(cdir).read_text(encoding='utf-8-sig'))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def agenda_status(cdir, day, tasks, ticks=None, score_days=None):
+    """→ (danh sách trạng thái từng mục: 'done' | 'auto' | '', đã xong hết?)."""
+    if ticks is None:
+        ticks = load_agenda(cdir)
+    if score_days is None:
+        path = Path(cdir) / 'progress' / 'scores.csv'
+        score_days = set()
+        if path.exists():
+            with path.open(encoding='utf-8-sig', newline='') as f:
+                score_days = {r.get('date', '') for r in csv.DictReader(f)}
+    manual = set(ticks.get(day, []))
+    states = []
+    for i, (head, _) in enumerate(agenda_items(tasks)):
+        if re.match(r'/(quiz|mock)\b', head) and day in score_days:
+            states.append('auto')
+        else:
+            states.append('done' if i in manual else '')
+    return states, all(states)
+
+
+def save_agenda(cdir, day, done):
+    data = load_agenda(cdir)
+    if done:
+        data[day] = sorted(set(done))
+    else:
+        data.pop(day, None)
+    path = agenda_path(cdir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(dict(sorted(data.items())), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')

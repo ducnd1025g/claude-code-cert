@@ -41,7 +41,7 @@ import markdown
 
 from export_exam_docx import APEX_TYPES, KEYWORDS_BY_KIND, LANGS, TOKEN
 
-from courselib import PROFILE_MD, ROOT, add_course_arg, selected_courses
+from courselib import PROFILE_MD, ROOT, add_course_arg, agenda_items, agenda_status, load_agenda, selected_courses
 from selfcheck import parse_samples
 from exam_web import exam_meta, parse_exam
 from skilljar_index import load as skilljar_load, skilljar_body
@@ -70,6 +70,9 @@ TYPE_LABEL = {'setup': 'Khởi động', 'study': 'Học', 'practice': 'Luyện'
               'mock': 'Mock', 'review': 'Ôn', 'final': 'Nước rút', 'exam': 'Thi', 'rest': 'Nghỉ'}
 
 CSS = """
+button#refresh{font:inherit;font-size:12px;padding:1px 8px;margin-left:6px;border-radius:6px;border:1px solid var(--accent);background:var(--soft);color:var(--fg);cursor:pointer}button#refresh:disabled{opacity:.6;cursor:default}
+ul.agenda{list-style:none;padding-left:4px}ul.agenda input{margin:0 6px 0 0;vertical-align:-1px}ul.agenda input:disabled{opacity:.8}details.ag summary{cursor:pointer;color:var(--muted);font-size:13px}
+a.ckbtn{display:inline-block;font-size:13px;padding:1px 10px;border-radius:6px;border:1px solid var(--accent);background:var(--soft);color:var(--fg);text-decoration:none}a.ckbtn:hover{background:var(--line)}
 :root{--fg:#1f2328;--muted:#59636e;--bg:#fff;--soft:#f6f8fa;--line:#d1d9e0;--accent:#0969da;
 --ok:#1a7f37;--warn:#9a6700;--bad:#cf222e;--k:#0000ff;--t:#267f99;--s:#a31515;--c:#008000;--n:#098658;--a:#795e26}
 @media (prefers-color-scheme:dark){:root{--fg:#e6edf3;--muted:#9198a1;--bg:#0d1117;--soft:#151b23;
@@ -301,43 +304,24 @@ def page(title, body, depth, crumbs=''):
 
 # ---------- lịch học → tài liệu ----------
 
-def split_tasks(s):
-    parts, buf, depth = [], '', 0
-    for c in s:
-        if c == '(':
-            depth += 1
-        elif c == ')' and depth:
-            depth -= 1
-        if c == ';' and depth == 0:
-            parts.append(buf.strip())
-            buf = ''
-            continue
-        buf += c
-    parts.append(buf.strip())
-    return [p for p in parts if p]
-
-
-def task_list(tasks, done):
-    """Như scripts/day.ps1: "/hoc X phần N: a; b" → mục "/hoc X phần N" có ý con a, b."""
-    box = '☑' if done else '☐'
-    items, sub = [], None
-
+def task_list(tasks, done, day=None, states=None):
+    """Như scripts/day.ps1: "/hoc X phần N: a; b" → mục "/hoc X phần N" có ý con a, b.
+    Có day + states (agenda_status) → mỗi mục là ô tick (lưu progress/agenda.json); mục /quiz, /mock tự tick khi ngày đó có điểm."""
     def fmt(s):
         return html.escape(s) if not s.startswith('/') else re.sub(
             r'^(\S.*?)( \(.*)?$', lambda m: f'<code>{html.escape(m.group(1))}</code>{html.escape(m.group(2) or "")}', s)
-    for item in split_tasks(tasks):
-        is_cmd, i = item.startswith('/'), item.find(': ')
-        if is_cmd and i > 0:
-            sub = [html.escape(item[i + 2:])]
-            items.append([f'{box} {fmt(item[:i])}', sub])
-        elif sub is not None and not is_cmd and i < 0:
-            sub.append(html.escape(item))
-        else:
-            items.append([f'{box} {fmt(item)}', None])
-            sub = None
-    lis = ''.join(f'<li>{head}' + (f'<ul>{"".join(f"<li>{s}</li>" for s in kids)}</ul>' if kids else '') + '</li>'
-                  for head, kids in items)
-    return f'<ul style="list-style:none;padding-left:4px">{lis}</ul>'
+
+    def box(i):
+        if day is None or done:
+            return '☑' if done else '☐'
+        st = states[i] if states and i < len(states) else ''
+        tip = ' title="Tự tick: ngày này đã có điểm"' if st == 'auto' else ''
+        return (f'<input type="checkbox" class="ag" data-date="{day}" data-i="{i}"'
+                f'{" checked" if st else ""}{" disabled" if st == "auto" else ""}{tip}>')
+    lis = ''.join(f'<li><label>{box(i)} {fmt(head)}</label>'
+                  + (f'<ul>{"".join(f"<li>{html.escape(s)}</li>" for s in kids)}</ul>' if kids else '') + '</li>'
+                  for i, (head, kids) in enumerate(agenda_items(tasks)))
+    return f'<ul class="agenda">{lis}</ul>'
 
 
 def note_parts(md_text):
@@ -1027,6 +1011,27 @@ def main():
     write_portal()
 
 
+def proposed_box():
+    """Trang khóa: có plan/schedule.proposed.csv (sau 🗓 Replan / đổi ngày thi) → khung xem, áp dụng hoặc bỏ đề xuất."""
+    prop = read_csv('plan/schedule.proposed.csv')
+    if not prop:
+        return ''
+    cur = {r['date']: r for r in read_csv('plan/schedule.csv')}
+    new = {r['date']: r for r in prop}
+    sig = lambda r: (r['type'], r['title'], r['minutes']) if r else None
+    changed = [d for d in sorted(set(cur) | set(new)) if sig(cur.get(d)) != sig(new.get(d))]
+    cell = lambda r: (f'{html.escape(r["title"])} <span class="muted">· {r["minutes"]}′</span>' if r else '<span class="muted">—</span>')
+    rows = ''.join(f'<tr><td>{d[8:]}/{d[5:7]}</td><td>{cell(cur.get(d))}</td><td>{cell(new.get(d))}</td></tr>' for d in changed[:60])
+    more = f'<p class="muted">… và {len(changed) - 60} ngày khác.</p>' if len(changed) > 60 else ''
+    return (f'<section class="task"><b>🗓 Lịch đề xuất</b> — {len(prop)} buổi (lịch hiện tại {len(cur)} buổi), '
+            f'{len(changed)} ngày thay đổi · <a href="../../plan/schedule.proposed.csv">xem CSV</a>'
+            f'<div class="jobbar"><button class="job" data-kind="applyplan" data-key="course">✅ Áp dụng lịch mới</button>'
+            f'<button type="button" class="job mini" id="discardplan">✗ Bỏ đề xuất</button></div>'
+            + (f'<details><summary>Các ngày thay đổi</summary><table><thead><tr><th>Ngày</th><th>Trước</th><th>Sau</th></tr></thead>'
+               f'<tbody>{rows}</tbody></table>{more}</details>' if changed else '')
+            + '</section>')
+
+
 def build_course():
     today = date.today().isoformat()
     plan = read_csv('plan/schedule.csv')
@@ -1069,6 +1074,8 @@ def build_course():
         topic_pages[name] = title
 
     # Trang theo ngày học
+    ticks = load_agenda(COURSE_DIR)
+    score_days = {x['date'] for x in scores}
     day_links, study_days = {}, {}
     for r in plan:
         d = r['date']
@@ -1083,18 +1090,30 @@ def build_course():
         q = f' · {r["questions"]} câu, mục tiêu ≥ {r["target"]}%' if r['questions'] not in ('', '0') and r['target'] else ''
         status = (f'<span class="ok">✅ Đã check-in: {entry["status"]} · {entry["minutes"]} phút</span>' if entry
                   else '<span class="warn">Chưa check-in</span>' if d <= today else '')
+        states, complete = agenda_status(COURSE_DIR, d, r['tasks'], ticks, score_days)
+        ck = ('' if entry or d > today else
+              f'<a class="ckbtn" href="../index.html#checkin={d}" data-ckfor="{d}"{"" if complete else " hidden"}>✅ Check-in</a>')
         task = (f'<section class="task"><h2>{r["dow"]} {d[8:]}/{d[5:7]}/{d[:4]} · {html.escape(r["title"])}</h2>'
                 f'<div class="meta">Tuần {r["week"]} · {TYPE_LABEL.get(r["type"], r["type"])} · '
-                f'{r["minutes"]} phút{q} · {status}</div>{task_list(r["tasks"], done)}'
+                f'{r["minutes"]} phút{q} · {status}</div>{task_list(r["tasks"], bool(entry), d, states)}'
                 + ''.join(f'<div class="meta">Đọc thêm: {related_link(n, r, "../", groups)}</div>'
                           for n in related_notes(r, s))
+                + f'<div class="jobbar"><button class="job ljob" data-kind="quiz" title="Nhờ Claude Code ra đề quiz theo bài này, làm trên web">📝 Tạo quiz</button>'
+                  f'<button class="job ljob" data-kind="flashcard" title="Nhờ Claude Code bổ sung flashcard cho các ý của bài này chưa có thẻ">🃏 Tạo flashcard</button>'
+                  f'{ck}</div>'
+                + (f'<div class="muted">Tick đủ agenda thì hiện nút ✅ Check-in.</div>' if ck and not complete else '')
+                + f'<div id="msg" class="muted"></div><div id="lout" class="task" style="white-space:pre-wrap" hidden></div>'
                 + '</section>')
+
         body, toc = render(text, 1)
         folder = OUT / d.replace('-', '')
         folder.mkdir(exist_ok=True)
         fname = f'{s}-phan-{label.split()[-1]}.html' if label else f'{s}.html'
         crumbs = f' <a href="../topics/{s}.html">Bản đầy đủ: {html.escape(r["topic"])}</a>'
-        (folder / fname).write_text(page(f'{d} · {r["title"]}', task + refs_html(text) + toc_html(toc) + body,
+        script = (f'<style>{JOBS_CSS}</style><script type="application/json" id="ls-data">'
+                  f'{json.dumps({"course": COURSE_ID, "date": d, "page": page_url(f"{folder.name}/{fname}")})}</script>'
+                  f'<script>{SAVER_JS}{AGENDA_JS}{LESSON_JS}</script>')
+        (folder / fname).write_text(page(f'{d} · {r["title"]}', task + refs_html(text) + toc_html(toc) + body + script,
                                          1, crumbs), encoding='utf-8')
         day_links[d] = (f'{folder.name}/{fname}', label)
         study_days.setdefault(s, []).append(d)
@@ -1106,6 +1125,62 @@ def build_course():
     print(f'[{SHORT}] Đã xuất {len(day_links)} trang theo ngày, {len(topic_pages)} trang chủ đề, {n_exams} đề, '
           f'{len(cards)} flashcard → {OUT.relative_to(ROOT)}/index.html')
 
+
+AGENDA_JS = r"""
+// Agenda của buổi: tick từng mục → POST /api/<khóa>/agenda; xong hết thì hiện nút ✅ Check-in ([data-ckfor=<ngày>])
+document.addEventListener('change', async e => {
+  const cb = e.target.closest('input.ag'); if (!cb) return;
+  const say = (t, cls) => { const m = document.getElementById('msg'); if (m) { m.textContent = t; m.className = cls || 'muted'; } };
+  if (!Saver.HTTP) { cb.checked = !cb.checked; say('Cần chế độ lưu (server cục bộ) — mở một phiên Claude Code trong dự án, trang sẽ tự chuyển sang.', 'warn'); return; }
+  const day = cb.dataset.date, boxes = [...document.querySelectorAll(`input.ag[data-date="${day}"]`)];
+  const done = [...new Set(boxes.filter(b => b.checked && !b.disabled).map(b => +b.dataset.i))];
+  boxes.forEach(b => { if (+b.dataset.i === +cb.dataset.i) b.checked = cb.checked; });
+  try {
+    const j = await Saver.post('agenda', {date: day, done});
+    document.querySelectorAll(`[data-ckfor="${day}"]`).forEach(x => { x.hidden = !j.complete; });
+    document.querySelectorAll(`[data-agcount="${day}"]`).forEach(x => { x.textContent = `${j.done}/${j.total}`; });
+    say(j.complete ? '✓ Agenda xong — bấm ✅ Check-in để ghi buổi học.' : `Agenda ${j.done}/${j.total}.`, j.complete ? 'ok' : 'muted');
+  } catch (err) { cb.checked = !cb.checked; say('Không lưu được: ' + err.message, 'bad'); }
+});
+"""
+
+LESSON_JS = r"""
+// Trang bài học: 📝 Tạo quiz / 🃏 Tạo flashcard → job Claude Code chạy ngầm (POST /api/<khóa>/job)
+const D = JSON.parse(document.getElementById('ls-data').textContent);
+const say = (t, cls) => { const m = document.getElementById('msg'); m.textContent = t; m.className = cls || 'muted'; };
+const LABEL = {quiz: 'tạo quiz cho bài này', flashcard: 'bổ sung flashcard cho bài này'};
+let timer = null;
+async function jobs() { return (await (await fetch(`/api/${encodeURIComponent(D.course)}/job`, {cache: 'no-store'})).json()).jobs || []; }
+async function poll() {
+  let list; try { list = await jobs(); } catch (e) { return; }
+  let running = false;
+  document.querySelectorAll('button.ljob').forEach(b => {
+    const j = list.find(x => x.kind === b.dataset.kind && x.key === D.date);
+    b.dataset.label = b.dataset.label || b.textContent;
+    if (j && j.state === 'running') { running = true; b.disabled = true; b.textContent = `⏳ ${Math.max(0, Math.round((Date.now() / 1000 - j.started) / 60))}′`; }
+    else { b.disabled = false; b.textContent = b.dataset.label; }
+    if (j && j.state !== 'running' && sessionStorage.getItem('ccd-lesson-job') === `${j.kind}|${j.key}`) {
+      sessionStorage.removeItem('ccd-lesson-job');
+      const out = document.getElementById('lout'); out.hidden = false;
+      out.innerHTML = (j.page ? `<a href="../${j.page}"><b>✍️ Làm bài</b></a>\n` : '') + String(j.output || j.error || '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+      say(j.state === 'done' ? '✓ Claude Code đã xong.' : '✗ Chưa xong — xem log: ' + (j.log || ''), j.state === 'done' ? 'ok' : 'bad');
+    }
+  });
+  if (running && !timer) timer = setInterval(poll, 6000);
+  if (!running && timer) { clearInterval(timer); timer = null; }
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button.ljob'); if (!b || b.disabled) return;
+  if (!Saver.HTTP) { say('Cần chế độ lưu (server cục bộ) — mở một phiên Claude Code trong dự án, trang sẽ tự chuyển sang.', 'warn'); return; }
+  if (!confirm(`Nhờ Claude Code ${LABEL[b.dataset.kind]}?\nChạy ngầm vài phút, dùng hạn mức Claude Code của bạn.`)) return;
+  try {
+    await Saver.post('job', {kind: b.dataset.kind, key: D.date, from: 'lesson'});
+    sessionStorage.setItem('ccd-lesson-job', `${b.dataset.kind}|${D.date}`);
+    say(`Đã gửi cho Claude Code — có thể đọc bài tiếp, xong sẽ hiện ở đây.`); poll();
+  } catch (err) { say('Không gửi được: ' + err.message, 'bad'); }
+});
+Saver.start(null, say, 'tick agenda, 📝 🃏 gửi lệnh cho Claude Code chạy ngầm').then(ok => { if (ok) poll(); });
+"""
 
 JOBS_CSS = """
 button.job{font:inherit;font-size:13px;padding:2px 10px;border-radius:6px;border:1px solid var(--accent);
@@ -1127,7 +1202,7 @@ const $ = id => document.getElementById(id);
 const setMsg = (t, cls) => { $('msg').textContent = t; $('msg').className = cls || 'muted'; };
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const md = t => esc(t).replace(/^#{1,4} (.*)$/gm, '<b>$1</b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`\n]+)`/g, '<code>$1</code>');
-const NAME = {hoc: 'Soạn bài', quiz: 'Ra đề quiz', mock: 'Ra đề mock', checkin: 'Check-in', lich: 'Lịch', tiendo: 'Tiến độ'};
+const NAME = {hoc: 'Soạn bài', quiz: 'Ra đề quiz', mock: 'Ra đề mock', checkin: 'Check-in', lich: 'Lịch', tiendo: 'Tiến độ', applyplan: 'Áp dụng lịch mới'};
 const ASK = {hoc: 'soạn bài cho buổi', quiz: 'ra đề quiz cho buổi', mock: 'ra đề mock cho buổi', tiendo: 'chạy báo cáo tiến độ'};
 const today = () => new Date().toLocaleDateString('sv-SE');
 let polling = null, watching = new Set();
@@ -1176,20 +1251,47 @@ document.addEventListener('click', e => {
   if (kind === 'checkin') {
     $('ckdate').textContent = key; $('ck').dataset.key = key; $('ckmin').value = b.dataset.min || 45; $('ck').showModal(); return;
   }
+  if (kind === 'tiendo' && key === 'replan') {
+    const note = prompt('Nhờ Claude Code lập lịch bù (replan) cho khóa này?\nLịch đề xuất ghi vào schedule.proposed.csv — lịch hiện tại '
+      + 'chưa đổi cho tới khi bạn bấm “Áp dụng lịch mới”. Chạy ngầm vài phút, dùng hạn mức Claude Code.\n\n'
+      + 'Yêu cầu thêm (tùy chọn, vd “dồn bài sang cuối tuần”):', '');
+    if (note !== null) run(kind, key, {note});
+    return;
+  }
+  if (kind === 'applyplan') {
+    if (confirm('Áp dụng lịch đề xuất?\nBấm OK nghĩa là bạn xác nhận thay schedule.csv (bản cũ được sao lưu). Dùng hạn mức Claude Code.')) run(kind, key, {});
+    return;
+  }
   if (ASK[kind] && !confirm(`Nhờ Claude Code ${ASK[kind]} ${kind === 'tiendo' ? '(' + key + ')' : key}?\nChạy ngầm vài phút, dùng hạn mức Claude Code của bạn.`)) return;
   run(kind, key, {});
 });
+if ($('discardplan')) $('discardplan').onclick = async () => {
+  if (!Saver.HTTP) { setMsg('Cần chế độ lưu (server cục bộ) — mở một phiên Claude Code trong dự án.', 'warn'); return; }
+  if (!confirm('Bỏ lịch đề xuất? Lịch hiện tại giữ nguyên.')) return;
+  try { await Saver.post('discard', {}); setMsg('Đã bỏ lịch đề xuất.', 'ok'); setTimeout(() => location.reload(), 700); }
+  catch (err) { setMsg('Không bỏ được: ' + err.message, 'bad'); }
+};
 $('ckstatus').onchange = () => { const s = $('ckstatus').value === 'skipped'; $('ckmin').disabled = $('ckconf').disabled = s; };
 $('ckcancel').onclick = () => $('ck').close();
 $('ckform').onsubmit = e => {
   e.preventDefault(); $('ck').close();
   run('checkin', $('ck').dataset.key, {status: $('ckstatus').value, minutes: +$('ckmin').value, confidence: +$('ckconf').value, notes: $('cknote').value});
 };
-Saver.start(null, setMsg, 'các nút ✨ 📝 ✅ 📋 gửi lệnh cho Claude Code chạy ngầm').then(ok => { if (ok) poll(); });
+// Tới từ nút ✅ Check-in ở cổng / trang kết quả: index.html#checkin=<ngày> → mở form check-in của buổi đó
+function openCheckinFromHash() {
+  const m = location.hash.match(/checkin=(\d{4}-\d{2}-\d{2})/); if (!m) return;
+  history.replaceState(null, '', location.pathname);
+  const b = document.querySelector(`button.job[data-kind="checkin"][data-key="${m[1]}"]`);
+  if (b && b.hidden) { b.closest('tr').scrollIntoView({block: 'center'}); setMsg(`Buổi ${m[1]}: hoàn thành agenda trước rồi mới check-in.`, 'warn'); }
+  else if (b) { b.scrollIntoView({block: 'center'}); b.click(); }
+  else setMsg(`Buổi ${m[1]} đã check-in hoặc không cần check-in.`);
+}
+Saver.start(null, setMsg, 'các nút ✨ 📝 ✅ 📋 gửi lệnh cho Claude Code chạy ngầm').then(ok => { if (ok) poll(); openCheckinFromHash(); });
 """
 
 
 def build_index(plan, logs, scores, stats, moved, day_links, study_days, topic_pages, today, cards, groups, course_status=None):
+    ticks, score_days = load_agenda(COURSE_DIR), {x['date'] for x in scores}
     exam = next((r['date'] for r in plan if r['type'] == 'exam'), '')
     left = (date.fromisoformat(exam) - date.fromisoformat(today)).days if exam else ''
     score_by_date = {}
@@ -1243,7 +1345,13 @@ def build_index(plan, logs, scores, stats, moved, day_links, study_days, topic_p
             elif re.search(rf'/{kind}\s', r['tasks']):
                 acts.append(f'<button class="job" data-kind="{kind}" data-key="{d}" title="Nhờ Claude Code ra đề, làm trên web">📝 Ra đề</button>')
         if d <= today and r['type'] != 'rest' and not entry:
-            acts.append(f'<button class="job" data-kind="checkin" data-key="{d}" data-min="{r["minutes"]}">✅ Check-in</button>')
+            states, complete = agenda_status(COURSE_DIR, d, r['tasks'], ticks, score_days)
+            if states:
+                docs.append(f'<details class="ag"{" open" if d == today and not complete else ""}><summary>Agenda '
+                            f'<span data-agcount="{d}">{sum(map(bool, states))}/{len(states)}</span></summary>'
+                            f'{task_list(r["tasks"], False, d, states)}</details>')
+            acts.append(f'<button class="job" data-kind="checkin" data-key="{d}" data-min="{r["minutes"]}" data-ckfor="{d}"'
+                        f'{"" if complete else " hidden"}>✅ Check-in</button>')
         acts.append(f'<button class="job mini" data-kind="lich" data-key="{d}" title="Lịch chi tiết ngày này (/lich)">📋</button>')
         docs.append(''.join(acts))
         sc = ' · '.join(result_link(s) for s in score_by_date.get(d, []))
@@ -1270,13 +1378,14 @@ def build_index(plan, logs, scores, stats, moved, day_links, study_days, topic_p
     flash = ' · '.join(f'<a href="flashcards.html#g={quote(g)}">{html.escape(g)}</a> ({count[g]})' for g in groups)
 
     body = (f'<h1>Tài liệu học {SHORT}</h1>'
-            f'<p class="muted">Cập nhật {today} · ngày thi {exam} (còn {left} ngày) · '
-            f'tạo bằng <code>python scripts/export_notes_html.py</code></p>'
+            f'<p class="muted">Cập nhật {today} · ngày thi {exam} (còn {left} ngày)'
+            f'<button type="button" id="refresh" data-course="{COURSE_ID}" title="Xuất lại HTML của khóa từ dữ liệu mới nhất">🔄 Cập nhật trang</button></p>'
             + (status_banner(course_status) if course_status else '') +
             f'<div class="jobbar"><button class="job" data-kind="lich" data-key="today">📅 Lịch hôm nay</button>'
             f'<button class="job" data-kind="tiendo" data-key="tuan">📊 Tiến độ tuần</button>'
             f'<button class="job" data-kind="tiendo" data-key="full">📈 Tiến độ toàn bộ</button>'
-            f'<span class="muted">· replan: dùng <code>/tiendo {COURSE_ID} replan</code> trong chat</span></div>'
+            f'<button class="job" data-kind="tiendo" data-key="replan" title="Nhờ Claude Code lập lịch bù (chưa áp dụng cho tới khi bạn bấm Áp dụng)">🗓 Replan</button></div>'
+            + proposed_box() +
             f'<div id="msg" class="muted"></div>'
             f'<section id="out" class="task" hidden><h2 id="outt"></h2><div id="outb"></div></section>'
             f'<dialog id="ck"><form id="ckform"><b>✅ Check-in buổi <span id="ckdate"></span></b>'
@@ -1298,7 +1407,7 @@ def build_index(plan, logs, scores, stats, moved, day_links, study_days, topic_p
             f'<title>Tài liệu học {SHORT}</title><style>{CSS}{RESULT_CSS}{JOBS_CSS}</style></head><body>{nav_html(0)}<main>{body}</main>'
             f'<script type="application/json" id="ix-data">'
             f'{json.dumps({"course": COURSE_ID, "page": page_url("index.html")})}</script>'
-            f'<script>{SAVER_JS}{JOBS_JS}</script></body></html>')
+            f'<script>{SAVER_JS}{JOBS_JS}{REFRESH_JS}{AGENDA_JS}</script></body></html>')
 
 
 # ---------- đề thi của khóa ----------
@@ -1785,6 +1894,14 @@ def tile(label, value, detail=''):
             f'{f"<div class=d>{detail}</div>" if detail else ""}</div>')
 
 
+def today_ck(c, base, r, today):
+    """Cổng, bảng Hôm nay: nút ✅ Check-in khi agenda của buổi đã xong; chưa xong thì hiện tiến độ agenda."""
+    states, complete = agenda_status(c.dir, today, r['tasks'])
+    if complete:
+        return f'<a class="ckbtn" href="{base}index.html#checkin={today}">✅ Check-in</a>'
+    return f'<a href="{base}index.html" class="muted">agenda {sum(map(bool, states))}/{len(states)}</a>'
+
+
 def build_results(plan, logs, scores, today):
     stats = {r['topic']: r for r in read_csv('progress/topic-stats.csv')}
     st = compute_status(plan, logs, scores, today)
@@ -1888,7 +2005,11 @@ def build_results(plan, logs, scores, today):
                    f'<th>Các lần</th><th>Tiến bộ</th><th>Lần cuối</th></tr></thead><tbody>{"".join(trows)}</tbody></table>')
 
     # --- nợ bài & check-in gần đây
-    debt = ''.join(f'<li>{r["date"][8:]}/{r["date"][5:7]} · {html.escape(r["title"])} · <code>/checkin {COURSE_ID} {r["date"]}</code></li>'
+    def debt_act(r):
+        states, complete = agenda_status(COURSE_DIR, r['date'], r['tasks'])
+        return (f'<a class="ckbtn" href="index.html#checkin={r["date"]}">✅ Check-in</a>' if complete else
+                f'<span class="muted">agenda {sum(map(bool, states))}/{len(states)} — tick ở <a href="index.html">trang lịch</a></span>')
+    debt = ''.join(f'<li>{r["date"][8:]}/{r["date"][5:7]} · {html.escape(r["title"])} · {debt_act(r)}</li>'
                    for r in st['backlog'])
     recent = sorted(logs.values(), key=lambda r: r['date'])[-10:]
     mark = {'done': ('good', 'done'), 'partial': ('warning', 'partial'), 'skipped': ('critical', 'skipped')}
@@ -1930,6 +2051,26 @@ def course_summary(course, today):
         'built': (OUT / 'index.html').exists(),
     }
 
+
+REFRESH_JS = r"""
+// Nút 🔄 Cập nhật trang: server cục bộ chạy lại export_notes_html.py (khóa của trang, hoặc mọi khóa đang học + cổng), rồi tải lại
+(() => {
+  const btn = document.getElementById('refresh');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    const say = (t, cls) => { const m = document.getElementById('msg'); if (m) { m.textContent = t; m.className = cls || 'muted'; } };
+    if (!Saver.HTTP) { say('Cần chế độ lưu (server cục bộ) — mở một phiên Claude Code trong dự án, trang sẽ tự chuyển sang.', 'warn'); return; }
+    btn.disabled = true; say('Đang xuất lại trang…');
+    try {
+      const r = await fetch('/api/export', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({course: btn.dataset.course || ''})});
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+      say('✓ Đã cập nhật, đang tải lại…', 'ok'); setTimeout(() => location.reload(), 400);
+    } catch (e) { say('⚠ ' + e.message, 'bad'); btn.disabled = false; }
+  });
+})();
+"""
 
 PORTAL_JS = r"""
 const D = {page: 'index.html', course: ''};
@@ -2292,7 +2433,9 @@ def write_portal():
             st = (f'<span class="ok">✅ {info["today_entry"]["status"]}</span>' if info['today_entry']
                   else '<span class="warn">chưa check-in</span>')
             today_rows.append(f'<tr><td><b>{html.escape(c.short)}</b></td><td>{html.escape(r["title"])}</td>'
-                              f'<td>{mins}′</td><td>{st}</td><td><code>/checkin {c.id}</code></td></tr>')
+                              f'<td>{mins}′</td><td>{st}</td><td>'
+                              + ('' if info['today_entry'] else today_ck(c, base, r, today))
+                              + '</td></tr>')
     wd = date.today().weekday()
     budget = learner.get('weekend_minutes', 90) if wd >= 5 else learner.get('weekday_minutes', 45)
     cap = learner.get('weekend_cap', 135) if wd >= 5 else learner.get('weekday_cap', 75)
@@ -2302,7 +2445,7 @@ def write_portal():
     over = (f' <span class="bad">⚠ vượt trần {cap} phút</span>' if total > cap
             else f' / quỹ {budget} phút' + (f' <span class="muted">(trong trần {cap})</span>' if total > budget else ''))
     today_html = (f'<h2>Hôm nay {today}</h2><table><thead><tr><th>Khóa</th><th>Nội dung</th><th>Phút</th>'
-                  f'<th>Check-in</th><th>Lệnh</th></tr></thead><tbody>{"".join(today_rows)}</tbody></table>'
+                  f'<th>Check-in</th><th></th></tr></thead><tbody>{"".join(today_rows)}</tbody></table>'
                   f'<p>Tổng: <b>{total} phút</b>{over}</p>') if today_rows else f'<h2>Hôm nay {today}</h2><p class="muted">Không có lịch học.</p>'
     css = CSS + RESULT_CSS + ('.course .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}.cards.wide{grid-template-columns:repeat(auto-fill,minmax(420px,1fr))}'
                               ':is(form.setup,form.cset){border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}'
@@ -2321,8 +2464,8 @@ def write_portal():
     prof = profile_form(learner, has_profile)
     step0, cloud = data_sections(has_profile)
     body = (f'<h1>🎓 Các khóa ôn thi chứng chỉ Claude</h1>'
-            f'<p class="muted">Cập nhật {today} · tạo bằng <code>python scripts/export_notes_html.py</code> · '
-            f'danh sách khóa trong <code>courses.json</code></p>'
+            f'<p class="muted">Cập nhật {today}'
+            f'<button type="button" id="refresh" title="Xuất lại HTML của cổng và mọi khóa đang học">🔄 Cập nhật trang</button></p>'
             f'<div id="msg" class="muted"></div><section id="out" class="task" hidden><h2 id="outt"></h2><div id="outb"></div></section>'
             + step0 + ('' if has_profile else prof) +
             f'{today_html}<h2>Khóa học</h2>'
@@ -2349,7 +2492,7 @@ def write_portal():
     out.write_text(f'<!doctype html><html lang="vi"><head><meta charset="utf-8">'
                    f'<meta name="viewport" content="width=device-width,initial-scale=1">'
                    f'<title>Các khóa ôn thi Claude</title><style>{css}</style></head><body>'
-                   f'<main>{body}</main><script>{SAVER_JS}{PORTAL_JS}</script></body></html>', encoding='utf-8')
+                   f'<main>{body}</main><script>{SAVER_JS}{PORTAL_JS}{REFRESH_JS}</script></body></html>', encoding='utf-8')
     print(f'Cổng tổng hợp → {out.relative_to(ROOT)}')
 
 
