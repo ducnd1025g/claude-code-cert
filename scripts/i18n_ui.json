@@ -1,0 +1,3255 @@
+{
+ "_doc": "Từ điển giao diện web: khóa = chuỗi tiếng Việt trong scripts (export_notes_html.py, notes_server.py...), {0} {1} = phần thay đổi. Dùng bởi courses/assets/i18n.js (nút 🌐).",
+ "% đúng tích lũy": {
+  "ja": "% 累積正答",
+  "en": "% correct (cumulative)"
+ },
+ "'- Dữ liệu trên máy rồi được sao lưu lên repo.'": {
+  "ja": "'- その後、ローカルのデータを repo にバックアップします。'",
+  "en": "'- Data on this machine is then backed up to the repo.'"
+ },
+ "'- File có ở cả hai nơi mà khác nhau → GIỮ BẢN TRÊN MÁY (file mẫu trống do lần khởi tạo tạo ra thì lấy bản trên repo)": {
+  "ja": "'- 両方に存在して内容が異なるファイル → ローカル版を保持(初期化で作られた空のひな形ファイルは repo 版を採用)",
+  "en": "'- A file present in both places but different → KEEP THE LOCAL VERSION (an empty template file created by initialization takes the repo version)"
+ },
+ "'Không có thay đổi mới')": {
+  "ja": "'新しい変更はありません')",
+  "en": "'No new changes')"
+ },
+ "'mất máy là mất dữ liệu": {
+  "ja": "'PC を失うとデータも失われます",
+  "en": "'lose the machine and you lose the data"
+ },
+ "'Đồng bộ hai chiều với repo private?": {
+  "ja": "'非公開 repo と双方向に同期しますか？",
+  "en": "'Sync both ways with the private repo?"
+ },
+ "(chưa có URL)": {
+  "ja": "(URL 未設定)",
+  "en": "(no URL yet)"
+ },
+ "(chưa có remote)": {
+  "ja": "(remote 未設定)",
+  "en": "(no remote yet)"
+ },
+ "(chưa lập": {
+  "ja": "(未作成",
+  "en": "(not built yet"
+ },
+ "(chưa lập — /khoa batdau {1} hoặc 🗓 Lập lịch trên cổng web)": {
+  "ja": "(未作成 — /khoa batdau {1} またはポータルの 🗓 スケジュール作成)",
+  "en": "(not built yet — /khoa batdau {1} or 🗓 Build schedule on the portal)"
+ },
+ "(j.remote ? ' · chưa có upstream (push lần đầu sẽ đặt upstream origin)' : '": {
+  "ja": "(j.remote ? ' · upstream 未設定(初回の push で upstream origin を設定)' : '",
+  "en": "(j.remote ? ' · no upstream yet (the first push sets upstream origin)' : '"
+ },
+ "(j.replan_needed ? ' Lịch hiện có không còn khớp": {
+  "ja": "(j.replan_needed ? ' 現在のスケジュールはもう実態と合っていません",
+  "en": "(j.replan_needed ? ' The current schedule no longer matches"
+ },
+ "(j.replan_needed ? ' Lịch hiện có không còn khớp — bấm “🗓 Lập lịch” để lập lại.' : ''), 'ok')": {
+  "ja": "(j.replan_needed ? ' 現在のスケジュールはもう実態と合っていません — “🗓 スケジュール作成”を押して作り直してください。' : ''), 'ok')",
+  "en": "(j.replan_needed ? ' The current schedule no longer matches — click “🗓 Build schedule” to rebuild it.' : ''), 'ok')"
+ },
+ "(mục “Câu mẫu Exam Guide mục 7”), câu sai vào": {
+  "ja": "(“Exam Guide セクション 7 のサンプル問題”の項目)、不正解の記録先は",
+  "en": "(the “Exam Guide section 7 sample questions” entry), wrong answers go to"
+ },
+ "(trong trần {0})": {
+  "ja": "(上限 {0} 以内)",
+  "en": "(within the cap of {0})"
+ },
+ "(tạm đặt)": {
+  "ja": "(仮)",
+  "en": "(tentative)"
+ },
+ "(≤ 2, xếp theo trọng số)": {
+  "ja": "(≤ 2、重みの大きい順)",
+  "en": "(≤ 2, ordered by weight)"
+ },
+ ") không bao giờ được xuất ra đây. Ra đề mới": {
+  "ja": ")は決してここに出力されません。新規出題",
+  "en": ") is never exported here. New exam"
+ },
+ ") mà Claude Code tự bật khi mở phiên": {
+  "ja": ")経由で保存されます。サーバーは Claude Code がセッション開始時に自動で起動します",
+  "en": "), which Claude Code starts automatically when a session opens"
+ },
+ ") · lịch hiện tại {1} buổi": {
+  "ja": ") · 現在のスケジュール {1} 学習日",
+  "en": ") · current schedule {1} sessions"
+ },
+ ")? Nhập URL để tải hồ sơ, lịch, điểm, bài học về máy này": {
+  "ja": ")にバックアップ済みですか？URL を入力すると、プロフィール、スケジュール、点数、レッスンをこの PC に取り込めます",
+  "en": ")? Enter the URL to download your profile, schedule, scores and lessons to this machine"
+ },
+ ")? Nhập URL để tải hồ sơ, lịch, điểm, bài học về máy này — xong là học tiếp, không cần Bước 1": {
+  "ja": ")にバックアップ済みですか？URL を入力すると、プロフィール、スケジュール、点数、レッスンをこの PC に取り込めます — 取り込めばそのまま学習を続けられ、ステップ 1 は不要です",
+  "en": ")? Enter the URL to download your profile, schedule, scores and lessons to this machine — then just keep studying, no need for Step 1"
+ },
+ "+ 'Yêu cầu thêm (tùy chọn, vd “dồn bài sang cuối tuần”):', '')": {
+  "ja": "+ '追加の要望(任意、例: “学習を週末に寄せる”):', '')",
+  "en": "+ 'Extra request (optional, e.g. “shift the lessons to the weekend”):', '')"
+ },
+ "+ 'chưa đổi cho tới khi bạn bấm “Áp dụng lịch mới”. Chạy ngầm vài phút, dùng hạn mức Claude Code": {
+  "ja": "+ 'は、“新しいスケジュールを適用”を押すまで変更されません。バックグラウンドで数分かかり、Claude Code の利用枠を使います",
+  "en": "+ 'is not changed until you click “Apply new schedule”. Runs in the background for a few minutes and uses your Claude Code quota"
+ },
+ "/ quỹ {0} phút": {
+  "ja": "/ 学習時間枠 {0} 分",
+  "en": "/ budget {0} min"
+ },
+ "/khoa batdau {1} hoặc 🗓 Lập lịch trên cổng web)": {
+  "ja": "/khoa batdau {1} またはポータルの 🗓 スケジュール作成)",
+  "en": "/khoa batdau {1} or 🗓 Build schedule on the portal)"
+ },
+ "1 lần": {
+  "ja": "1 回",
+  "en": "once"
+ },
+ "1 · Chưa hiểu": {
+  "ja": "1 · 未理解",
+  "en": "1 · Not understood yet"
+ },
+ "1/2/3 tự chấm": {
+  "ja": "1/2/3 で自己採点",
+  "en": "1/2/3 to self-grade"
+ },
+ "2 · Còn mơ hồ": {
+  "ja": "2 · まだ曖昧",
+  "en": "2 · Still fuzzy"
+ },
+ "3 · Tạm ổn": {
+  "ja": "3 · まずまず",
+  "en": "3 · Okay"
+ },
+ "4 · Tự tin": {
+  "ja": "4 · 自信あり",
+  "en": "4 · Confident"
+ },
+ "Biết mang máng": {
+  "ja": "うろ覚え",
+  "en": "Vaguely familiar"
+ },
+ "Bài đang làm vẫn được giữ trong trình duyệt": {
+  "ja": "回答中の内容はブラウザに保持されます",
+  "en": "Your answers in progress are kept in the browser"
+ },
+ "Bám kế hoạch": {
+  "ja": "計画遵守",
+  "en": "Plan adherence"
+ },
+ "Bước 2": {
+  "ja": "ステップ 2",
+  "en": "Step 2"
+ },
+ "Bước 2 · chọn khóa": {
+  "ja": "ステップ 2 · コースを選ぶ",
+  "en": "Step 2 · choose a course"
+ },
+ "Bạn trả lời: {0}": {
+  "ja": "あなたの回答: {0}",
+  "en": "Your answer: {0}"
+ },
+ "Bản đầy đủ: {1}": {
+  "ja": "全文: {1}",
+  "en": "Full version: {1}"
+ },
+ "Bảng (bản đọc)": {
+  "ja": "表(閲覧用)",
+  "en": "Table (reading view)"
+ },
+ "Bấm OK nghĩa là bạn xác nhận thay schedule.csv (bản cũ được sao lưu). Dùng hạn mức Claude Code.')) run(kind, key, {})": {
+  "ja": "OK を押すと schedule.csv を置き換えることを確認したものとみなします(旧版はバックアップされます)。Claude Code の利用枠を使います。')) run(kind, key, {})",
+  "en": "Clicking OK confirms that you want to replace schedule.csv (the old copy is backed up). Uses your Claude Code quota.')) run(kind, key, {})"
+ },
+ "Bỏ buổi": {
+  "ja": "スキップ",
+  "en": "Skipped"
+ },
+ "Bỏ mọi điểm/ghi chú chưa lưu và nạp lại từ notes/self-assessment.md?": {
+  "ja": "未保存の点数・メモをすべて破棄し、notes/self-assessment.md から読み込み直しますか？",
+  "en": "Discard all unsaved scores/notes and reload from notes/self-assessment.md?"
+ },
+ "Chưa bật chế độ lưu": {
+  "ja": "保存モードが有効ではありません",
+  "en": "Save mode is not enabled"
+ },
+ "Chưa bật chế độ lưu nên chưa nộp được": {
+  "ja": "保存モードが有効でないため、まだ提出できません",
+  "en": "Save mode is not enabled, so you can't submit yet"
+ },
+ "Chưa bật chế độ lưu nên chưa nộp được — mở một phiên Claude Code trong dự án, trang sẽ tự chuyển sang": {
+  "ja": "保存モードが有効でないため、まだ提出できません — プロジェクトで Claude Code のセッションを開くと、ページが自動で次のアドレスに切り替わります",
+  "en": "Save mode is not enabled, so you can't submit yet — open a Claude Code session in the project and the page will switch automatically to"
+ },
+ "Chưa bật chế độ lưu — mở một phiên Claude Code trong thư mục dự án (tự bật), trang sẽ tự chuyển sang": {
+  "ja": "保存モードが有効ではありません — プロジェクトのフォルダで Claude Code のセッションを開くと(自動で有効になります)、ページが自動で次のアドレスに切り替わります",
+  "en": "Save mode is not enabled — open a Claude Code session in the project folder (it turns on automatically) and the page will switch automatically to"
+ },
+ "Chưa bắt đầu": {
+  "ja": "未開始",
+  "en": "Not started"
+ },
+ "Chưa check-in": {
+  "ja": "未チェックイン",
+  "en": "Not checked in"
+ },
+ "Chưa có bài nào được chấm": {
+  "ja": "採点済みの問題はまだありません",
+  "en": "No exams graded yet"
+ },
+ "Chưa có khóa học nào. Trong Claude Code gõ": {
+  "ja": "コースがまだありません。Claude Code で",
+  "en": "No courses yet. In Claude Code, type"
+ },
+ "Chưa hiểu": {
+  "ja": "未理解",
+  "en": "Not understood yet"
+ },
+ "Chưa lưu được ({0})": {
+  "ja": "まだ保存できていません({0})",
+  "en": "Not saved yet ({0})"
+ },
+ "Chưa lưu được ({0}) — bấm “💾 Lưu kết quả” để thử lại": {
+  "ja": "まだ保存できていません({0}) — “💾 結果を保存”を押して再試行してください",
+  "en": "Not saved yet ({0}) — click “💾 Save result” to retry"
+ },
+ "Chưa lưu được ({0}) — điểm vẫn giữ trong trình duyệt, sẽ thử lại ở lần chấm tiếp": {
+  "ja": "まだ保存できていません({0}) — 点数はブラウザに保持され、次の採点時に再試行されます",
+  "en": "Not saved yet ({0}) — the score is kept in the browser and will be retried on the next grading"
+ },
+ "Chưa nghe tới": {
+  "ja": "聞いたことがない",
+  "en": "Never heard of it"
+ },
+ "Chưa nộp được ({0})": {
+  "ja": "まだ提出できていません({0})",
+  "en": "Not submitted yet ({0})"
+ },
+ "Chưa nộp được ({0}) — bài làm vẫn giữ trong trình duyệt, bấm Nộp bài để thử lại": {
+  "ja": "まだ提出できていません({0}) — 解答はブラウザに保持されています。“提出”を押して再試行してください",
+  "en": "Not submitted yet ({0}) — your answers are kept in the browser, click Submit to retry"
+ },
+ "Chưa sẵn sàng": {
+  "ja": "準備不足",
+  "en": "Not ready"
+ },
+ "Chưa xong": {
+  "ja": "未完了",
+  "en": "Not done"
+ },
+ "Chưa xuất HTML: chạy": {
+  "ja": "HTML が未出力です。次を実行してください",
+  "en": "HTML not exported yet: run"
+ },
+ "Chưa ôn": {
+  "ja": "未復習",
+  "en": "Not reviewed"
+ },
+ "Chưa đạt": {
+  "ja": "未達",
+  "en": "Not met"
+ },
+ "Chưa đồng bộ gì (đã commit trên máy)": {
+  "ja": "まだ同期されていません(ローカルでは commit 済み)",
+  "en": "Nothing synced yet (committed locally)"
+ },
+ "Chưa đủ dữ liệu": {
+  "ja": "データ不足",
+  "en": "Not enough data"
+ },
+ "Chạy ngầm vài phút, dùng hạn mức Claude Code của bạn": {
+  "ja": "バックグラウンドで数分かかり、あなたの Claude Code の利用枠を使います",
+  "en": "Runs in the background for a few minutes and uses your Claude Code quota"
+ },
+ "Chấm 1–5 cho từng skill: 1 = chưa nghe tới, 3 = hiểu nhưng chưa làm, 5 = đã làm thành thạo trong dự án thật": {
+  "ja": "skill ごとに 1–5 で評価: 1 = 聞いたことがない、3 = 理解しているが未経験、5 = 実際のプロジェクトで使いこなしている",
+  "en": "Rate each skill 1–5: 1 = never heard of it, 3 = understand it but haven't done it, 5 = done it fluently in a real project"
+ },
+ "Chấm lần 1 khi khởi động khóa, lần 2 trước mock cuối": {
+  "ja": "1 回目はコース開始時に、2 回目は最後の模試の前に評価します",
+  "en": "Rate the first time when you start the course, the second time before the last mock"
+ },
+ "Chấm trên web": {
+  "ja": "Web 上で採点",
+  "en": "Graded on the web"
+ },
+ "Chấm tới đâu tự lưu tới đó vào": {
+  "ja": "採点するたびに自動保存されます。保存先は",
+  "en": "Saved automatically as you grade, to"
+ },
+ "Chậm": {
+  "ja": "遅れ",
+  "en": "Behind"
+ },
+ "Chọn đáp án (đánh dấu": {
+  "ja": "解答を選び、自信のない問題は",
+  "en": "Choose an answer (mark"
+ },
+ "Chọn đáp án, đánh dấu": {
+  "ja": "解答を選び、迷う問題は",
+  "en": "Choose an answer, mark"
+ },
+ "Chủ đề": {
+  "ja": "トピック",
+  "en": "Topic"
+ },
+ "Chủ đề yếu": {
+  "ja": "弱点トピック",
+  "en": "Weak topics"
+ },
+ "Claude đang chạy /{0} {1} ({2})": {
+  "ja": "Claude が /{0} {1} ({2}) を実行中です",
+  "en": "Claude is running /{0} {1} ({2})"
+ },
+ "Claude đang chạy /{0} {1} ({2}) — đợi xong rồi bấm lại": {
+  "ja": "Claude が /{0} {1} ({2}) を実行中です — 終わってからもう一度押してください",
+  "en": "Claude is running /{0} {1} ({2}) — wait for it to finish, then click again"
+ },
+ "Commit phần": {
+  "ja": "commit するのは repo の",
+  "en": "Commit the"
+ },
+ "Các khóa ôn thi Claude": {
+  "ja": "Claude 試験対策コース",
+  "en": "Claude exam prep courses"
+ },
+ "Các lần": {
+  "ja": "各回",
+  "en": "Attempts"
+ },
+ "Các ngày thay đổi": {
+  "ja": "変更のある日",
+  "en": "Changed days"
+ },
+ "Câu chọn nhiều chưa đủ số đáp án: {0}": {
+  "ja": "複数選択の問題で、選択数が足りません: {0}",
+  "en": "Multi-select questions without enough answers selected: {0}"
+ },
+ "Câu mẫu {0}": {
+  "ja": "サンプル問題 {0}",
+  "en": "Sample question {0}"
+ },
+ "Câu tự hỏi": {
+  "ja": "自問",
+  "en": "Ask yourself"
+ },
+ "Câu {0} chỉ chọn {1} đáp án": {
+  "ja": "問 {0} は {1} つだけ選んでください",
+  "en": "Question {0} allows only {1} answer(s)"
+ },
+ "Câu {3}": {
+  "ja": "問 {3}",
+  "en": "Question {3}"
+ },
+ "Còn mơ hồ": {
+  "ja": "まだ曖昧",
+  "en": "Still fuzzy"
+ },
+ "Còn {0} câu chưa chọn ({1})": {
+  "ja": "未選択が {0} 問あります({1})",
+  "en": "{0} questions unanswered ({1})"
+ },
+ "Còn {0} câu chưa chọn ({1}) — tính là sai": {
+  "ja": "未選択が {0} 問あります({1}) — 不正解として扱われます",
+  "en": "{0} questions unanswered ({1}) — counted as wrong"
+ },
+ "Còn {0} câu chưa chọn. Vẫn nộp?": {
+  "ja": "未選択が {0} 問あります。このまま提出しますか？",
+  "en": "{0} questions are unanswered. Submit anyway?"
+ },
+ "Có nghe, biết mang máng": {
+  "ja": "聞いたことはあり、うろ覚え",
+  "en": "Heard of it, vaguely familiar"
+ },
+ "Cảnh báo": {
+  "ja": "警告",
+  "en": "Warning"
+ },
+ "Cần chế độ lưu (server cục bộ)": {
+  "ja": "保存モード(ローカルサーバー)が必要です",
+  "en": "Save mode (local server) required"
+ },
+ "Cần chế độ lưu (server cục bộ) — mở một phiên Claude Code trong dự án, trang sẽ tự chuyển sang": {
+  "ja": "保存モード(ローカルサーバー)が必要です — プロジェクトで Claude Code のセッションを開くと、ページが自動で次のアドレスに切り替わります",
+  "en": "Save mode (local server) required — open a Claude Code session in the project and the page will switch automatically to"
+ },
+ "Cập nhật {0}": {
+  "ja": "更新 {0}",
+  "en": "Updated {0}"
+ },
+ "Cập nhật {0} file: {1}{2}": {
+  "ja": "{0} ファイルを更新: {1}{2}",
+  "en": "Updated {0} files: {1}{2}"
+ },
+ "Cập nhật {0} · ngày thi {1} (còn {2} ngày)": {
+  "ja": "更新 {0} · 試験日 {1}(残り {2} 日)",
+  "en": "Updated {0} · exam date {1} ({2} days left)"
+ },
+ "Cập nhật {0} · đậu ≈{1}% (quy đổi gần đúng từ scaled 720) · mục tiêu mock ≥ {2}%": {
+  "ja": "更新 {0} · 合格見込み ≈{1}%(scaled 720 からの概算換算) · 模試の目標 ≥ {2}%",
+  "en": "Updated {0} · pass estimate ≈{1}% (rough conversion from scaled 720) · mock target ≥ {2}%"
+ },
+ "Cộng dồn mọi bài (không tính retake), từ": {
+  "ja": "全問題の累計(再受験 (retake) は除く)、集計元:",
+  "en": "Cumulative over all exams (retakes excluded), from"
+ },
+ "Danh sách thẻ (bản đọc)": {
+  "ja": "カード一覧(閲覧用)",
+  "en": "Card list (reading view)"
+ },
+ "Dùng hạn mức Claude Code của bạn.')) return": {
+  "ja": "Claude Code の利用枠を使います。')) return",
+  "en": "Uses your Claude Code quota.')) return"
+ },
+ "Exam Guide (bản chép)": {
+  "ja": "Exam Guide(転記版)",
+  "en": "Exam Guide (transcribed copy)"
+ },
+ "Exam Guide mục 7": {
+  "ja": "Exam Guide セクション 7",
+  "en": "Exam Guide section 7"
+ },
+ "Exam Guide mục 7 · Sample {0}": {
+  "ja": "Exam Guide セクション 7 · サンプル {0}",
+  "en": "Exam Guide section 7 · Sample {0}"
+ },
+ "File thay đổi": {
+  "ja": "変更ファイル",
+  "en": "Changed files"
+ },
+ "Ghi chú": {
+  "ja": "メモ",
+  "en": "Notes"
+ },
+ "Ghi chú cho tutor / examiner": {
+  "ja": "tutor / examiner 向けメモ",
+  "en": "Notes for tutor / examiner"
+ },
+ "Giờ nhắc học": {
+  "ja": "学習リマインダー時刻",
+  "en": "Study reminder time"
+ },
+ "Giữ ngày → chỉ bỏ “tạm đặt”. Đổi ngày → Claude lập lịch đề xuất, bạn xem rồi mới áp dụng": {
+  "ja": "日付を維持 → “仮”の表示だけを外します。日付を変更 → Claude が提案スケジュールを作成し、確認してから適用します",
+  "en": "Keep the date → only the “tentative” flag is removed. Change the date → Claude builds a proposed schedule that you review before applying"
+ },
+ "Gửi": {
+  "ja": "送信",
+  "en": "Send"
+ },
+ "Hiểu nhưng chưa tự làm": {
+  "ja": "理解しているが自分ではやっていない",
+  "en": "Understand it but haven't done it myself"
+ },
+ "Hiểu, chưa tự làm": {
+  "ja": "理解済み、未経験",
+  "en": "Understand, not done yet"
+ },
+ "Hoàn thành": {
+  "ja": "完了",
+  "en": "Done"
+ },
+ "Hôm nay {0}": {
+  "ja": "今日 {0}",
+  "en": "Today {0}"
+ },
+ "Hết lượt ôn": {
+  "ja": "今回の復習は終了",
+  "en": "Review round finished"
+ },
+ "Học": {
+  "ja": "学習",
+  "en": "Study"
+ },
+ "Học lần đầu thì bỏ qua bước này": {
+  "ja": "初めて学習する場合はこのステップを飛ばしてください",
+  "en": "If you're studying for the first time, skip this step"
+ },
+ "Hủy": {
+  "ja": "キャンセル",
+  "en": "Cancel"
+ },
+ "Khá, cần củng cố": {
+  "ja": "まずまず、補強が必要",
+  "en": "Fair, needs reinforcement"
+ },
+ "Khác": {
+  "ja": "その他",
+  "en": "Other"
+ },
+ "Khóa": {
+  "ja": "コース",
+  "en": "Course"
+ },
+ "Khóa học": {
+  "ja": "コース",
+  "en": "Courses"
+ },
+ "Không có commit mới": {
+  "ja": "新しい commit はありません",
+  "en": "No new commits"
+ },
+ "Không có câu trả lời hợp lệ": {
+  "ja": "有効な回答がありません",
+  "en": "No valid answers"
+ },
+ "Không có lịch học": {
+  "ja": "学習スケジュールはありません",
+  "en": "No study schedule"
+ },
+ "Không có nợ bài": {
+  "ja": "未消化なし",
+  "en": "No backlog"
+ },
+ "Không có thay đổi": {
+  "ja": "変更なし",
+  "en": "No changes"
+ },
+ "Không gửi được": {
+  "ja": "送信できませんでした",
+  "en": "Couldn't send"
+ },
+ "Không kết nối được server lưu": {
+  "ja": "保存サーバーに接続できません",
+  "en": "Can't connect to the save server"
+ },
+ "Không kết nối được server lưu — mở lại phiên Claude Code trong dự án rồi tải lại trang": {
+  "ja": "保存サーバーに接続できません — プロジェクトで Claude Code のセッションを開き直してから、ページを再読み込みしてください",
+  "en": "Can't connect to the save server — reopen a Claude Code session in the project, then reload the page"
+ },
+ "Không lưu được": {
+  "ja": "保存できませんでした",
+  "en": "Couldn't save"
+ },
+ "Không ra đề có đáp án duy nhất đúng phụ thuộc vào các mục này. Kiểm tra lại docs chính thức trước khi đưa vào note": {
+  "ja": "これらの項目に依存して正解が一つに定まる問題は出題しません。note に追加する前に公式 docs を再確認してください",
+  "en": "Do not write exam questions whose only correct answer depends on these entries. Re-check the official docs before adding them to notes"
+ },
+ "Không thấy file đáp án của {0}": {
+  "ja": "{0} の正解ファイルが見つかりません",
+  "en": "Answer file for {0} not found"
+ },
+ "Không thấy đề {0} trong {1}/exams/": {
+  "ja": "{1}/exams/ に問題 {0} が見つかりません",
+  "en": "Exam {0} not found in {1}/exams/"
+ },
+ "Không tìm thấy khóa \"{0}\". Các khóa": {
+  "ja": "コース \"{0}\" が見つかりません。利用可能なコース",
+  "en": "Course \"{0}\" not found. Available courses"
+ },
+ "Không đọc được bảng đáp án của {0}": {
+  "ja": "{0} の正解表を読み取れません",
+  "en": "Can't read the answer table of {0}"
+ },
+ "Khởi tạo hồ sơ người học": {
+  "ja": "学習者プロフィールの初期設定",
+  "en": "Set up learner profile"
+ },
+ "Khởi động": {
+  "ja": "開始",
+  "en": "Start"
+ },
+ "Kết nối máy: đồng bộ dữ liệu học (khác nhau → giữ bản trên máy)": {
+  "ja": "PC 接続: 学習データを同期(差異あり → ローカル版を保持)",
+  "en": "Connect machine: sync study data (if different → keep the local copy)"
+ },
+ "Kết quả": {
+  "ja": "結果",
+  "en": "Result"
+ },
+ "Kết quả {0}": {
+  "ja": "結果 {0}",
+  "en": "Result {0}"
+ },
+ "Link JA/EN mở trang course trên Skilljar (cần đăng nhập tài khoản partner). Tên EN ghi \"(suy ra)\" là đặt theo slug URL": {
+  "ja": "JA/EN のリンクは Skilljar のコースページを開きます(パートナーアカウントでのログインが必要)。EN 名が \"(suy ra)\" となっているものは URL の slug に合わせて付けた名前です",
+  "en": "JA/EN links open the course page on Skilljar (partner account login required). English names marked \"(suy ra)\" were set from the URL slug"
+ },
+ "Loại": {
+  "ja": "種別",
+  "en": "Type"
+ },
+ "Luyện": {
+  "ja": "演習",
+  "en": "Practice"
+ },
+ "Làm lại từ đầu? Kết quả đã lưu vẫn giữ trong file": {
+  "ja": "最初からやり直しますか？ 保存済みの結果はファイルに残ります",
+  "en": "Start over? Saved results stay in the file"
+ },
+ "Làm lại đề cũ (retake), không cộng vào thống kê chủ đề": {
+  "ja": "過去の問題のやり直し (retake)、トピック統計には加算されません",
+  "en": "Retake of an earlier exam, not added to topic statistics"
+ },
+ "Làm lại đề này (retake)? Kết quả lưu thành result-N, không cộng vào thống kê chủ đề": {
+  "ja": "この問題をやり直しますか (retake)？ 結果は result-N として保存され、トピック統計には加算されません",
+  "en": "Retake this exam? The result is saved as result-N and is not added to topic statistics"
+ },
+ "Lưu vào": {
+  "ja": "保存先",
+  "en": "Save to"
+ },
+ "Lần cuối": {
+  "ja": "最終",
+  "en": "Last"
+ },
+ "Lần trước: {0}": {
+  "ja": "前回: {0}",
+  "en": "Last time: {0}"
+ },
+ "Lần {0} ({1})": {
+  "ja": "{0} 回目 ({1})",
+  "en": "Attempt {0} ({1})"
+ },
+ "Lần {1}": {
+  "ja": "{1} 回目",
+  "en": "Attempt {1}"
+ },
+ "Lần {1} · {2}": {
+  "ja": "{1} 回目 · {2}",
+  "en": "Attempt {1} · {2}"
+ },
+ "Lập lịch trước": {
+  "ja": "先にスケジュール作成",
+  "en": "Build schedule first"
+ },
+ "Lật thẻ (Space)": {
+  "ja": "カードをめくる (Space)",
+  "en": "Flip card (Space)"
+ },
+ "Lịch hiện tại: {0} buổi": {
+  "ja": "現在のスケジュール: {0} 学習日",
+  "en": "Current schedule: {0} sessions"
+ },
+ "Lịch và ràng buộc": {
+  "ja": "スケジュールと制約",
+  "en": "Schedule and constraints"
+ },
+ "Lịch đề xuất ghi vào schedule.proposed.csv": {
+  "ja": "提案スケジュールは schedule.proposed.csv に書き込まれます",
+  "en": "The proposed schedule is written to schedule.proposed.csv"
+ },
+ "Lịch đề xuất ghi vào schedule.proposed.csv — lịch hiện tại '": {
+  "ja": "提案スケジュールは schedule.proposed.csv に書き込まれます — 現在のスケジュール'",
+  "en": "The proposed schedule is written to schedule.proposed.csv — the current schedule '"
+ },
+ "Máy cần đăng nhập GitHub (": {
+  "ja": "この PC で GitHub にログインしている必要があります(",
+  "en": "This machine needs to be signed in to GitHub ("
+ },
+ "Mô tả bản thân để bài giảng, ví dụ và lịch học hợp với bạn (viết tự nhiên, bỏ trống mục nào cũng được), chọn ngôn ngữ và quỹ thời gian. Cũng làm được trong Claude Code bằng": {
+  "ja": "自己紹介を書くと、講義・例・学習スケジュールがあなたに合わせられます(自然な文章で、空欄の項目があっても構いません)。言語と学習時間枠も選択します。Claude Code でも次のコマンドで実行できます",
+  "en": "Describe yourself so lessons, examples and the schedule fit you (write naturally; leaving any item blank is fine), then choose languages and time budget. You can also do this in Claude Code with"
+ },
+ "Mô tả mỗi skill lấy nguyên văn từ": {
+  "ja": "各 skill の説明は原文のまま引用しています。出典:",
+  "en": "Each skill description is quoted verbatim from"
+ },
+ "Múi giờ": {
+  "ja": "タイムゾーン",
+  "en": "Time zone"
+ },
+ "Mỗi lần làm sai vì bẫy, ghi 1 dòng: ngày, đề/câu, bẫy, quy tắc đúng": {
+  "ja": "ひっかけで間違えるたびに 1 行記録: 日付、問題/問番号、ひっかけ、正しいルール",
+  "en": "Each time you get one wrong because of a trap, write one line: date, exam/question, the trap, the correct rule"
+ },
+ "Mỗi điểm là một bài quiz / mock đã chấm, theo thứ tự làm (không tính làm lại đề cũ). Di chuột hoặc Tab để xem chi tiết": {
+  "ja": "各点は採点済みの quiz / 模試 1 回分で、解答順に並んでいます(過去問題のやり直しは含みません)。マウスを重ねるか Tab キーで詳細を表示します",
+  "en": "Each point is one graded quiz / mock, in the order taken (retakes of earlier exams are not counted). Hover or press Tab to see details"
+ },
+ "Một phần": {
+  "ja": "一部",
+  "en": "Partial"
+ },
+ "Mục lục bài": {
+  "ja": "レッスン目次",
+  "en": "Lesson contents"
+ },
+ "Mục tiêu": {
+  "ja": "目標",
+  "en": "Goal"
+ },
+ "Mục tiêu: ≥ 120 thẻ, mỗi nhóm ≥ 6 thẻ": {
+  "ja": "目標: ≥ 120 カード、各グループ ≥ 6 カード",
+  "en": "Goal: ≥ 120 cards, ≥ 6 cards per group"
+ },
+ "Mức hiểu": {
+  "ja": "理解度",
+  "en": "Understanding"
+ },
+ "Mức sẵn sàng (ước lượng)": {
+  "ja": "準備度(推定)",
+  "en": "Readiness (estimate)"
+ },
+ "Nghỉ": {
+  "ja": "休み",
+  "en": "Rest"
+ },
+ "Nguyên tắc được kiểm tra": {
+  "ja": "試験で問われる原則",
+  "en": "Principles tested"
+ },
+ "Ngày": {
+  "ja": "日付",
+  "en": "Date"
+ },
+ "Ngày bắt đầu": {
+  "ja": "開始日",
+  "en": "Start date"
+ },
+ "Ngày không hợp lệ: {0}": {
+  "ja": "無効な日付: {0}",
+  "en": "Invalid date: {0}"
+ },
+ "Ngày không đổi so với lịch nên không cần replan": {
+  "ja": "日付がスケジュールと同じため、再計画は不要です",
+  "en": "The date is the same as in the schedule, so no replan is needed"
+ },
+ "Ngày ra đề": {
+  "ja": "出題日",
+  "en": "Generated on"
+ },
+ "Ngày thi": {
+  "ja": "試験日",
+  "en": "Exam date"
+ },
+ "Ngôn ngữ bài học{0}": {
+  "ja": "レッスンの言語{0}",
+  "en": "Lesson language{0}"
+ },
+ "Ngôn ngữ flashcard{0}": {
+  "ja": "フラッシュカードの言語{0}",
+  "en": "Flashcard language{0}"
+ },
+ "Ngôn ngữ đề quiz / mock{0}": {
+  "ja": "問題 (quiz / 模試) の言語{0}",
+  "en": "Quiz / mock language{0}"
+ },
+ "Nhóm: {0}": {
+  "ja": "グループ: {0}",
+  "en": "Groups: {0}"
+ },
+ "Nhờ Claude Code {0}?": {
+  "ja": "Claude Code に{0}を依頼しますか？",
+  "en": "Ask Claude Code to {0}?"
+ },
+ "Nước rút": {
+  "ja": "ラストスパート",
+  "en": "Final sprint"
+ },
+ "Nạp lại từ file": {
+  "ja": "ファイルから再読み込み",
+  "en": "Reload from file"
+ },
+ "Nền tảng": {
+  "ja": "経歴",
+  "en": "Background"
+ },
+ "Nội dung": {
+  "ja": "内容",
+  "en": "Content"
+ },
+ "Nội dung commit (để trống = tự tạo)": {
+  "ja": "commit メッセージ(空欄 = 自動生成)",
+  "en": "Commit message (leave empty = auto-generated)"
+ },
+ "Nộp bài": {
+  "ja": "提出",
+  "en": "Submit"
+ },
+ "Nộp bài?": {
+  "ja": "提出しますか？",
+  "en": "Submit?"
+ },
+ "Nợ bài": {
+  "ja": "未消化",
+  "en": "Backlog"
+ },
+ "Nợ bài & check-in gần đây": {
+  "ja": "未消化と最近のチェックイン",
+  "en": "Backlog & recent check-ins"
+ },
+ "Phím tắt: Space/Enter lật thẻ": {
+  "ja": "ショートカット: Space/Enter でカードをめくる",
+  "en": "Shortcuts: Space/Enter to flip the card"
+ },
+ "Phím tắt: Space/Enter lật thẻ · 1/2/3 tự chấm · trong ô gõ: Ctrl+Enter lật thẻ": {
+  "ja": "ショートカット: Space/Enter でカードをめくる · 1/2/3 で自己採点 · 入力欄内: Ctrl+Enter でめくる",
+  "en": "Shortcuts: Space/Enter flip the card · 1/2/3 self-grade · inside the input box: Ctrl+Enter flips the card"
+ },
+ "Phút": {
+  "ja": "分",
+  "en": "Minutes"
+ },
+ "Phần {0}": {
+  "ja": "パート {0}",
+  "en": "Part {0}"
+ },
+ "Phần {0} · bài {1}": {
+  "ja": "パート {0} · レッスン {1}",
+  "en": "Part {0} · lesson {1}"
+ },
+ "Quy mô": {
+  "ja": "規模",
+  "en": "Size"
+ },
+ "Sao lưu dữ liệu học": {
+  "ja": "学習データのバックアップ",
+  "en": "Back up study data"
+ },
+ "Sao lưu từ cổng web": {
+  "ja": "ポータルからのバックアップ",
+  "en": "Backup from the web portal"
+ },
+ "Sát ngưỡng đậu": {
+  "ja": "合格ラインすれすれ",
+  "en": "Close to the passing line"
+ },
+ "Sát ngưỡng đậu (≈{0}%)": {
+  "ja": "合格ラインすれすれ (≈{0}%)",
+  "en": "Close to the passing line (≈{0}%)"
+ },
+ "Sẵn sàng": {
+  "ja": "準備完了",
+  "en": "Ready"
+ },
+ "Số bài": {
+  "ja": "受験数",
+  "en": "Exams"
+ },
+ "Số phút": {
+  "ja": "分数",
+  "en": "Minutes"
+ },
+ "Sổ bẫy": {
+  "ja": "ひっかけ帳",
+  "en": "Trap log"
+ },
+ "TB 3 bài gần nhất {0}% so với {1}%": {
+  "ja": "直近 3 回の平均 {0}%(比較対象 {1}%)",
+  "en": "Last 3 avg {0}% vs {1}%"
+ },
+ "Theo chủ đề": {
+  "ja": "トピック別",
+  "en": "By topic"
+ },
+ "Theo ngày học": {
+  "ja": "学習日別",
+  "en": "By session"
+ },
+ "Thiếu: {0}": {
+  "ja": "不足: {0}",
+  "en": "Missing: {0}"
+ },
+ "Thuật ngữ": {
+  "ja": "用語",
+  "en": "Terms"
+ },
+ "Thành thạo": {
+  "ja": "習熟",
+  "en": "Proficient"
+ },
+ "Thành thạo trong dự án thật": {
+  "ja": "実プロジェクトで習熟",
+  "en": "Proficient in real projects"
+ },
+ "Thẻ chưa thuộc trước": {
+  "ja": "未習得のカードを先に",
+  "en": "Unmastered cards first"
+ },
+ "Thẻ {0}/{1}": {
+  "ja": "カード {0}/{1}",
+  "en": "Card {0}/{1}"
+ },
+ "Thống kê": {
+  "ja": "統計",
+  "en": "Statistics"
+ },
+ "Thời gian: {0} phút": {
+  "ja": "時間: {0} 分",
+  "en": "Time: {0} min"
+ },
+ "Thời gian: {0} phút · Đoán: {1} câu (trúng {2})": {
+  "ja": "時間: {0} 分 · 推測: {1} 問(正解 {2})",
+  "en": "Time: {0} min · Guesses: {1} ({2} correct)"
+ },
+ "Tick đủ agenda thì hiện nút ✅ Check-in": {
+  "ja": "アジェンダをすべてチェックすると ✅ チェックイン ボタンが表示されます",
+  "en": "Tick the whole agenda and the ✅ Check-in button appears"
+ },
+ "Tiến bộ": {
+  "ja": "上達",
+  "en": "Improvement"
+ },
+ "Tiến bộ theo chủ đề": {
+  "ja": "トピック別の上達",
+  "en": "Improvement by topic"
+ },
+ "Tiến độ lưu trong trình duyệt này (localStorage), không ghi vào file": {
+  "ja": "進捗はこのブラウザ (localStorage) に保存され、ファイルには書き込まれません",
+  "en": "Progress is stored in this browser (localStorage), not written to a file"
+ },
+ "Tiếng Việt": {
+  "ja": "ベトナム語",
+  "en": "Vietnamese"
+ },
+ "Trước": {
+  "ja": "変更前",
+  "en": "Before"
+ },
+ "Trạng thái": {
+  "ja": "ステータス",
+  "en": "Status"
+ },
+ "Trạng thái · điểm": {
+  "ja": "ステータス · 点数",
+  "en": "Status · score"
+ },
+ "Trạng thái: {0}": {
+  "ja": "ステータス: {0}",
+  "en": "Status: {0}"
+ },
+ "Trạng thái: {0} · bám kế hoạch {1} ({2}/{3} buổi)": {
+  "ja": "ステータス: {0} · 計画遵守 {1}({2}/{3} 学習日)",
+  "en": "Status: {0} · plan adherence {1} ({2}/{3} sessions)"
+ },
+ "Tuần {0}": {
+  "ja": "第 {0} 週",
+  "en": "Week {0}"
+ },
+ "Tài liệu": {
+  "ja": "資料",
+  "en": "Materials"
+ },
+ "Tài liệu Skilljar {0}": {
+  "ja": "Skilljar 資料 {0}",
+  "en": "Skilljar materials {0}"
+ },
+ "Tài liệu học {0}": {
+  "ja": "学習資料 {0}",
+  "en": "Study materials {0}"
+ },
+ "Tên tiếng Anh": {
+  "ja": "英語名",
+  "en": "English name"
+ },
+ "Tên tiếng Nhật": {
+  "ja": "日本語名",
+  "en": "Japanese name"
+ },
+ "Tính năng beta / mới hơn Exam Guide": {
+  "ja": "ベータ版 / Exam Guide より新しい機能",
+  "en": "Beta / newer-than-Exam Guide features"
+ },
+ "Tạm ổn": {
+  "ja": "まずまず",
+  "en": "Okay"
+ },
+ "Tạo một repo": {
+  "ja": "repo を 1 つ作成します。公開設定は",
+  "en": "Create a"
+ },
+ "Tất cả nhóm": {
+  "ja": "すべてのグループ",
+  "en": "All groups"
+ },
+ "Tỉ lệ đúng theo domain": {
+  "ja": "domain 別正答率",
+  "en": "Accuracy by domain"
+ },
+ "Tỉ lệ đúng tích lũy": {
+  "ja": "累積正答率",
+  "en": "Cumulative accuracy"
+ },
+ "Tổng": {
+  "ja": "合計",
+  "en": "Total"
+ },
+ "Tổng hợp": {
+  "ja": "総合",
+  "en": "Overall"
+ },
+ "Tổng: 0 thẻ": {
+  "ja": "合計: 0 カード",
+  "en": "Total: 0 cards"
+ },
+ "Tổng: 0 thẻ · Mục tiêu: ≥ 120 thẻ, mỗi nhóm ≥ 6 thẻ": {
+  "ja": "合計: 0 カード · 目標: ≥ 120 カード、各グループ ≥ 6 カード",
+  "en": "Total: 0 cards · Goal: ≥ 120 cards, ≥ 6 cards per group"
+ },
+ "Tự tick: ngày này đã có điểm": {
+  "ja": "自動チェック: この日の点数あり",
+  "en": "Auto-ticked: a score exists for this day"
+ },
+ "Tự tin": {
+  "ja": "自信あり",
+  "en": "Confident"
+ },
+ "Tự đánh giá theo Exam Guide": {
+  "ja": "Exam Guide に沿った自己評価",
+  "en": "Self-assessment by Exam Guide"
+ },
+ "Tự đánh giá {0}": {
+  "ja": "自己評価 {0}",
+  "en": "Self-assessment {0}"
+ },
+ "URL repo dữ liệu private": {
+  "ja": "非公開データリポジトリの URL",
+  "en": "Private data repo URL"
+ },
+ "Vì sao các đáp án còn lại sai": {
+  "ja": "他の選択肢が誤りである理由",
+  "en": "Why the other options are wrong"
+ },
+ "Xem / sửa hồ sơ, ngôn ngữ, quỹ thời gian": {
+  "ja": "プロフィール・言語・学習時間枠を表示 / 編集",
+  "en": "View / edit profile, languages, time budget"
+ },
+ "Xu hướng mock": {
+  "ja": "模試の推移",
+  "en": "Mock trend"
+ },
+ "Xu hướng điểm": {
+  "ja": "点数の推移",
+  "en": "Score trend"
+ },
+ "Xóa tiến độ": {
+  "ja": "進捗を消去",
+  "en": "Clear progress"
+ },
+ "Xóa toàn bộ tiến độ ôn flashcard đã lưu?": {
+  "ja": "保存済みのフラッシュカード復習の進捗をすべて消去しますか？",
+  "en": "Clear all saved flashcard review progress?"
+ },
+ "Yêu cầu thêm của người học: \"{0}\"": {
+  "ja": "学習者からの追加要望: \"{0}\"",
+  "en": "Extra request from the learner: \"{0}\""
+ },
+ "agenda {0}/{1} — tick ở": {
+  "ja": "アジェンダ {0}/{1} — 次のページでチェック",
+  "en": "agenda {0}/{1} — tick it on the"
+ },
+ "buổi {0} chưa có bài học": {
+  "ja": "{0} の学習日にはまだレッスンがありません",
+  "en": "session {0} has no lesson yet"
+ },
+ "buổi {0} không có lệnh /{1} trong nhiệm vụ": {
+  "ja": "{0} の学習日のタスクに /{1} コマンドがありません",
+  "en": "session {0} has no /{1} command in its tasks"
+ },
+ "buổi {0} là {1}, không có bài học mới": {
+  "ja": "{0} の学習日は {1} で、新しいレッスンはありません",
+  "en": "session {0} is {1}, there is no new lesson"
+ },
+ "buổi {0} đã có bài học": {
+  "ja": "{0} の学習日にはすでにレッスンがあります",
+  "en": "session {0} already has a lesson"
+ },
+ "bài làm vẫn giữ trong trình duyệt, bấm Nộp bài để thử lại": {
+  "ja": "解答はブラウザに保持されています。“提出”を押して再試行してください",
+  "en": "your answers are kept in the browser, click Submit to retry"
+ },
+ "bài {1}": {
+  "ja": "レッスン {1}",
+  "en": "lesson {1}"
+ },
+ "bám kế hoạch {0}/{1} buổi": {
+  "ja": "計画遵守 {0}/{1} 学習日",
+  "en": "plan adherence {0}/{1} sessions"
+ },
+ "bám kế hoạch {1} ({2}/{3} buổi)": {
+  "ja": "計画遵守 {1}({2}/{3} 学習日)",
+  "en": "plan adherence {1} ({2}/{3} sessions)"
+ },
+ "bản EN": {
+  "ja": "EN 版",
+  "en": "EN version"
+ },
+ "bản gốc đã là ngôn ngữ này": {
+  "ja": "元がすでにこの言語です",
+  "en": "the source is already in this language"
+ },
+ "bấm Nộp bài là chấm và lưu kết quả ngay": {
+  "ja": "“提出”を押すとその場で採点して結果を保存します",
+  "en": "clicking Submit grades it and saves the result immediately"
+ },
+ "bấm “💾 Lưu kết quả” để thử lại": {
+  "ja": "“💾 結果を保存”を押して再試行してください",
+  "en": "click “💾 Save result” to retry"
+ },
+ "bấm “🗓 Lập lịch” trước": {
+  "ja": "先に“🗓 スケジュール作成”を押してください",
+  "en": "click “🗓 Build schedule” first"
+ },
+ "bấm “🗓 Lập lịch” để lập lại.' : ''), 'ok')": {
+  "ja": "“🗓 スケジュール作成”を押して作り直してください。' : ''), 'ok')",
+  "en": "click “🗓 Build schedule” to rebuild it.' : ''), 'ok')"
+ },
+ "bấm ✅ Check-in để ghi buổi học": {
+  "ja": "✅ チェックインを押して学習日を記録してください",
+  "en": "click ✅ Check-in to log the session"
+ },
+ "bắt đầu {0}": {
+  "ja": "{0} 開始",
+  "en": "starts {0}"
+ },
+ "bị": {
+  "ja": "は",
+  "en": "are excluded by"
+ },
+ "bỏ trống": {
+  "ja": "空欄のまま",
+  "en": "leave blank"
+ },
+ "bổ sung flashcard cho bài này": {
+  "ja": "このレッスンのフラッシュカードを追加",
+  "en": "add flashcards for this lesson"
+ },
+ "chưa bật sao lưu dữ liệu": {
+  "ja": "データのバックアップが未設定",
+  "en": "data backup is not enabled"
+ },
+ "chưa check-in": {
+  "ja": "未チェックイン",
+  "en": "not checked in"
+ },
+ "chưa có URL repo dữ liệu": {
+  "ja": "データリポジトリの URL が未設定",
+  "en": "no data repo URL"
+ },
+ "chưa có bài nào": {
+  "ja": "レッスンはまだありません",
+  "en": "no lessons yet"
+ },
+ "chưa có dữ liệu": {
+  "ja": "データなし",
+  "en": "no data"
+ },
+ "chưa có remote": {
+  "ja": "remote 未設定",
+  "en": "no remote"
+ },
+ "chưa có upstream (push lần đầu sẽ đặt upstream origin)' : '": {
+  "ja": "upstream 未設定(初回の push で upstream origin を設定)' : '",
+  "en": "no upstream yet (the first push sets upstream origin)' : '"
+ },
+ "chưa có điểm": {
+  "ja": "点数なし",
+  "en": "no score"
+ },
+ "chưa làm": {
+  "ja": "未実施",
+  "en": "not done"
+ },
+ "chưa lưu vào file": {
+  "ja": "ファイルに未保存",
+  "en": "not saved to file"
+ },
+ "chưa soạn": {
+  "ja": "未作成",
+  "en": "not written yet"
+ },
+ "chưa soạn{1}": {
+  "ja": "未作成{1}",
+  "en": "not written yet{1}"
+ },
+ "chưa đăng nhập GitHub trên máy (chạy: gh auth login, rồi gh auth setup-git)": {
+  "ja": "この PC は GitHub にログインしていません(実行: gh auth login、続いて gh auth setup-git)",
+  "en": "this machine isn't signed in to GitHub (run: gh auth login, then gh auth setup-git)"
+ },
+ "chưa đạt target": {
+  "ja": "target 未達",
+  "en": "below target"
+ },
+ "chưa đọc": {
+  "ja": "未読",
+  "en": "not read"
+ },
+ "chưa đủ dữ liệu ({0}% trọng số)": {
+  "ja": "データ不足(重み {0}%)",
+  "en": "not enough data ({0}% of weight)"
+ },
+ "chấm tới đâu tự lưu tới đó": {
+  "ja": "採点するたびに自動保存",
+  "en": "saved automatically as you grade"
+ },
+ "chấm xong thì sang": {
+  "ja": "評価が終わったら次へ",
+  "en": "when you finish rating, go to"
+ },
+ "chặn thêm lần nữa": {
+  "ja": "でも再度ブロックされます",
+  "en": "blocks them again"
+ },
+ "chỉ check-in được ngày hôm nay hoặc trước đó": {
+  "ja": "チェックインできるのは今日かそれ以前の日だけです",
+  "en": "you can only check in for today or earlier"
+ },
+ "chỉ dùng cho khóa đang active": {
+  "ja": "active なコースにのみ使えます",
+  "en": "only for active courses"
+ },
+ "chỉ maintainer": {
+  "ja": "maintainer のみ",
+  "en": "maintainer only"
+ },
+ "chỉ nhận yêu cầu từ trang của chính server này": {
+  "ja": "このサーバー自身のページからのリクエストのみ受け付けます",
+  "en": "only accepts requests from this server's own pages"
+ },
+ "chọn khóa": {
+  "ja": "コースを選択",
+  "en": "choose a course"
+ },
+ "chứng chỉ, thứ tự, ngày thi dự kiến, mục tiêu điểm": {
+  "ja": "資格、順序、試験予定日、目標点",
+  "en": "certification, order, planned exam date, target score"
+ },
+ "claude kết thúc (mã {0}) nhưng chưa thấy kết quả": {
+  "ja": "claude が終了しました(コード {0})が、結果が見つかりません",
+  "en": "claude exited (code {0}) but no result was found"
+ },
+ "claude kết thúc (mã {0}) nhưng chưa thấy kết quả — xem log": {
+  "ja": "claude が終了しました(コード {0})が、結果が見つかりません — ログを確認してください",
+  "en": "claude exited (code {0}) but no result was found — check the log"
+ },
+ "commit lỗi": {
+  "ja": "commit に失敗しました",
+  "en": "commit failed"
+ },
+ "commit lỗi (git hook?)": {
+  "ja": "commit に失敗しました (git hook?)",
+  "en": "commit failed (git hook?)"
+ },
+ "các nút ✨ 📝 ✅ 📋 gửi lệnh cho Claude Code chạy ngầm": {
+  "ja": "✨ 📝 ✅ 📋 のボタンは Claude Code にバックグラウンドで指示を送ります",
+  "en": "the ✨ 📝 ✅ 📋 buttons send commands to Claude Code running in the background"
+ },
+ "cách giải thích ưa thích, ví dụ nên liên hệ (vd so sánh với công nghệ quen thuộc)": {
+  "ja": "好みの説明スタイル、関連づけたい例(例: 慣れた技術との比較)",
+  "en": "preferred explanation style, examples to relate to (e.g. comparison with familiar technology)"
+ },
+ "còn {0} ngày": {
+  "ja": "残り {0} 日",
+  "en": "{0} days left"
+ },
+ "còn {2} ngày\" if left is not None and left >= 0 else \"\"}": {
+  "ja": "残り {2} 日\" if left is not None and left >= 0 else \"\"}",
+  "en": "{2} days left\" if left is not None and left >= 0 else \"\"}"
+ },
+ "có file cá nhân / bí mật sẽ bị đưa lên": {
+  "ja": "個人用または機密のファイルがアップロードされてしまいます",
+  "en": "personal / secret files would be uploaded"
+ },
+ "có thể đọc bài tiếp, xong sẽ hiện ở đây": {
+  "ja": "ほかのレッスンを読み進められます。完了するとここに表示されます",
+  "en": "you can read other lessons; it will appear here when done"
+ },
+ "có {0} file không phải dữ liệu học": {
+  "ja": "学習データではないファイルが {0} 個あります",
+  "en": "{0} files are not study data"
+ },
+ "cần Content-Type: application/json": {
+  "ja": "Content-Type: application/json が必要です",
+  "en": "Content-Type: application/json is required"
+ },
+ "cần số phút (1–600) và mức hiểu (1–4)": {
+  "ja": "分数 (1–600) と理解度 (1–4) が必要です",
+  "en": "minutes (1–600) and understanding (1–4) are required"
+ },
+ "cần ôn lại dù đúng": {
+  "ja": "正解でも復習が必要",
+  "en": "needs review even if correct"
+ },
+ "cần ≥ 4 bài": {
+  "ja": "4 回分以上の結果が必要",
+  "en": "needs ≥ 4 graded exams"
+ },
+ "của repo (script, skill": {
+  "ja": "部分(script、skill",
+  "en": "part of the repo (scripts, skills"
+ },
+ "danh sách mục agenda không hợp lệ": {
+  "ja": "アジェンダ項目のリストが無効です",
+  "en": "invalid agenda item list"
+ },
+ "data-git đã có": {
+  "ja": "data-git は既にあります",
+  "en": "data-git already exists"
+ },
+ "do GitHub tạo (coi như rỗng)": {
+  "ja": "のみで、GitHub が作成したものです(空として扱います)",
+  "en": "created by GitHub (treated as empty)"
+ },
+ "dùng chung": {
+  "ja": "共有",
+  "en": "shared"
+ },
+ "dùng một repo private rỗng mới, hoặc repo đã sao lưu bằng data_sync.py": {
+  "ja": "空の新しい非公開 repo を使うか、data_sync.py でバックアップ済みの repo を使ってください",
+  "en": "use a new empty private repo, or a repo already backed up with data_sync.py"
+ },
+ "dời sang": {
+  "ja": "移動先",
+  "en": "moved to"
+ },
+ "dừng: phát hiện file cá nhân trong danh sách stage": {
+  "ja": "停止: stage の一覧に個人ファイルが見つかりました",
+  "en": "stopped: personal files found in the stage list"
+ },
+ "dừng: phát hiện file không được sao lưu": {
+  "ja": "停止: バックアップ対象外のファイルが見つかりました",
+  "en": "stopped: files that must not be backed up were found"
+ },
+ "dữ liệu rỗng hoặc quá lớn": {
+  "ja": "データが空、または大きすぎます",
+  "en": "data is empty or too large"
+ },
+ "dự báo {0}% → {1}": {
+  "ja": "予測 {0}% → {1}",
+  "en": "forecast {0}% → {1}"
+ },
+ "dựa trên {1}% trọng số có dữ liệu": {
+  "ja": "データのある {1}% の重みに基づく",
+  "en": "based on the {1}% of weight that has data"
+ },
+ "export_notes_html.py lỗi {0}": {
+  "ja": "export_notes_html.py がエラー: {0}",
+  "en": "export_notes_html.py failed: {0}"
+ },
+ "ghi chú: \"{0}\"": {
+  "ja": "メモ: \"{0}\"",
+  "en": "note: \"{0}\""
+ },
+ "git ls-remote lỗi {0}": {
+  "ja": "git ls-remote がエラー: {0}",
+  "en": "git ls-remote failed: {0}"
+ },
+ "git {0} lỗi {1}": {
+  "ja": "git {0} がエラー: {1}",
+  "en": "git {0} failed: {1}"
+ },
+ "giảm": {
+  "ja": "低下",
+  "en": "down"
+ },
+ "giờ học được trong ngày, tuần bận, ngày nghỉ sắp tới": {
+  "ja": "1 日に学習できる時間、忙しい週、近い休みの日",
+  "en": "hours you can study per day, busy weeks, upcoming days off"
+ },
+ "giờ nhắc phải có dạng HH:MM": {
+  "ja": "リマインダー時刻は HH:MM 形式で指定してください",
+  "en": "reminder time must be in HH:MM format"
+ },
+ "host không hợp lệ": {
+  "ja": "無効な host です",
+  "en": "invalid host"
+ },
+ "hành động không hợp lệ": {
+  "ja": "無効な操作です",
+  "en": "invalid action"
+ },
+ "hãy mô tả ít nhất một mục của hồ sơ": {
+  "ja": "プロフィールを少なくとも 1 項目は記入してください",
+  "en": "describe at least one profile item"
+ },
+ "hôm nay": {
+  "ja": "今日",
+  "en": "today"
+ },
+ "id đề không hợp lệ": {
+  "ja": "無効な問題 ID です",
+  "en": "invalid exam id"
+ },
+ "khác English → mock cuối trộn ~30% câu tiếng Anh": {
+  "ja": "English 以外 → 最後の模試に英語の問題を約 30% 混ぜます",
+  "en": "not English → the last mock mixes in ~30% English questions"
+ },
+ "khóa chưa có lịch": {
+  "ja": "コースにスケジュールがありません",
+  "en": "the course has no schedule"
+ },
+ "khóa chưa có lịch — bấm “🗓 Lập lịch” trước": {
+  "ja": "コースにスケジュールがありません — 先に“🗓 スケジュール作成”を押してください",
+  "en": "the course has no schedule — click “🗓 Build schedule” first"
+ },
+ "khóa draft/paused: chọn ngày, lập lịch và khởi động ngay trên trang": {
+  "ja": "draft/paused のコース: このページで日付を選び、スケジュールを作成してすぐ開始できます",
+  "en": "draft/paused courses: pick the dates, build the schedule and start right on this page"
+ },
+ "khóa học, Exam Guide, note Skilljar). Lịch, điểm, đề, bài học, flashcard": {
+  "ja": "コース、Exam Guide、Skilljar ノート)。スケジュール、点数、問題、レッスン、フラッシュカード",
+  "en": "courses, Exam Guide, Skilljar notes). Schedule, scores, exams, lessons, flashcards"
+ },
+ "khóa đang có lệnh chạy": {
+  "ja": "コースでコマンド実行中です",
+  "en": "a command is already running for the course"
+ },
+ "khóa đang có lệnh chạy — đợi xong rồi bỏ đề xuất": {
+  "ja": "コースでコマンド実行中です — 終わってから提案を破棄してください",
+  "en": "a command is already running for the course — wait for it to finish, then discard the proposal"
+ },
+ "khóa đã active": {
+  "ja": "コースはすでに active です",
+  "en": "the course is already active"
+ },
+ "không có API này": {
+  "ja": "この API はありません",
+  "en": "no such API"
+ },
+ "không có buổi học ngày {0} trong lịch": {
+  "ja": "スケジュールに {0} の学習日がありません",
+  "en": "no session on {0} in the schedule"
+ },
+ "không có bản gốc để dịch": {
+  "ja": "翻訳元がありません",
+  "en": "no source to translate"
+ },
+ "không có lịch đề xuất (plan/schedule.proposed.csv)": {
+  "ja": "提案スケジュールがありません (plan/schedule.proposed.csv)",
+  "en": "no proposed schedule (plan/schedule.proposed.csv)"
+ },
+ "không có lịch đề xuất để bỏ": {
+  "ja": "破棄する提案スケジュールがありません",
+  "en": "no proposed schedule to discard"
+ },
+ "không có mẫu {0}": {
+  "ja": "サンプル {0} がありません",
+  "en": "no sample {0}"
+ },
+ "không có nhánh main (repo có: {0})": {
+  "ja": "main ブランチがありません(repo にあるもの: {0})",
+  "en": "no main branch (the repo has: {0})"
+ },
+ "không có thay đổi nào để commit": {
+  "ja": "commit する変更がありません",
+  "en": "no changes to commit"
+ },
+ "không có đề {0}": {
+  "ja": "問題 {0} がありません",
+  "en": "no exam {0}"
+ },
+ "không ghi được file: {0}": {
+  "ja": "ファイルを書き込めません: {0}",
+  "en": "can't write the file: {0}"
+ },
+ "không liên kết được repo dữ liệu {0}": {
+  "ja": "データリポジトリ {0} に接続できません",
+  "en": "can't connect the data repo {0}"
+ },
+ "không liên kết được {0}": {
+  "ja": "{0} に接続できません",
+  "en": "can't connect {0}"
+ },
+ "không liên kết được {0} — {1}": {
+  "ja": "{0} に接続できません — {1}",
+  "en": "can't connect {0} — {1}"
+ },
+ "không phù hợp": {
+  "ja": "不適合",
+  "en": "not suitable"
+ },
+ "không phục vụ file này": {
+  "ja": "このファイルは配信しません",
+  "en": "this file is not served"
+ },
+ "không tìm thấy lệnh claude (Claude Code CLI) trên máy": {
+  "ja": "claude コマンド (Claude Code CLI) がこの PC に見つかりません",
+  "en": "the claude command (Claude Code CLI) was not found on this machine"
+ },
+ "không xác định được repo khung trên GitHub": {
+  "ja": "GitHub 上のフレームワーク repo を特定できません",
+  "en": "can't determine the framework repo on GitHub"
+ },
+ "không xác định được repo khung trên GitHub — thêm --app-repo": {
+  "ja": "GitHub 上のフレームワーク repo を特定できません — --app-repo を追加してください",
+  "en": "can't determine the framework repo on GitHub — add --app-repo"
+ },
+ "không đưa lên GitHub. Bài / thẻ / đề đã tạo giữ ngôn ngữ cũ": {
+  "ja": "GitHub にはアップロードされません。作成済みのレッスン / カード / 問題は元の言語のままです",
+  "en": "not uploaded to GitHub. Lessons / cards / exams already created keep their old language"
+ },
+ "kiểm tra mạng / đăng nhập GitHub (gh auth login, gh auth setup-git)": {
+  "ja": "ネットワーク / GitHub ログインを確認してください (gh auth login、gh auth setup-git)",
+  "en": "check the network / GitHub sign-in (gh auth login, gh auth setup-git)"
+ },
+ "learner.json không đúng định dạng (thiếu learner / courses)": {
+  "ja": "learner.json の形式が正しくありません(learner / courses がありません)",
+  "en": "learner.json has the wrong format (missing learner / courses)"
+ },
+ "learner.json không đọc được (JSON lỗi)": {
+  "ja": "learner.json を読み取れません(JSON エラー)",
+  "en": "learner.json can't be read (invalid JSON)"
+ },
+ "loại lệnh không hỗ trợ": {
+  "ja": "サポートされていないコマンド種別です",
+  "en": "unsupported command type"
+ },
+ "loại và còn được": {
+  "ja": "で除外され、さらに",
+  "en": "and additionally"
+ },
+ "loại: {0}": {
+  "ja": "種別: {0}",
+  "en": "type: {0}"
+ },
+ "làm dở {0}": {
+  "ja": "作業途中 {0}",
+  "en": "in progress {0}"
+ },
+ "làm dở {0} · nghỉ liền {1} ngày": {
+  "ja": "作業途中 {0} · {1} 日連続で休み",
+  "en": "in progress {0} · {1} days off in a row"
+ },
+ "lần trước: {0}": {
+  "ja": "前回: {0}",
+  "en": "last time: {0}"
+ },
+ "lịch hiện tại '": {
+  "ja": "現在のスケジュール'",
+  "en": "the current schedule '"
+ },
+ "lịch hiện tại {1} buổi": {
+  "ja": "現在のスケジュール {1} 学習日",
+  "en": "current schedule {1} sessions"
+ },
+ "lịch đề xuất": {
+  "ja": "提案スケジュール",
+  "en": "proposed schedule"
+ },
+ "lịch, điểm, bài học chỉ nằm trên máy này, ' +": {
+  "ja": "スケジュール、点数、レッスンはこの PC にしかなく、' +",
+  "en": "schedule, scores and lessons exist only on this machine, ' +"
+ },
+ "lỗi {0}": {
+  "ja": "エラー {0}",
+  "en": "error {0}"
+ },
+ "merge dữ liệu lỗi": {
+  "ja": "データのマージに失敗しました",
+  "en": "data merge failed"
+ },
+ "mock gần nhất dưới target": {
+  "ja": "直近の模試が target 未満",
+  "en": "the latest mock is below target"
+ },
+ "mock kế tiếp": {
+  "ja": "次の模試",
+  "en": "next mock"
+ },
+ "máy chưa đăng nhập GitHub hoặc không có quyền với repo: chạy gh auth login rồi gh auth setup-git": {
+  "ja": "この PC は GitHub にログインしていないか、repo へのアクセス権がありません: gh auth login、続いて gh auth setup-git を実行してください",
+  "en": "this machine isn't signed in to GitHub or has no access to the repo: run gh auth login, then gh auth setup-git"
+ },
+ "múi giờ không hợp lệ (vd Asia/Tokyo, Asia/Ho_Chi_Minh)": {
+  "ja": "無効なタイムゾーンです(例: Asia/Tokyo、Asia/Ho_Chi_Minh)",
+  "en": "invalid time zone (e.g. Asia/Tokyo, Asia/Ho_Chi_Minh)"
+ },
+ "mở Claude Code một lần (hook tự tạo) hoặc khởi tạo hồ sơ trước": {
+  "ja": "Claude Code を一度開く(hook が自動作成)か、先にプロフィールを初期設定してください",
+  "en": "open Claude Code once (the hook creates it automatically) or set up the profile first"
+ },
+ "mở lại phiên Claude Code trong dự án rồi tải lại trang": {
+  "ja": "プロジェクトで Claude Code のセッションを開き直し、ページを再読み込みしてください",
+  "en": "reopen the Claude Code session in the project, then reload the page"
+ },
+ "mở một phiên Claude Code trong dự án, trang sẽ tự chuyển sang": {
+  "ja": "プロジェクトで Claude Code のセッションを開くと、ページが自動で次のアドレスに切り替わります",
+  "en": "open a Claude Code session in the project and the page will switch automatically to"
+ },
+ "mở một phiên Claude Code trong thư mục dự án (tự bật), trang sẽ tự chuyển sang": {
+  "ja": "プロジェクトのフォルダで Claude Code のセッションを開くと(自動で有効になります)、ページが自動で次のアドレスに切り替わります",
+  "en": "open a Claude Code session in the project folder (it turns on automatically) and the page will switch automatically to"
+ },
+ "mục \"{0}\" quá dài (tối đa 4000 ký tự)": {
+  "ja": "項目 \"{0}\" が長すぎます(最大 4000 文字)",
+  "en": "item \"{0}\" is too long (max 4000 characters)"
+ },
+ "mục 5": {
+  "ja": "セクション 5",
+  "en": "section 5"
+ },
+ "mục 5 · chấm xong thì sang": {
+  "ja": "セクション 5 · 評価が終わったら次へ",
+  "en": "section 5 · when you finish rating, go to"
+ },
+ "mục tiêu mock ≥ {2}%": {
+  "ja": "模試の目標 ≥ {2}%",
+  "en": "mock target ≥ {2}%"
+ },
+ "nghỉ liền {1} ngày": {
+  "ja": "{1} 日連続で休み",
+  "en": "{1} days off in a row"
+ },
+ "ngày bắt đầu phải trước ngày thi": {
+  "ja": "開始日は試験日より前にしてください",
+  "en": "the start date must be before the exam date"
+ },
+ "ngày không hợp lệ": {
+  "ja": "無効な日付です",
+  "en": "invalid date"
+ },
+ "ngày phải có dạng yyyy-MM-dd": {
+  "ja": "日付は yyyy-MM-dd 形式で指定してください",
+  "en": "the date must be in yyyy-MM-dd format"
+ },
+ "ngày thi phải có dạng yyyy-MM-dd": {
+  "ja": "試験日は yyyy-MM-dd 形式で指定してください",
+  "en": "the exam date must be in yyyy-MM-dd format"
+ },
+ "ngày thi phải sau hôm nay và sau ngày bắt đầu": {
+  "ja": "試験日は今日より後、かつ開始日より後にしてください",
+  "en": "the exam date must be after today and after the start date"
+ },
+ "ngày thi tạm đặt": {
+  "ja": "仮の試験日",
+  "en": "tentative exam date"
+ },
+ "ngày thi {1} (còn {2} ngày)": {
+  "ja": "試験日 {1}(残り {2} 日)",
+  "en": "exam date {1} ({2} days left)"
+ },
+ "ngôn ngữ giao diện: {0}": {
+  "ja": "表示言語: {0}",
+  "en": "interface language: {0}"
+ },
+ "ngôn ngữ {0} không hợp lệ: {1}": {
+  "ja": "言語 {0} が無効です: {1}",
+  "en": "invalid language {0}: {1}"
+ },
+ "ngôn ngữ đích không hợp lệ": {
+  "ja": "無効な対象言語です",
+  "en": "invalid target language"
+ },
+ "người học sẽ xem và bấm áp dụng trên web": {
+  "ja": "学習者がウェブ上で確認して適用ボタンを押します",
+  "en": "the learner reviews it and clicks apply on the web"
+ },
+ "nhưng": {
+  "ja": "ただし",
+  "en": "but"
+ },
+ "note, giải thích đề": {
+  "ja": "ノート、問題の解説",
+  "en": "notes, exam explanations"
+ },
+ "note. Có file note trong": {
+  "ja": "件のノート。ノートファイルが",
+  "en": "notes. A note file in"
+ },
+ "nếu không chắc) rồi": {
+  "ja": "にチェックし、最後に",
+  "en": "if unsure) then"
+ },
+ "nộp bài là tự lưu kết quả": {
+  "ja": "提出すると結果が自動保存されます",
+  "en": "submitting saves the result automatically"
+ },
+ "nợ {0} buổi": {
+  "ja": "未消化 {0} 学習日",
+  "en": "backlog {0} sessions"
+ },
+ "nợ {2} buổi": {
+  "ja": "未消化 {2} 学習日",
+  "en": "backlog {2} sessions"
+ },
+ "phần đã vững, phần còn mơ hồ": {
+  "ja": "習得済みの部分、まだ曖昧な部分",
+  "en": "what you've mastered, what is still fuzzy"
+ },
+ "push lên GitHub": {
+  "ja": "GitHub に push",
+  "en": "push to GitHub"
+ },
+ "push lỗi": {
+  "ja": "push に失敗しました",
+  "en": "push failed"
+ },
+ "qua server cục bộ (": {
+  "ja": "、ローカルサーバー(",
+  "en": "via the local server ("
+ },
+ "quá 5 phút": {
+  "ja": "5 分を超えました",
+  "en": "over 5 minutes"
+ },
+ "quá 5 phút — kiểm tra mạng / đăng nhập GitHub (gh auth login, gh auth setup-git)": {
+  "ja": "5 分を超えました — ネットワーク / GitHub ログインを確認してください (gh auth login、gh auth setup-git)",
+  "en": "over 5 minutes — check the network / GitHub sign-in (gh auth login, gh auth setup-git)"
+ },
+ "quá thời gian kết nối (mạng?)": {
+  "ja": "接続がタイムアウトしました(ネットワーク?)",
+  "en": "connection timed out (network?)"
+ },
+ "quá {0} phút": {
+  "ja": "{0} 分を超えました",
+  "en": "over {0} minutes"
+ },
+ "replan chỉ dùng cho khóa đang active": {
+  "ja": "replan は active なコースにのみ使えます",
+  "en": "replan is only for active courses"
+ },
+ "repo chưa có dữ liệu và máy này cũng chưa có learner.json": {
+  "ja": "repo にデータがなく、この PC にも learner.json がありません",
+  "en": "the repo has no data and this machine has no learner.json either"
+ },
+ "repo chưa có dữ liệu và máy này cũng chưa có learner.json — mở Claude Code một lần (hook tự tạo) hoặc khởi tạo hồ sơ trước": {
+  "ja": "repo にデータがなく、この PC にも learner.json がありません — Claude Code を一度開く(hook が自動作成)か、先にプロフィールを初期設定してください",
+  "en": "the repo has no data and this machine has no learner.json either — open Claude Code once (the hook creates it automatically) or set up the profile first"
+ },
+ "repo chưa có remote": {
+  "ja": "repo に remote がありません",
+  "en": "the repo has no remote"
+ },
+ "repo chưa có remote — đã commit nhưng không push được": {
+  "ja": "repo に remote がありません — commit 済みですが push できませんでした",
+  "en": "the repo has no remote — committed but couldn't push"
+ },
+ "repo chỉ có": {
+  "ja": "repo にあるのは",
+  "en": "the repo only has"
+ },
+ "repo dữ liệu trên GitHub": {
+  "ja": "GitHub 上のデータリポジトリ",
+  "en": "data repo on GitHub"
+ },
+ "repo không tồn tại hoặc tài khoản này không có quyền (đã tạo repo private chưa? đúng URL chưa?)": {
+  "ja": "repo が存在しないか、このアカウントに権限がありません(非公開 repo は作成済みですか？ URL は正しいですか？)",
+  "en": "the repo doesn't exist or this account has no access (did you create the private repo? is the URL correct?)"
+ },
+ "repo rỗng": {
+  "ja": "repo が空です",
+  "en": "the repo is empty"
+ },
+ "repo {0} {1}. Chưa thay đổi gì trên máy": {
+  "ja": "repo {0}: {1}。この PC では何も変更していません",
+  "en": "repo {0} {1}. Nothing was changed on this machine"
+ },
+ "repo {0} {1}. Chưa thay đổi gì trên máy — dùng một repo private rỗng mới, hoặc repo đã sao lưu bằng data_sync.py": {
+  "ja": "repo {0}: {1}。この PC では何も変更していません — 空の新しい非公開 repo を使うか、data_sync.py でバックアップ済みの repo を使ってください",
+  "en": "repo {0} {1}. Nothing was changed on this machine — use a new empty private repo, or a repo already backed up with data_sync.py"
+ },
+ "repo {0} {1}. Dùng một repo private rỗng mới, hoặc repo đã sao lưu bằng data_sync.py": {
+  "ja": "repo {0}: {1}。空の新しい非公開 repo を使うか、data_sync.py でバックアップ済みの repo を使ってください",
+  "en": "repo {0} {1}. Use a new empty private repo, or a repo already backed up with data_sync.py"
+ },
+ "repo đang ở giữa merge / rebase / cherry-pick": {
+  "ja": "repo が merge / rebase / cherry-pick の途中です",
+  "en": "the repo is in the middle of a merge / rebase / cherry-pick"
+ },
+ "repo đang ở giữa merge / rebase / cherry-pick — xử lý trong terminal trước": {
+  "ja": "repo が merge / rebase / cherry-pick の途中です — 先にターミナルで解決してください",
+  "en": "the repo is in the middle of a merge / rebase / cherry-pick — resolve it in the terminal first"
+ },
+ "rồi": {
+  "ja": "続いて",
+  "en": "then"
+ },
+ "rồi dán URL vào đây": {
+  "ja": "作成後、URL をここに貼り付けます",
+  "en": "then paste the URL here"
+ },
+ "streak {0} ngày": {
+  "ja": "連続 {0} 日",
+  "en": "streak {0} days"
+ },
+ "thiếu learner.json": {
+  "ja": "learner.json がありません",
+  "en": "learner.json is missing"
+ },
+ "thiếu nội dung hồ sơ": {
+  "ja": "プロフィールの内容がありません",
+  "en": "profile content is missing"
+ },
+ "thiếu đáp án": {
+  "ja": "正解がありません",
+  "en": "answers are missing"
+ },
+ "thêm --app-repo": {
+  "ja": "--app-repo を追加してください",
+  "en": "add --app-repo"
+ },
+ "thêm vào .gitignore hoặc gỡ bằng git rm --cached rồi thử lại": {
+  "ja": ".gitignore に追加するか、git rm --cached で外してから再試行してください",
+  "en": "add it to .gitignore or remove it with git rm --cached, then try again"
+ },
+ "tick agenda, 📝 🃏 gửi lệnh cho Claude Code chạy ngầm": {
+  "ja": "アジェンダをチェック、📝 🃏 は Claude Code にバックグラウンドで指示を送ります",
+  "en": "tick the agenda; 📝 🃏 send commands to Claude Code running in the background"
+ },
+ "tick ở": {
+  "ja": "次のページでチェック",
+  "en": "tick it on the"
+ },
+ "tiến bộ": {
+  "ja": "上達",
+  "en": "improvement"
+ },
+ "tiếng Anh": {
+  "ja": "英語",
+  "en": "English"
+ },
+ "tiếng Anh (English)": {
+  "ja": "英語 (English)",
+  "en": "English"
+ },
+ "tiếng Nhật": {
+  "ja": "日本語",
+  "en": "Japanese"
+ },
+ "tiếng Nhật (日本語)": {
+  "ja": "日本語 (日本語)",
+  "en": "Japanese (日本語)"
+ },
+ "tiếng Việt": {
+  "ja": "ベトナム語",
+  "en": "Vietnamese"
+ },
+ "trang chấm, hiện giải thích, và tự lưu kết quả vào": {
+  "ja": "採点ページが解説を表示し、結果を自動保存します。保存先は",
+  "en": "the page grades it, shows explanations, and saves the result automatically to"
+ },
+ "trang lịch": {
+  "ja": "スケジュールページ",
+  "en": "schedule page"
+ },
+ "trong ô gõ: Ctrl+Enter lật thẻ": {
+  "ja": "入力欄内: Ctrl+Enter でカードをめくる",
+  "en": "inside the input box: Ctrl+Enter flips the card"
+ },
+ "trung bình theo trọng số domain": {
+  "ja": "domain の重みによる加重平均",
+  "en": "weighted average by domain weight"
+ },
+ "trên GitHub (New repository → Private), ví dụ": {
+  "ja": "(GitHub の New repository → Private)、名前の例:",
+  "en": "repo on GitHub (New repository → Private), for example"
+ },
+ "trên máy bạn": {
+  "ja": "あなたの PC 上のみ",
+  "en": "on your machine"
+ },
+ "trên máy bạn — không đưa lên GitHub. Bài / thẻ / đề đã tạo giữ ngôn ngữ cũ": {
+  "ja": "あなたの PC 上のみ — GitHub にはアップロードされません。作成済みのレッスン / カード / 問題は元の言語のままです",
+  "en": "on your machine — not uploaded to GitHub. Lessons / cards / exams already created keep their old language"
+ },
+ "trạng thái {0}": {
+  "ja": "ステータス {0}",
+  "en": "status {0}"
+ },
+ "trần phút phải ≥ quỹ phút thường lệ": {
+  "ja": "上限(分)は通常の学習時間枠(分)以上にしてください",
+  "en": "the cap in minutes must be ≥ the regular time budget"
+ },
+ "trọng số {5}%": {
+  "ja": "重み {5}%",
+  "en": "weight {5}%"
+ },
+ "trộn 50/50 với % đúng tích lũy vì đề < 40 câu": {
+  "ja": "問題が 40 問未満のため、累積正答率と 50/50 で混合",
+  "en": "blended 50/50 with cumulative accuracy because the exam has < 40 questions"
+ },
+ "tính là sai": {
+  "ja": "不正解として扱われます",
+  "en": "counted as wrong"
+ },
+ "tạo quiz cho bài này": {
+  "ja": "このレッスンのクイズを作成",
+  "en": "create a quiz for this lesson"
+ },
+ "tải repo dữ liệu lỗi": {
+  "ja": "データ repo の取得に失敗しました",
+  "en": "failed to fetch the data repo"
+ },
+ "tải repo lỗi": {
+  "ja": "repo の取得に失敗しました",
+  "en": "failed to fetch the repo"
+ },
+ "từ {0} đến ngày thi {1}": {
+  "ja": "{0} から試験日 {1} まで",
+  "en": "from {0} to the exam date {1}"
+ },
+ "tỷ lệ nhớ {3}%": {
+  "ja": "記憶率 {3}%",
+  "en": "recall rate {3}%"
+ },
+ "và": {
+  "ja": "と",
+  "en": "and"
+ },
+ "và {0} nhóm khác": {
+  "ja": "ほか {0} グループ",
+  "en": "and {0} more groups"
+ },
+ "xong là học tiếp, không cần Bước 1": {
+  "ja": "終わればそのまま学習を続けられ、ステップ 1 は不要です",
+  "en": "then just keep studying, no need for Step 1"
+ },
+ "xu hướng {0} {1}": {
+  "ja": "推移 {0} {1}",
+  "en": "trend {0} {1}"
+ },
+ "xung đột giữ bản trên máy: {0}": {
+  "ja": "競合はローカル版を保持: {0}",
+  "en": "conflicts keep the local copy: {0}"
+ },
+ "xuất HTML quá 10 phút": {
+  "ja": "HTML の出力が 10 分を超えました",
+  "en": "HTML export took over 10 minutes"
+ },
+ "xử lý trong terminal trước": {
+  "ja": "先にターミナルで解決してください",
+  "en": "resolve it in the terminal first"
+ },
+ "yêu cầu dịch không hợp lệ": {
+  "ja": "無効な翻訳リクエストです",
+  "en": "invalid translation request"
+ },
+ "{0} Bổ sung flashcard cho bài học buổi {1}": {
+  "ja": "{0} 学習日 {1} のレッスンにフラッシュカードを追加",
+  "en": "{0} Add flashcards for the lesson of session {1}"
+ },
+ "{0} Người học check-in buổi {1} từ trang web với đủ thông tin: {2}. Ghi log.csv và làm tiếp các bước còn lại của skill /checkin": {
+  "ja": "{0} 学習者がウェブから学習日 {1} のチェックインを送信しました。情報はすべて揃っています: {2}。log.csv に記録し、/checkin skill の残りの手順を続けてください",
+  "en": "{0} The learner checked in session {1} from the web with full details: {2}. Write log.csv and carry on with the remaining steps of the /checkin skill"
+ },
+ "{0} buổi": {
+  "ja": "{0} 学習日",
+  "en": "{0} sessions"
+ },
+ "{0} bài": {
+  "ja": "{0} レッスン",
+  "en": "{0} lessons"
+ },
+ "{0} câu mẫu chính thức từ": {
+  "ja": "{0} 問の公式サンプル問題、出典は",
+  "en": "{0} official sample questions from"
+ },
+ "{0} câu, mục tiêu ≥ {1}%": {
+  "ja": "{0} 問、目標 ≥ {1}%",
+  "en": "{0} questions, target ≥ {1}%"
+ },
+ "{0} dòng vào notes/traps.md": {
+  "ja": "{0} 行を notes/traps.md に",
+  "en": "{0} lines to notes/traps.md"
+ },
+ "{0} màn": {
+  "ja": "{0} 画面",
+  "en": "{0} screens"
+ },
+ "{0} ngày": {
+  "ja": "{0} 日",
+  "en": "{0} days"
+ },
+ "{0} phút": {
+  "ja": "{0} 分",
+  "en": "{0} min"
+ },
+ "{0} phút {1} giây": {
+  "ja": "{0} 分 {1} 秒",
+  "en": "{0} min {1} sec"
+ },
+ "{0} phút, mức hiểu {1}/4": {
+  "ja": "{0} 分、理解度 {1}/4",
+  "en": "{0} min, understanding {1}/4"
+ },
+ "{0} phút{1}": {
+  "ja": "{0} 分{1}",
+  "en": "{0} min{1}"
+ },
+ "{0} phải trong 0–600 phút": {
+  "ja": "{0} は 0–600 分の範囲で指定してください",
+  "en": "{0} must be between 0–600 minutes"
+ },
+ "{0} thẻ từ": {
+  "ja": "{0} カード、出典は",
+  "en": "{0} cards from"
+ },
+ "{0} thẻ: {1}": {
+  "ja": "{0} カード: {1}",
+  "en": "{0} cards: {1}"
+ },
+ "{0} · dựa trên {1}% trọng số có dữ liệu": {
+  "ja": "{0} · データのある {1}% の重みに基づく",
+  "en": "{0} · based on the {1}% of weight that has data"
+ },
+ "{0} · {1}/{2} · {3}/{4} câu": {
+  "ja": "{0} · {1}/{2} · {3}/{4} 問",
+  "en": "{0} · {1}/{2} · {3}/{4} questions"
+ },
+ "{0} đề": {
+  "ja": "{0} 問題セット",
+  "en": "{0} exams"
+ },
+ "{0} đề · đáp án (": {
+  "ja": "{0} 問題セット · 正解(",
+  "en": "{0} exams · answer keys ("
+ },
+ "{0}/{1} buổi": {
+  "ja": "{0}/{1} 学習日",
+  "en": "{0}/{1} sessions"
+ },
+ "{0}/{1} buổi · {2}/{3} phút": {
+  "ja": "{0}/{1} 学習日 · {2}/{3} 分",
+  "en": "{0}/{1} sessions · {2}/{3} min"
+ },
+ "{0}/{1} câu": {
+  "ja": "{0}/{1} 問",
+  "en": "{0}/{1} questions"
+ },
+ "{0}/{1} câu · {2} bài": {
+  "ja": "{0}/{1} 問 · {2} 回",
+  "en": "{0}/{1} questions · {2} exams"
+ },
+ "{1} ({2} thẻ": {
+  "ja": "{1} ({2} カード",
+  "en": "{1} ({2} cards"
+ },
+ "{1} ({2} thẻ · ✅ {3})": {
+  "ja": "{1} ({2} カード · ✅ {3})",
+  "en": "{1} ({2} cards · ✅ {3})"
+ },
+ "{1} Không replan, không đổi schedule.csv": {
+  "ja": "{1} 再計画はせず、schedule.csv も変更しません",
+  "en": "{1} Do not replan and do not change schedule.csv"
+ },
+ "{1} Người học đã xem lịch đề xuất và bấm “Áp dụng lịch mới” trên web, tức là ĐÃ XÁC NHẬN (bước 4": {
+  "ja": "{1} 学習者が提案スケジュールを確認し、ウェブ上で“新しいスケジュールを適用”を押しました。つまり確認済みです(ステップ 4",
+  "en": "{1} The learner reviewed the proposed schedule and clicked “Apply new schedule” on the web, i.e. it is CONFIRMED (step 4"
+ },
+ "{1} Soạn bài cho buổi {2}": {
+  "ja": "{1} 学習日 {2} のレッスンを作成",
+  "en": "{1} Write the lesson for session {2}"
+ },
+ "{1} phút": {
+  "ja": "{1} 分",
+  "en": "{1} min"
+ },
+ "{1}/{2} đúng": {
+  "ja": "{1}/{2} 正解",
+  "en": "{1}/{2} correct"
+ },
+ "{1}/{2} đúng · {3}": {
+  "ja": "{1}/{2} 正解 · {3}",
+  "en": "{1}/{2} correct · {3}"
+ },
+ "{1}{f\" · còn {2} ngày\" if left is not None and left >= 0 else \"\"}": {
+  "ja": "{1}{f\" · 残り {2} 日\" if left is not None and left >= 0 else \"\"}",
+  "en": "{1}{f\" · {2} days left\" if left is not None and left >= 0 else \"\"}"
+ },
+ "{2} Người học chốt ngày thi {3} trên web (ngày hiện là {0}": {
+  "ja": "{2} 学習者がウェブ上で試験日を {3} に確定しました(現在の日付は {0}",
+  "en": "{2} The learner confirmed the exam date {3} on the web (the current date is {0}"
+ },
+ "{2} bài": {
+  "ja": "{2} 回",
+  "en": "{2} exams"
+ },
+ "{2}/{3} phút": {
+  "ja": "{2}/{3} 分",
+  "en": "{2}/{3} min"
+ },
+ "{3}/{4} câu": {
+  "ja": "{3}/{4} 問",
+  "en": "{3}/{4} questions"
+ },
+ "Ôn": {
+  "ja": "復習",
+  "en": "Review"
+ },
+ "Ôn lại cả nhóm": {
+  "ja": "グループ全体を復習",
+  "en": "Review the whole group"
+ },
+ "Đang chấm…": {
+  "ja": "採点中…",
+  "en": "Grading…"
+ },
+ "Đang kiểm tra kết nối…": {
+  "ja": "接続を確認中…",
+  "en": "Checking the connection…"
+ },
+ "Đang tìm chế độ lưu…": {
+  "ja": "保存モードを探しています…",
+  "en": "Looking for save mode…"
+ },
+ "Đang xuất lại trang…": {
+  "ja": "ページを再出力中…",
+  "en": "Re-exporting the pages…"
+ },
+ "Đang đọc trạng thái git…": {
+  "ja": "git の状態を読み取り中…",
+  "en": "Reading git status…"
+ },
+ "Điểm": {
+  "ja": "点数",
+  "en": "Score"
+ },
+ "Điểm gần nhất: {0}": {
+  "ja": "直近の点数: {0}",
+  "en": "Latest score: {0}"
+ },
+ "Điểm mạnh / điểm yếu": {
+  "ja": "強み / 弱み",
+  "en": "Strengths / weaknesses"
+ },
+ "Điểm qua các lần làm": {
+  "ja": "回ごとの点数",
+  "en": "Scores across attempts"
+ },
+ "Đoán": {
+  "ja": "推測",
+  "en": "Guess"
+ },
+ "Đoán: {1} câu (trúng {2})": {
+  "ja": "推測: {1} 問(正解 {2})",
+  "en": "Guesses: {1} ({2} correct)"
+ },
+ "Đã có dữ liệu học trên repo private?": {
+  "ja": "非公開 repo に学習データはありますか？",
+  "en": "Already have study data in a private repo?"
+ },
+ "Đã gửi cho Claude Code": {
+  "ja": "Claude Code に送信しました",
+  "en": "Sent to Claude Code"
+ },
+ "Đã gửi cho Claude Code — có thể đọc bài tiếp, xong sẽ hiện ở đây": {
+  "ja": "Claude Code に送信しました — ほかのレッスンを読み進められます。完了するとここに表示されます",
+  "en": "Sent to Claude Code — you can read other lessons; it will appear here when done"
+ },
+ "Đã học trên máy khác và sao lưu sang repo private (": {
+  "ja": "別の PC で学習し、非公開 repo(",
+  "en": "Studied on another machine and backed up to a private repo ("
+ },
+ "Đã làm": {
+  "ja": "実施済み",
+  "en": "Done"
+ },
+ "Đã làm vài lần, còn phải tra cứu": {
+  "ja": "何度かやったが、まだ調べながら",
+  "en": "Done a few times, still need to look things up"
+ },
+ "Đã làm, còn tra cứu": {
+  "ja": "やったが、まだ調べながら",
+  "en": "Done, still need to look things up"
+ },
+ "Đã qua ngày thi": {
+  "ja": "試験日を過ぎました",
+  "en": "Exam date has passed"
+ },
+ "Đã trả lời {0}/{1}": {
+  "ja": "{0}/{1} 問に回答済み",
+  "en": "Answered {0}/{1}"
+ },
+ "Đã đọc": {
+  "ja": "読了",
+  "en": "Read"
+ },
+ "Đúng tiến độ": {
+  "ja": "計画どおり",
+  "en": "On track"
+ },
+ "Đúng: {0}": {
+  "ja": "正解: {0}",
+  "en": "Correct: {0}"
+ },
+ "Đạt": {
+  "ja": "達成",
+  "en": "Met"
+ },
+ "Đậu ≈{2}%": {
+  "ja": "合格見込み ≈{2}%",
+  "en": "Pass estimate ≈{2}%"
+ },
+ "Đề": {
+  "ja": "問題",
+  "en": "Exam"
+ },
+ "Đề của buổi: {0}": {
+  "ja": "この学習日の問題: {0}",
+  "en": "Exams of this session: {0}"
+ },
+ "Đề này đã chấm. Muốn làm lại thì chọn “Làm lại (retake)”": {
+  "ja": "この問題は採点済みです。やり直すには“やり直し (retake)”を選んでください",
+  "en": "This exam has been graded. To do it again choose “Retake”"
+ },
+ "Đề thi {0}": {
+  "ja": "試験問題 {0}",
+  "en": "Exam {0}"
+ },
+ "Đề đã chấm": {
+  "ja": "採点済みの問題",
+  "en": "Graded exams"
+ },
+ "Đọc thêm: {0}": {
+  "ja": "関連資料: {0}",
+  "en": "Further reading: {0}"
+ },
+ "Đồng bộ dữ liệu học": {
+  "ja": "学習データの同期",
+  "en": "Sync study data"
+ },
+ "Đồng bộ dữ liệu học (xung đột: giữ bản trên máy)": {
+  "ja": "学習データの同期(競合時はローカル版を保持)",
+  "en": "Sync study data (on conflict keep the local copy)"
+ },
+ "đang merge / rebase": {
+  "ja": "merge / rebase の途中",
+  "en": "in the middle of a merge / rebase"
+ },
+ "đang tạm đặt": {
+  "ja": "仮設定中",
+  "en": "currently tentative"
+ },
+ "đi ngang": {
+  "ja": "横ばい",
+  "en": "flat"
+ },
+ "điểm": {
+  "ja": "点数",
+  "en": "score"
+ },
+ "điểm và thống kê chủ đề": {
+  "ja": "点数とトピック統計",
+  "en": "scores and topic statistics"
+ },
+ "điểm vẫn giữ trong trình duyệt, sẽ thử lại ở lần chấm tiếp": {
+  "ja": "点数はブラウザに保持され、次の採点時に再試行されます",
+  "en": "the score is kept in the browser and will be retried on the next grading"
+ },
+ "đoán trúng": {
+  "ja": "推測が的中",
+  "en": "guessed right"
+ },
+ "đoán trúng — cần ôn lại dù đúng": {
+  "ja": "推測が的中 — 正解でも復習が必要",
+  "en": "guessed right — needs review even if correct"
+ },
+ "đáp án (": {
+  "ja": "正解(",
+  "en": "answer key ("
+ },
+ "đã chấm {2}/{3} skill": {
+  "ja": "{2}/{3} skill を評価済み",
+  "en": "{2}/{3} skills rated"
+ },
+ "đã commit": {
+  "ja": "commit 済み",
+  "en": "committed"
+ },
+ "đã commit nhưng không push được": {
+  "ja": "commit 済みですが push できませんでした",
+  "en": "committed but couldn't push"
+ },
+ "đã commit trên máy nhưng": {
+  "ja": "ローカルで commit 済みですが",
+  "en": "committed locally but"
+ },
+ "đã lưu": {
+  "ja": "保存しました",
+  "en": "saved"
+ },
+ "đã push": {
+  "ja": "push 済み",
+  "en": "pushed"
+ },
+ "đúng {2})": {
+  "ja": "正解 {2})",
+  "en": "correct {2})"
+ },
+ "đạt target": {
+  "ja": "target 達成",
+  "en": "target met"
+ },
+ "đẩy lên {0} file": {
+  "ja": "{0} ファイルを push",
+  "en": "pushed {0} files"
+ },
+ "đậu ≈{1}% (quy đổi gần đúng từ scaled 720)": {
+  "ja": "合格見込み ≈{1}%(scaled 720 からの概算換算)",
+  "en": "pass estimate ≈{1}% (rough conversion from scaled 720)"
+ },
+ "để thêm khóa đầu tiên": {
+  "ja": "と入力して最初のコースを追加します",
+  "en": "to add your first course"
+ },
+ "đợi xong rồi bấm lại": {
+  "ja": "終わってからもう一度押してください",
+  "en": "wait for it to finish, then click again"
+ },
+ "đợi xong rồi bỏ đề xuất": {
+  "ja": "終わってから提案を破棄してください",
+  "en": "wait for it to finish, then discard the proposal"
+ },
+ "Ưu tiên ôn": {
+  "ja": "優先して復習",
+  "en": "Review first"
+ },
+ "Δ lần trước": {
+  "ja": "Δ 前回",
+  "en": "Δ vs last time"
+ },
+ "ở thẻ khóa muốn học, chọn ngày bắt đầu và ngày thi → 💾 Lưu ngày → 🗓 Lập lịch → xem lịch đề xuất → ✅ Áp dụng lịch & khởi động": {
+  "ja": "学習したいコースのカードで、開始日と試験日を選び → 💾 日付を保存 → 🗓 スケジュール作成 → 提案スケジュールを確認 → ✅ スケジュールを適用して開始",
+  "en": "on the card of the course you want to study, pick the start date and exam date → 💾 Save dates → 🗓 Build schedule → review the proposed schedule → ✅ Apply schedule & start"
+ },
+ "“Nếu đề đưa một trace / đoạn code lỗi thuộc skill này, tôi có chỉ ra lỗi và cách sửa không?”": {
+  "ja": "“試験でこの skill に関する trace / 不具合のあるコードが出たら、エラーの箇所と修正方法を示せますか？”",
+  "en": "“If the exam gives a trace / faulty code snippet for this skill, can I point out the error and the fix?”"
+ },
+ "… và {0} ngày khác": {
+  "ja": "… ほか {0} 日",
+  "en": "… and {0} more days"
+ },
+ "↑ tiến bộ {0}": {
+  "ja": "↑ 上達 {0}",
+  "en": "↑ improved {0}"
+ },
+ "→ chấm và lưu kết quả ngay. Không tra cứu khi làm": {
+  "ja": "→ すぐに採点して結果を保存します。解答中は調べものをしないでください",
+  "en": "→ grades and saves the result immediately. No looking things up while taking it"
+ },
+ "→ mở form check-in của buổi đó": {
+  "ja": "→ その日のチェックインフォームを開きます",
+  "en": "→ opens the check-in form for that session"
+ },
+ "→ ổn định ({0})": {
+  "ja": "→ 安定 ({0})",
+  "en": "→ stable ({0})"
+ },
+ "↓ giảm {0}": {
+  "ja": "↓ 低下 {0}",
+  "en": "↓ dropped {0}"
+ },
+ "◐ Một phần (2)": {
+  "ja": "◐ 一部 (2)",
+  "en": "◐ Partial (2)"
+ },
+ "◐ một phần": {
+  "ja": "◐ 一部",
+  "en": "◐ partial"
+ },
+ "◐ {1} một phần": {
+  "ja": "◐ {1} 一部",
+  "en": "◐ {1} partial"
+ },
+ "☁ Sao lưu dữ liệu": {
+  "ja": "☁ データのバックアップ",
+  "en": "☁ Back up data"
+ },
+ "⚙️ Cài đặt khóa ({1})": {
+  "ja": "⚙️ コース設定 ({1})",
+  "en": "⚙️ Course settings ({1})"
+ },
+ "⚠ Chưa kết nối repo dữ liệu private": {
+  "ja": "⚠ 非公開データリポジトリに未接続",
+  "en": "⚠ Private data repo not connected"
+ },
+ "⚠ Chưa kết nối repo dữ liệu private — lịch, điểm, bài học chỉ nằm trên máy này, ' +": {
+  "ja": "⚠ 非公開データリポジトリに未接続 — スケジュール、点数、レッスンはこの PC にしかなく、' +",
+  "en": "⚠ Private data repo not connected — schedule, scores and lessons exist only on this machine, ' +"
+ },
+ "⚠ nợ": {
+  "ja": "⚠ 未消化",
+  "en": "⚠ backlog"
+ },
+ "⚠ vượt trần {0} phút": {
+  "ja": "⚠ 上限 {0} 分を超過",
+  "en": "⚠ over the cap of {0} min"
+ },
+ "⛔ cá nhân": {
+  "ja": "⛔ 個人データ",
+  "en": "⛔ personal"
+ },
+ "✅ Check-in buổi": {
+  "ja": "✅ 学習日のチェックイン",
+  "en": "✅ Check in session"
+ },
+ "✅ Chốt ngày thi": {
+  "ja": "✅ 試験日を確定",
+  "en": "✅ Confirm exam date"
+ },
+ "✅ Nhớ (3)": {
+  "ja": "✅ 覚えた (3)",
+  "en": "✅ Got it (3)"
+ },
+ "✅ xem kết quả": {
+  "ja": "✅ 結果を見る",
+  "en": "✅ view results"
+ },
+ "✅ {0} nhớ": {
+  "ja": "✅ {0} 覚えた",
+  "en": "✅ {0} got it"
+ },
+ "✅ {0} nhớ · ◐ {1} một phần · ❌ {2} chưa nhớ": {
+  "ja": "✅ {0} 覚えた · ◐ {1} 一部 · ❌ {2} 覚えていない",
+  "en": "✅ {0} got it · ◐ {1} partial · ❌ {2} not yet"
+ },
+ "✅ {0} nhớ · ◐ {1} một phần · ❌ {2} chưa nhớ — tỷ lệ nhớ {3}%": {
+  "ja": "✅ {0} 覚えた · ◐ {1} 一部 · ❌ {2} 覚えていない — 記憶率 {3}%",
+  "en": "✅ {0} got it · ◐ {1} partial · ❌ {2} not yet — recall rate {3}%"
+ },
+ "✅ Áp dụng lịch & khởi động": {
+  "ja": "✅ スケジュールを適用して開始",
+  "en": "✅ Apply schedule & start"
+ },
+ "✅ Áp dụng lịch mới": {
+  "ja": "✅ 新しいスケジュールを適用",
+  "en": "✅ Apply new schedule"
+ },
+ "✅ Đã check-in: {0}": {
+  "ja": "✅ チェックイン済み: {0}",
+  "en": "✅ Checked in: {0}"
+ },
+ "✅ Đã check-in: {0} · {1} phút": {
+  "ja": "✅ チェックイン済み: {0} · {1} 分",
+  "en": "✅ Checked in: {0} · {1} min"
+ },
+ "✅ đã nhớ": {
+  "ja": "✅ 覚えた",
+  "en": "✅ got it"
+ },
+ "✅ đã đọc": {
+  "ja": "✅ 読了",
+  "en": "✅ read"
+ },
+ "✍️ Làm bài": {
+  "ja": "✍️ 解答する",
+  "en": "✍️ Take the test"
+ },
+ "✍️ Làm bài: {2}": {
+  "ja": "✍️ 解答する: {2}",
+  "en": "✍️ Take the test: {2}"
+ },
+ "✓ Agenda xong — bấm ✅ Check-in để ghi buổi học": {
+  "ja": "✓ アジェンダ完了 — ✅ チェックインを押して学習日を記録してください",
+  "en": "✓ Agenda done — click ✅ Check-in to log the session"
+ },
+ "✓ Claude Code đã xong": {
+  "ja": "✓ Claude Code が完了しました",
+  "en": "✓ Claude Code is done"
+ },
+ "✓ Đã cập nhật, đang tải lại…": {
+  "ja": "✓ 更新しました。再読み込み中…",
+  "en": "✓ Updated, reloading…"
+ },
+ "✓ Đã lưu vào courses/{0}/notes/self-assessment.md lúc {1}": {
+  "ja": "✓ courses/{0}/notes/self-assessment.md に {1} 保存しました",
+  "en": "✓ Saved to courses/{0}/notes/self-assessment.md at {1}"
+ },
+ "✓ Đã lưu: {0}/{1} đúng → notes/self-assessment.md": {
+  "ja": "✓ 保存しました: {0}/{1} 正解 → notes/self-assessment.md",
+  "en": "✓ Saved: {0}/{1} correct → notes/self-assessment.md"
+ },
+ "✓ Đã nộp và lưu kết quả. Quay lại Claude Code gõ “đã nộp” để xem phân tích": {
+  "ja": "✓ 提出して結果を保存しました。Claude Code に戻って“提出した”と入力すると分析が見られます",
+  "en": "✓ Submitted and saved the result. Go back to Claude Code and type “submitted” to see the analysis"
+ },
+ "✓ đã lưu vào": {
+  "ja": "✓ 保存先:",
+  "en": "✓ saved to"
+ },
+ "✓ đã push": {
+  "ja": "✓ push 済み",
+  "en": "✓ pushed"
+ },
+ "✓ đã sao lưu hết": {
+  "ja": "✓ すべてバックアップ済み",
+  "en": "✓ everything backed up"
+ },
+ "✗ Bỏ đề xuất": {
+  "ja": "✗ 提案を破棄",
+  "en": "✗ Discard proposal"
+ },
+ "✗ Chưa xong": {
+  "ja": "✗ 未完了",
+  "en": "✗ Not done"
+ },
+ "✗ Chưa xong — xem log": {
+  "ja": "✗ 未完了 — ログを確認",
+  "en": "✗ Not done — see the log"
+ },
+ "✗ chưa xong": {
+  "ja": "✗ 未完了",
+  "en": "✗ not done"
+ },
+ "✨ Soạn bài": {
+  "ja": "✨ レッスン作成",
+  "en": "✨ Write lesson"
+ },
+ "❌ Chưa nhớ (1)": {
+  "ja": "❌ 覚えていない (1)",
+  "en": "❌ Not yet (1)"
+ },
+ "❌ chưa nhớ": {
+  "ja": "❌ 覚えていない",
+  "en": "❌ not yet"
+ },
+ "❌ {2} chưa nhớ": {
+  "ja": "❌ {2} 覚えていない",
+  "en": "❌ {2} not yet"
+ },
+ "❌ {2} chưa nhớ — tỷ lệ nhớ {3}%": {
+  "ja": "❌ {2} 覚えていない — 記憶率 {3}%",
+  "en": "❌ {2} not yet — recall rate {3}%"
+ },
+ "⬆ Sao lưu": {
+  "ja": "⬆ バックアップ",
+  "en": "⬆ Back up"
+ },
+ "⬇ Bước 0": {
+  "ja": "⬇ ステップ 0",
+  "en": "⬇ Step 0"
+ },
+ "⬇ Bước 0 · Đã có dữ liệu học trên repo private?": {
+  "ja": "⬇ ステップ 0 · 非公開 repo に学習データはありますか？",
+  "en": "⬇ Step 0 · Already have study data in a private repo?"
+ },
+ "⬇ Khôi phục dữ liệu": {
+  "ja": "⬇ データを復元",
+  "en": "⬇ Restore data"
+ },
+ "🃏 Tạo flashcard": {
+  "ja": "🃏 フラッシュカード作成",
+  "en": "🃏 Create flashcards"
+ },
+ "🃏 Ôn flashcards": {
+  "ja": "🃏 フラッシュカード復習",
+  "en": "🃏 Review flashcards"
+ },
+ "🎓 Các khóa ôn thi chứng chỉ Claude": {
+  "ja": "🎓 Claude 認定試験対策コース",
+  "en": "🎓 Claude certification exam prep courses"
+ },
+ "🎓 Tài liệu Skilljar": {
+  "ja": "🎓 Skilljar 資料",
+  "en": "🎓 Skilljar materials"
+ },
+ "🎯 Tự đánh giá": {
+  "ja": "🎯 自己評価",
+  "en": "🎯 Self-assessment"
+ },
+ "🏠 Tất cả khóa học": {
+  "ja": "🏠 すべてのコース",
+  "en": "🏠 All courses"
+ },
+ "👉 Xem kết quả và giải thích chi tiết": {
+  "ja": "👉 結果と詳しい解説を見る",
+  "en": "👉 See the results and detailed explanations"
+ },
+ "👋 Bước 1": {
+  "ja": "👋 ステップ 1",
+  "en": "👋 Step 1"
+ },
+ "👋 Bước 1 · Khởi tạo hồ sơ người học": {
+  "ja": "👋 ステップ 1 · 学習者プロフィールの初期設定",
+  "en": "👋 Step 1 · Set up your learner profile"
+ },
+ "👤 Hồ sơ người học": {
+  "ja": "👤 学習者プロフィール",
+  "en": "👤 Learner profile"
+ },
+ "💪 Mạnh (≥ 4): {0}": {
+  "ja": "💪 強み (≥ 4): {0}",
+  "en": "💪 Strong (≥ 4): {0}"
+ },
+ "💾 Chế độ lưu đang bật": {
+  "ja": "💾 保存モード有効",
+  "en": "💾 Save mode is on"
+ },
+ "💾 Chế độ lưu đang bật — {0}": {
+  "ja": "💾 保存モード有効 — {0}",
+  "en": "💾 Save mode is on — {0}"
+ },
+ "💾 Lưu hồ sơ": {
+  "ja": "💾 プロフィールを保存",
+  "en": "💾 Save profile"
+ },
+ "💾 Lưu kết quả": {
+  "ja": "💾 結果を保存",
+  "en": "💾 Save result"
+ },
+ "💾 Lưu ngày": {
+  "ja": "💾 日付を保存",
+  "en": "💾 Save dates"
+ },
+ "📄 Đề": {
+  "ja": "📄 問題",
+  "en": "📄 Exam"
+ },
+ "📅 Lịch": {
+  "ja": "📅 スケジュール",
+  "en": "📅 Schedule"
+ },
+ "📅 Lịch hôm nay": {
+  "ja": "📅 今日のスケジュール",
+  "en": "📅 Today's schedule"
+ },
+ "📅 Lịch học": {
+  "ja": "📅 学習スケジュール",
+  "en": "📅 Study schedule"
+ },
+ "📅 Ngày thi đang tạm đặt": {
+  "ja": "📅 試験日は仮設定中",
+  "en": "📅 Exam date is tentative"
+ },
+ "📈 Tiến độ toàn bộ": {
+  "ja": "📈 全体の進捗",
+  "en": "📈 Overall progress"
+ },
+ "📊 Kết quả": {
+  "ja": "📊 結果",
+  "en": "📊 Results"
+ },
+ "📊 Kết quả & trạng thái": {
+  "ja": "📊 結果とステータス",
+  "en": "📊 Results & status"
+ },
+ "📊 Kết quả & trạng thái {0}": {
+  "ja": "📊 結果とステータス {0}",
+  "en": "📊 Results & status {0}"
+ },
+ "📊 Tiến độ tuần": {
+  "ja": "📊 週間の進捗",
+  "en": "📊 Weekly progress"
+ },
+ "📊 Xem kết quả & tiến bộ →": {
+  "ja": "📊 結果と上達を見る →",
+  "en": "📊 See results & improvement →"
+ },
+ "📖 Bài học mới": {
+  "ja": "📖 新しいレッスン",
+  "en": "📖 New lesson"
+ },
+ "📖 Bài học{1}": {
+  "ja": "📖 レッスン{1}",
+  "en": "📖 Lesson{1}"
+ },
+ "📚 Chủ đề": {
+  "ja": "📚 トピック",
+  "en": "📚 Topics"
+ },
+ "📚 Chủ đề ({1}/{2} đã soạn)": {
+  "ja": "📚 トピック ({1}/{2} 作成済み)",
+  "en": "📚 Topics ({1}/{2} written)"
+ },
+ "📝 Ra đề": {
+  "ja": "📝 出題",
+  "en": "📝 Generate exam"
+ },
+ "📝 Tạo quiz": {
+  "ja": "📝 クイズ作成",
+  "en": "📝 Create quiz"
+ },
+ "📝 Đề thi": {
+  "ja": "📝 試験問題",
+  "en": "📝 Exams"
+ },
+ "📝 Đề thi ({1})": {
+  "ja": "📝 試験問題 ({1})",
+  "en": "📝 Exams ({1})"
+ },
+ "📝 Đề thi {0}": {
+  "ja": "📝 試験問題 {0}",
+  "en": "📝 Exams {0}"
+ },
+ "📨 Nộp bài": {
+  "ja": "📨 提出",
+  "en": "📨 Submit"
+ },
+ "🔀 Xáo lại": {
+  "ja": "🔀 シャッフル",
+  "en": "🔀 Shuffle"
+ },
+ "🔁 Làm lại": {
+  "ja": "🔁 やり直し",
+  "en": "🔁 Redo"
+ },
+ "🔁 Làm lại (retake)": {
+  "ja": "🔁 やり直し (retake)",
+  "en": "🔁 Retake"
+ },
+ "🔁 Ôn lại thẻ chưa nhớ": {
+  "ja": "🔁 覚えていないカードを復習",
+  "en": "🔁 Review cards not yet remembered"
+ },
+ "🔁 Đồng bộ GitHub": {
+  "ja": "🔁 GitHub に同期",
+  "en": "🔁 Sync to GitHub"
+ },
+ "🔄 Cập nhật trang": {
+  "ja": "🔄 ページを更新",
+  "en": "🔄 Refresh page"
+ },
+ "🔄 Đồng bộ": {
+  "ja": "🔄 同期",
+  "en": "🔄 Sync"
+ },
+ "🔗 Kiểm tra & kết nối": {
+  "ja": "🔗 確認して接続",
+  "en": "🔗 Check & connect"
+ },
+ "🔗 Tài liệu chính thức ({0})": {
+  "ja": "🔗 公式ドキュメント ({0})",
+  "en": "🔗 Official documentation ({0})"
+ },
+ "🗓 Lập lịch (Claude)": {
+  "ja": "🗓 スケジュール作成 (Claude)",
+  "en": "🗓 Build schedule (Claude)"
+ },
+ "🗓 Lịch đề xuất": {
+  "ja": "🗓 提案スケジュール",
+  "en": "🗓 Proposed schedule"
+ },
+ "🚀 Khởi động": {
+  "ja": "🚀 開始",
+  "en": "🚀 Start"
+ },
+ "🧪 Câu mẫu": {
+  "ja": "🧪 サンプル問題",
+  "en": "🧪 Sample questions"
+ },
+ "🧪 Câu mẫu Exam Guide mục 7": {
+  "ja": "🧪 Exam Guide セクション 7 のサンプル問題",
+  "en": "🧪 Exam Guide section 7 sample questions"
+ },
+ "🧪 Câu mẫu Exam Guide mục 7 · {0}": {
+  "ja": "🧪 Exam Guide セクション 7 のサンプル問題 · {0}",
+  "en": "🧪 Exam Guide section 7 sample questions · {0}"
+ },
+ "🧪 Câu mẫu mục 7": {
+  "ja": "🧪 セクション 7 のサンプル問題",
+  "en": "🧪 Section 7 sample questions"
+ },
+ "Bạn trả lời": {
+  "ja": "あなたの回答",
+  "en": "Your answer"
+ },
+ "Bản đầy đủ": {
+  "ja": "全文",
+  "en": "Full version"
+ },
+ "Câu": {
+  "ja": "問",
+  "en": "Q"
+ },
+ "Câu chọn nhiều chưa đủ số đáp án": {
+  "ja": "複数選択問題で選択数が足りません",
+  "en": "Multi-select questions are missing answers"
+ },
+ "Câu mẫu": {
+  "ja": "サンプル問題",
+  "en": "Sample questions"
+ },
+ "Cập nhật": {
+  "ja": "更新",
+  "en": "Updated"
+ },
+ "Cập nhật {0} file": {
+  "ja": "{0} ファイルを更新",
+  "en": "Updated {0} files"
+ },
+ "Exam Guide mục 7 · Sample": {
+  "ja": "Exam Guide 第7章 · Sample",
+  "en": "Exam Guide section 7 · Sample"
+ },
+ "Ghi chú (vd: đã làm gì, còn hổng chỗ nào)": {
+  "ja": "メモ（例: やったこと、まだ弱いところ）",
+  "en": "Notes (e.g. what you did, remaining gaps)"
+ },
+ "Gõ câu trả lời của bạn (không bắt buộc) rồi lật thẻ": {
+  "ja": "答えを入力してから（任意）カードをめくる",
+  "en": "Type your answer (optional), then flip the card"
+ },
+ "Gõ câu trả lời của bạn (không bắt buộc) rồi lật thẻ — Ctrl+Enter": {
+  "ja": "答えを入力してから（任意）カードをめくる — Ctrl+Enter",
+  "en": "Type your answer (optional), then flip the card — Ctrl+Enter"
+ },
+ "Hôm nay": {
+  "ja": "今日",
+  "en": "Today"
+ },
+ "Không thấy file đáp án của": {
+  "ja": "解答ファイルが見つかりません:",
+  "en": "Answer file not found for"
+ },
+ "Không đọc được bảng đáp án của": {
+  "ja": "解答表を読み取れません:",
+  "en": "Could not read the answer table of"
+ },
+ "Lần": {
+  "ja": "回",
+  "en": "Attempt"
+ },
+ "Lần trước": {
+  "ja": "前回",
+  "en": "Last time"
+ },
+ "Lịch chi tiết ngày này (/lich)": {
+  "ja": "この日の詳細スケジュール（/lich）",
+  "en": "Detailed schedule for this day (/lich)"
+ },
+ "Ngày không hợp lệ": {
+  "ja": "日付が不正です",
+  "en": "Invalid date"
+ },
+ "Ngôn ngữ bài học": {
+  "ja": "レッスンの言語",
+  "en": "Lesson language"
+ },
+ "Ngôn ngữ flashcard": {
+  "ja": "フラッシュカードの言語",
+  "en": "Flashcard language"
+ },
+ "Ngôn ngữ đề quiz / mock": {
+  "ja": "クイズ / 模試の言語",
+  "en": "Quiz / mock language"
+ },
+ "Nhóm": {
+  "ja": "グループ",
+  "en": "Group"
+ },
+ "Nhờ Claude Code bổ sung flashcard cho các ý của bài này chưa có thẻ": {
+  "ja": "このレッスンでまだカードがない項目のフラッシュカードを Claude Code に追加させる",
+  "en": "Ask Claude Code to add flashcards for points of this lesson that have none yet"
+ },
+ "Nhờ Claude Code lập lịch bù (chưa áp dụng cho tới khi bạn bấm Áp dụng)": {
+  "ja": "Claude Code に再計画させる（「適用」を押すまで反映されません）",
+  "en": "Ask Claude Code to replan (not applied until you press Apply)"
+ },
+ "Nhờ Claude Code ra đề quiz theo bài này, làm trên web": {
+  "ja": "このレッスンのクイズを Claude Code に出題させ、Web で解答",
+  "en": "Ask Claude Code for a quiz on this lesson; take it on the web"
+ },
+ "Nhờ Claude Code ra đề, làm trên web": {
+  "ja": "Claude Code に出題させ、Web で解答",
+  "en": "Ask Claude Code to generate the exam; take it on the web"
+ },
+ "Nhờ Claude Code soạn bài cho buổi này": {
+  "ja": "この学習日のレッスンを Claude Code に作成させる",
+  "en": "Ask Claude Code to write the lesson for this session"
+ },
+ "Phần": {
+  "ja": "パート",
+  "en": "Part"
+ },
+ "Phần {0} · bài": {
+  "ja": "パート {0} · レッスン",
+  "en": "Part {0} · lesson"
+ },
+ "Thiếu": {
+  "ja": "不足",
+  "en": "Missing"
+ },
+ "Thẻ {0}/": {
+  "ja": "カード {0}/",
+  "en": "Card {0}/"
+ },
+ "Tuần": {
+  "ja": "週",
+  "en": "Week"
+ },
+ "Tài liệu Skilljar": {
+  "ja": "Skilljar 資料",
+  "en": "Skilljar materials"
+ },
+ "Tài liệu học": {
+  "ja": "学習資料",
+  "en": "Study materials"
+ },
+ "Tự đánh giá": {
+  "ja": "自己評価",
+  "en": "Self-assessment"
+ },
+ "Xuất lại HTML của cổng và mọi khóa đang học": {
+  "ja": "ポータルと受講中の全コースの HTML を再出力",
+  "en": "Re-export the portal and every active course"
+ },
+ "Xuất lại HTML của khóa từ dữ liệu mới nhất": {
+  "ja": "最新データからこのコースの HTML を再出力",
+  "en": "Re-export this course from the latest data"
+ },
+ "buổi": {
+  "ja": "学習日",
+  "en": "sessions"
+ },
+ "buổi (lịch hiện tại {1} buổi), {0} ngày thay đổi": {
+  "ja": "学習日（現在のスケジュール {1} 日）、変更 {0} 日",
+  "en": "sessions (current schedule {1}), {0} days changed"
+ },
+ "bài": {
+  "ja": "レッスン",
+  "en": "lessons"
+ },
+ "bắt đầu": {
+  "ja": "開始",
+  "en": "start"
+ },
+ "câu mẫu chính thức từ": {
+  "ja": "問の公式サンプル問題（出典:",
+  "en": "official sample questions from"
+ },
+ "câu, mục tiêu ≥ {1}%": {
+  "ja": "問、目標 ≥ {1}%",
+  "en": "questions, target ≥ {1}%"
+ },
+ "dòng vào notes/traps.md": {
+  "ja": "行を notes/traps.md に追加",
+  "en": "lines to notes/traps.md"
+ },
+ "dữ liệu học: {0} file, khóa {1}, lần sao lưu cuối": {
+  "ja": "学習データ: {0} ファイル、コース {1}、最終バックアップ",
+  "en": "study data: {0} files, courses {1}, last backup"
+ },
+ "dự báo {0}% →": {
+  "ja": "予測 {0}% →",
+  "en": "forecast {0}% →"
+ },
+ "export_notes_html.py lỗi": {
+  "ja": "export_notes_html.py エラー",
+  "en": "export_notes_html.py error"
+ },
+ "git ls-remote lỗi": {
+  "ja": "git ls-remote エラー",
+  "en": "git ls-remote error"
+ },
+ "git {0} lỗi": {
+  "ja": "git {0} エラー",
+  "en": "git {0} error"
+ },
+ "không có mẫu": {
+  "ja": "テンプレートなし",
+  "en": "no template"
+ },
+ "không có đề": {
+  "ja": "問題なし",
+  "en": "no exam"
+ },
+ "không ghi được file": {
+  "ja": "ファイルを書き込めません",
+  "en": "could not write file"
+ },
+ "không liên kết được": {
+  "ja": "リンクできません",
+  "en": "could not link"
+ },
+ "không liên kết được repo dữ liệu": {
+  "ja": "データリポジトリをリンクできません",
+  "en": "could not link the data repo"
+ },
+ "loại": {
+  "ja": "種類",
+  "en": "type"
+ },
+ "làm dở": {
+  "ja": "途中",
+  "en": "partial"
+ },
+ "lần trước": {
+  "ja": "前回",
+  "en": "last time"
+ },
+ "lỗi": {
+  "ja": "エラー",
+  "en": "error"
+ },
+ "màn": {
+  "ja": "画面",
+  "en": "screens"
+ },
+ "ngày": {
+  "ja": "日",
+  "en": "days"
+ },
+ "ngôn ngữ giao diện": {
+  "ja": "表示言語",
+  "en": "interface language"
+ },
+ "ngôn ngữ {0} không hợp lệ": {
+  "ja": "言語 {0} は無効です",
+  "en": "invalid language {0}"
+ },
+ "phút": {
+  "ja": "分",
+  "en": "min"
+ },
+ "phút {1} giây": {
+  "ja": "分 {1} 秒",
+  "en": "min {1} s"
+ },
+ "phút, mức hiểu {1}/4": {
+  "ja": "分、理解度 {1}/4",
+  "en": "min, understanding {1}/4"
+ },
+ "phải trong 0–600 phút": {
+  "ja": "0〜600 分の範囲で指定してください",
+  "en": "must be 0–600 minutes"
+ },
+ "thẻ": {
+  "ja": "枚",
+  "en": "cards"
+ },
+ "thẻ từ": {
+  "ja": "枚（出典:",
+  "en": "cards from"
+ },
+ "trạng thái": {
+  "ja": "ステータス",
+  "en": "status"
+ },
+ "từ {0} đến ngày thi": {
+  "ja": "{0} から試験日まで",
+  "en": "from {0} to the exam date"
+ },
+ "xu hướng": {
+  "ja": "傾向",
+  "en": "trend"
+ },
+ "xung đột giữ bản trên máy": {
+  "ja": "競合時はこの PC の版を優先",
+  "en": "conflicts keep the local version"
+ },
+ "Điểm gần nhất": {
+  "ja": "直近のスコア",
+  "en": "Latest score"
+ },
+ "Điểm qua các lần làm quiz và mock": {
+  "ja": "クイズ・模試のスコア推移",
+  "en": "Scores across quizzes and mocks"
+ },
+ "Đoán (?)": {
+  "ja": "推測（?）",
+  "en": "Guess (?)"
+ },
+ "Đã trả lời {0}/": {
+  "ja": "解答済み {0}/",
+  "en": "Answered {0}/"
+ },
+ "Đúng": {
+  "ja": "正解",
+  "en": "Correct"
+ },
+ "Đề của buổi": {
+  "ja": "この学習日の問題",
+  "en": "Exams for this session"
+ },
+ "Đề thi": {
+  "ja": "問題",
+  "en": "Exams"
+ },
+ "Đọc thêm": {
+  "ja": "関連資料",
+  "en": "Further reading"
+ },
+ "đề": {
+  "ja": "問題セット",
+  "en": "exams"
+ },
+ "đề · đáp án (": {
+  "ja": "問題セット · 解答（",
+  "en": "exams · answer keys ("
+ },
+ "↑ tiến bộ": {
+  "ja": "↑ 上昇",
+  "en": "↑ improving"
+ },
+ "↓ giảm": {
+  "ja": "↓ 低下",
+  "en": "↓ declining"
+ },
+ "✅ Đã check-in": {
+  "ja": "✅ チェックイン済み",
+  "en": "✅ Checked in"
+ },
+ "✓ Đã lưu vào courses/{0}/notes/self-assessment.md lúc": {
+  "ja": "✓ courses/{0}/notes/self-assessment.md に保存しました:",
+  "en": "✓ Saved to courses/{0}/notes/self-assessment.md at"
+ },
+ "💪 Mạnh (≥ 4)": {
+  "ja": "💪 得意（≥ 4）",
+  "en": "💪 Strong (≥ 4)"
+ },
+ "📖 Bài học": {
+  "ja": "📖 レッスン",
+  "en": "📖 Lesson"
+ },
+ "CHƯA ĐẠT": {
+  "ja": "未達",
+  "en": "NOT MET"
+ },
+ "ĐẠT": {
+  "ja": "達成",
+  "en": "MET"
+ },
+ "Chưa commit / sao lưu gì; dữ liệu vẫn chỉ nằm trên máy này": {
+  "ja": "コミット・バックアップはまだ行っていません。データはこの PC にのみあります",
+  "en": "Nothing committed or backed up yet; the data is only on this machine"
+ },
+ "Chưa có đề nào": {
+  "ja": "問題はまだありません",
+  "en": "No exams yet"
+ },
+ "Dữ liệu mới từ máy khác được kéo về; cùng một file sửa ở cả hai nơi thì giữ bản trên máy này.'))": {
+  "ja": "他の PC の新しいデータを取得します。同じファイルを両方で編集した場合はこの PC の版を残します。'))",
+  "en": "New data from other machines is pulled in; if the same file changed on both, this machine's version is kept.'))"
+ },
+ "Dữ liệu mới từ máy khác được kéo về; cùng một file sửa ở cả hai nơi thì giữ bản trên máy này": {
+  "ja": "他の PC の新しいデータを取得します。同じファイルを両方で編集した場合はこの PC の版を残します",
+  "en": "New data from other machines is pulled in; if the same file changed on both, this machine's version is kept"
+ },
+ "Giải thích chi tiết": {
+  "ja": "詳しい解説",
+  "en": "Detailed explanation"
+ },
+ "Ngày học": {
+  "ja": "学習日",
+  "en": "Study days"
+ },
+ "Phút / cuối tuần, ngày lễ": {
+  "ja": "分 / 週末・祝日",
+  "en": "Minutes / weekend, holiday"
+ },
+ "Phút / ngày thường": {
+  "ja": "分 / 平日",
+  "en": "Minutes / weekday"
+ },
+ "Repo được kiểm tra trước: rỗng, hay có dữ liệu học hợp lệ; repo không phù hợp thì không thay đổi gì": {
+  "ja": "リポジトリは事前に確認されます（空か、有効な学習データがあるか）。合わない場合は何も変更しません",
+  "en": "The repo is checked first (empty, or valid study data); if it does not fit, nothing changes"
+ },
+ "Trần cuối tuần": {
+  "ja": "上限（週末）",
+  "en": "Weekend cap"
+ },
+ "Trần ngày thường": {
+  "ja": "上限（平日）",
+  "en": "Weekday cap"
+ },
+ "Vì sao đúng": {
+  "ja": "正解の理由",
+  "en": "Why it is correct"
+ },
+ "Yếu nhất lên đầu. \"Các lần\" lấy từ bảng thống kê chủ đề trong từng file kết quả; tiến bộ so lần đầu với lần gần nhất (±10 điểm)": {
+  "ja": "苦手な順に表示。「各回」は各結果ファイルのトピック集計から取得し、進歩は初回と直近を比較（±10 点）",
+  "en": "Weakest first. \"Attempts\" come from the topic table in each result file; progress compares the first and latest attempt (±10 points)"
+ },
+ "chưa chấm": {
+  "ja": "未採点",
+  "en": "not graded"
+ },
+ "chỉ đổi ngày trên web cho khóa draft/paused; khóa đang học dùng /khoa ngaythi trong chat": {
+  "ja": "Web で日付を変更できるのは draft/paused のコースのみです。受講中のコースはチャットで /khoa ngaythi を使ってください",
+  "en": "dates can only be changed on the web for draft/paused courses; for an active course use /khoa ngaythi in chat"
+ },
+ "câu phân vân. Đồng hồ chạy từ lần chọn đầu tiên; bài làm tự giữ trong trình duyệt. Bấm": {
+  "ja": "を付けます。タイマーは最初の選択から開始し、解答はブラウザに自動保存されます。",
+  "en": "for unsure questions. The timer starts at your first choice; answers are kept in the browser. Press"
+ },
+ "data-git đã có — máy này đã kết nối repo dữ liệu; dùng push / pull": {
+  "ja": "data-git が既にあります — この PC はデータリポジトリに接続済みです。push / pull を使ってください",
+  "en": "data-git already exists — this machine is already connected to a data repo; use push / pull"
+ },
+ "máy này đã kết nối repo dữ liệu; dùng push / pull": {
+  "ja": "この PC はデータリポジトリに接続済みです。push / pull を使ってください",
+  "en": "this machine is already connected to a data repo; use push / pull"
+ },
+ "không liên kết được repo dữ liệu {0} — {1}. Chưa commit / sao lưu gì; dữ liệu vẫn chỉ nằm trên máy này": {
+  "ja": "データリポジトリ {0} にリンクできません — {1}。コミット・バックアップはまだ行っていません。データはこの PC にのみあります",
+  "en": "could not link data repo {0} — {1}. Nothing committed or backed up yet; the data is only on this machine"
+ },
+ "{1}. Chưa commit / sao lưu gì; dữ liệu vẫn chỉ nằm trên máy này": {
+  "ja": "{1}。コミット・バックアップはまだ行っていません。データはこの PC にのみあります",
+  "en": "{1}. Nothing committed or backed up yet; the data is only on this machine"
+ },
+ "lần làm)": {
+  "ja": "回受験）",
+  "en": "attempts)"
+ },
+ "lập lịch trên web chỉ cho khóa draft/paused; khóa đang học dùng nút 🗓 Replan trên trang khóa": {
+  "ja": "Web でのスケジュール作成は draft/paused のコースのみです。受講中のコースはコースページの 🗓 Replan を使ってください",
+  "en": "building a schedule on the web is only for draft/paused courses; for an active course use 🗓 Replan on the course page"
+ },
+ "nghĩa là đã đọc; đọc tiếp bằng": {
+  "ja": "なら既読です。続きを読むには",
+  "en": "means it has been read; continue with"
+ },
+ "nghề, số năm kinh nghiệm, công nghệ chính; đã dùng Claude / Claude Code / Claude API / MCP tới đâu": {
+  "ja": "職種、経験年数、主な技術。Claude / Claude Code / Claude API / MCP の使用経験",
+  "en": "job, years of experience, main tech; how far you have used Claude / Claude Code / Claude API / MCP"
+ },
+ "replan được nới tới đây": {
+  "ja": "再計画時はここまで拡張可",
+  "en": "replan may stretch up to this"
+ },
+ "Điểm không hợp lệ \"{0}\" cho \"{1}\" ({2}); chỉ nhận 1–5 hoặc để trống": {
+  "ja": "「{1}」の点数「{0}」は無効です（{2}）。1〜5 か空欄にしてください",
+  "en": "Invalid score \"{0}\" for \"{1}\" ({2}); only 1–5 or blank"
+ },
+ "https://github.com/<tài-khoản>/claude-code-cert-data.git": {
+  "ja": "https://github.com/<アカウント>/claude-code-cert-data.git",
+  "en": "https://github.com/<account>/claude-code-cert-data.git"
+ },
+ "✅ Check-in": {
+  "ja": "✅ チェックイン",
+  "en": "✅ Check-in"
+ },
+ "Check-in": {
+  "ja": "チェックイン",
+  "en": "Check-in"
+ },
+ "Agenda": {
+  "ja": "アジェンダ",
+  "en": "Agenda"
+ },
+ "🗓 Replan": {
+  "ja": "🗓 再計画",
+  "en": "🗓 Replan"
+ },
+ "🃏 Flashcards": {
+  "ja": "🃏 フラッシュカード",
+  "en": "🃏 Flashcards"
+ },
+ "Flashcards": {
+  "ja": "フラッシュカード",
+  "en": "Flashcards"
+ },
+ "Quiz": {
+  "ja": "クイズ",
+  "en": "Quiz"
+ },
+ "Mock": {
+  "ja": "模試",
+  "en": "Mock"
+ },
+ "Domain": {
+  "ja": "ドメイン",
+  "en": "Domain"
+ },
+ "Diagnostic": {
+  "ja": "診断",
+  "en": "Diagnostic"
+ },
+ "xem CSV": {
+  "ja": "CSV を見る",
+  "en": "view CSV"
+ },
+ "Sau": {
+  "ja": "変更後",
+  "en": "After"
+ },
+ "thi": {
+  "ja": "試験",
+  "en": "exam"
+ },
+ "Thi": {
+  "ja": "試験",
+  "en": "Exam"
+ },
+ "lịch đã dịch hết": {
+  "ja": "スケジュールはすべて翻訳済みです",
+  "en": "the schedule is fully translated"
+ }
+}

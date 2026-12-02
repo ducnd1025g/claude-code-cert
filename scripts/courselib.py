@@ -459,3 +459,117 @@ def save_agenda(cdir, day, done):
     path = agenda_path(cdir)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(dict(sorted(data.items())), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+
+
+# ---------- ngôn ngữ giao diện web (switch) và bản dịch nội dung theo yêu cầu ----------
+# Giao diện: learner.json → learner.ui_lang (ja mặc định, en, vi); nút 🌐 trên mọi trang chỉ đổi giao diện.
+# Nội dung (bài học, đề, flashcard) tạo theo learner.languages; bản dịch tạo khi người học bấm 🌐 Dịch:
+#   note      courses/<id>/notes/i18n/<slug>.<lang>.md        (slug exam-guide → bản dịch của courses/<id>/exam-guide.md)
+#   exam      courses/<id>/exams/<ngày>/i18n/<id-đề>.<lang>.md (giữ số câu, chữ cái lựa chọn → dùng chung đáp án)
+#   flashcards courses/<id>/flashcards/i18n/flashcards.<lang>.md (mỗi thẻ có dòng <!-- id:... --> của thẻ gốc)
+#   schedule  courses/<id>/plan/i18n/schedule.<lang>.json        ({chuỗi gốc: bản dịch} — tiêu đề buổi, mục agenda)
+# Hiển thị: đúng ngôn ngữ đang chọn > en > ja > vi.
+
+UI_LANGS = ('ja', 'en', 'vi')
+DEFAULT_UI_LANG = 'ja'
+LANG_PRIORITY = ('en', 'ja', 'vi')
+SHARED_NOTE_LANG = {'exam-guide': 'vi', 'release-updates': 'vi'}   # tài liệu chung trong git, viết bằng tiếng Việt
+TRANSLATE_TARGETS = ('note', 'exam', 'flashcards', 'schedule')
+
+
+def ui_lang() -> str:
+    lang = (learner_state().get('learner', {}).get('ui_lang')
+            or catalog().get('learner_defaults', {}).get('ui_lang') or DEFAULT_UI_LANG)
+    return lang if lang in UI_LANGS else DEFAULT_UI_LANG
+
+
+def set_ui_lang(lang: str) -> str:
+    if lang not in UI_LANGS:
+        raise ValueError(f'ngôn ngữ giao diện: {" | ".join(UI_LANGS)}')
+    st = learner_state() or init_learner_state()
+    st.setdefault('learner', {})['ui_lang'] = lang
+    save_learner_state(st)
+    return lang
+
+
+def translation_source(cdir, target: str, ref: str):
+    """→ (file gốc, thư mục bản dịch, tên gốc của file dịch) hoặc ném ValueError."""
+    cdir = Path(cdir)
+    if target not in TRANSLATE_TARGETS or not re.fullmatch(r'[\w.-]+', ref or '') or ref.endswith('.key'):
+        raise ValueError('yêu cầu dịch không hợp lệ')
+    if target == 'note':
+        src = cdir / 'exam-guide.md' if ref == 'exam-guide' else cdir / 'notes' / f'{ref}.md'
+        return src, cdir / 'notes' / 'i18n', ref
+    if target == 'exam':
+        src = next((p for p in sorted(cdir.glob(f'exams/*/{ref}.md'))), None)
+        if src is None:
+            raise ValueError(f'không có đề {ref}')
+        return src, src.parent / 'i18n', ref
+    if target == 'schedule':
+        return cdir / 'plan' / 'schedule.csv', cdir / 'plan' / 'i18n', 'schedule'
+    return cdir / 'flashcards' / 'flashcards.md', cdir / 'flashcards' / 'i18n', 'flashcards'
+
+
+def translation_file(cdir, target: str, ref: str, lang: str) -> Path:
+    _, folder, stem = translation_source(cdir, target, ref)
+    return folder / f'{stem}.{lang}.{"json" if target == "schedule" else "md"}'
+
+
+def source_lang(languages: dict, target: str, ref: str) -> str:
+    """Ngôn ngữ của bản gốc: note theo languages.lesson (trừ tài liệu chung), exam theo quiz, flashcards theo flashcard."""
+    if target == 'note':
+        return SHARED_NOTE_LANG.get(ref, languages.get('lesson', 'vi'))
+    if target == 'schedule':
+        return languages.get('lesson', 'vi')
+    return languages.get('quiz' if target == 'exam' else 'flashcard', 'vi')
+
+
+def schedule_strings(cdir) -> list[str]:
+    """Chuỗi cần dịch của lịch (schedule.csv + schedule.proposed.csv): tiêu đề buổi, mục agenda không phải lệnh, ý con."""
+    out = []
+    for name in ('schedule.csv', 'schedule.proposed.csv'):
+        path = Path(cdir) / 'plan' / name
+        if not path.exists():
+            continue
+        with path.open(encoding='utf-8-sig', newline='') as f:
+            for r in csv.DictReader(f):
+                items = [r.get('title', '')]
+                for head, kids in agenda_items(r.get('tasks', '')):
+                    items += ([] if head.startswith('/') else [head]) + list(kids or [])
+                out += [x.strip() for x in items if x and x.strip()]
+    return list(dict.fromkeys(out))
+
+
+def load_schedule_tr(cdir, languages: dict) -> tuple[str, dict]:
+    """(ngôn ngữ gốc của lịch, {ngôn ngữ: {chuỗi gốc: bản dịch}})."""
+    src, out = source_lang(languages, 'schedule', 'schedule'), {}
+    for lang in UI_LANGS:
+        p = translation_file(cdir, 'schedule', 'schedule', lang)
+        if lang != src and p.exists():
+            try:
+                data = json.loads(p.read_text(encoding='utf-8-sig'))
+                out[lang] = {k: v for k, v in data.items() if isinstance(v, str) and v.strip()} if isinstance(data, dict) else {}
+            except ValueError:
+                pass
+    return src, out
+
+
+def flashcard_id(qtext: str) -> str:
+    import hashlib
+    return hashlib.sha1(qtext.encode('utf-8')).hexdigest()[:12]
+
+
+def annotate_flashcards(text: str) -> str:
+    """flashcards.md + dòng <!-- id:... --> trước mỗi thẻ (id giống trang flashcards) — nguồn cho job dịch."""
+    lines, out, i = text.splitlines(), [], 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith('Q:'):
+            q, j = [line[2:].strip()], i + 1
+            while j < len(lines) and lines[j].strip() and not lines[j].startswith(('A:', 'Q:', '#')):
+                q.append(lines[j].strip())
+                j += 1
+            out.append(f'<!-- id:{flashcard_id(chr(10).join(q))} -->')
+        out.append(line)
+        i += 1
+    return '\n'.join(out) + '\n'

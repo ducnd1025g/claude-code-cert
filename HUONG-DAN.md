@@ -7,7 +7,7 @@ Hướng dẫn từng bước cho người mới: cài công cụ → clone repo
 1. [Mô hình: repo khung + dữ liệu của bạn](#1-mô-hình-repo-khung--dữ-liệu-của-bạn)
 2. [Công cụ cần cài](#2-công-cụ-cần-cài)
 3. [Clone repo và chạy lần đầu](#3-clone-repo-và-chạy-lần-đầu)
-4. [Khởi tạo hồ sơ và khóa học](#4-khởi-tạo-hồ-sơ-và-khóa-học)
+4. [Khởi tạo hồ sơ và khóa học](#4-khởi-tạo-hồ-sơ-và-khóa-học) (4.5 [Ngôn ngữ giao diện và bản dịch](#45-ngôn-ngữ-giao-diện-và-bản-dịch--nút-))
 5. [Sao lưu dữ liệu sang repo private](#5-sao-lưu-dữ-liệu-sang-repo-private)
 6. [Nhắc học: Windows, LINE, Slack](#6-nhắc-học-windows-line-slack)
 7. [Cập nhật bản mới](#7-cập-nhật-bản-mới)
@@ -99,6 +99,8 @@ python scripts/learner.py show
 
 ### 4.1 Hồ sơ người học — trên web hoặc `/hoso`
 
+Giao diện web mặc định là **日本語**; đổi sang English / Tiếng Việt ở ô **🌐** góc trên bên phải (mục 4.5). Ảnh trong hướng dẫn này chụp với giao diện Tiếng Việt.
+
 **Cách 1 · trên web (không tốn hạn mức Claude):** mở **cổng** `http://127.0.0.1:8765/index.html` (địa chỉ chính xác: `python scripts/notes_server.py --url f`; server tự bật khi mở Claude Code, hoặc chạy `python scripts/notes_server.py --ensure`). Khung **👋 Bước 1 · Khởi tạo hồ sơ** ở đầu trang: điền các mục mô tả bản thân (bỏ trống mục nào cũng được), chọn ngôn ngữ bài học / đề / flashcard, quỹ phút, trần replan, giờ nhắc, múi giờ → **💾 Lưu hồ sơ**. Sau này sửa ở khung **👤 Hồ sơ người học** cuối trang.
 
 ![Cổng web lúc vừa clone: Bước 0 khôi phục dữ liệu, Bước 1 khởi tạo hồ sơ](docs/images/01-khoi-tao.png)
@@ -129,7 +131,7 @@ Học nhiều khóa cùng lúc: lịch tự tính tổng phút của mọi khóa
 
 ![Cổng web sau khi khởi tạo: việc hôm nay và thẻ các khóa](docs/images/02-cong-web.png)
 
-*Cổng web sau khi khởi tạo: bảng việc hôm nay; thẻ khóa đang học (chốt ngày thi, link tới lịch, chủ đề, đề, flashcard) và thẻ khóa draft (chọn ngày → 💾 Lưu ngày → 🗓 Lập lịch → 🚀 Khởi động).*
+*Cổng web sau khi khởi tạo: bảng việc hôm nay (agenda đã tick bao nhiêu mục; tick đủ thì hiện nút ✅ Check-in); thẻ khóa đang học (chốt ngày thi, lịch đề xuất chờ áp dụng, link tới lịch, chủ đề, đề, flashcard) và thẻ khóa draft (chọn ngày → 💾 Lưu ngày → 🗓 Lập lịch → 🚀 Khởi động). Nút **🔄 Cập nhật trang** cạnh ngày cập nhật xuất lại trang từ dữ liệu mới nhất.*
 
 ### 4.3 (Tùy chọn) Exam Guide gốc và Skilljar
 
@@ -150,11 +152,61 @@ Học nhiều khóa cùng lúc: lịch tự tính tổng phút của mọi khóa
 /checkin          → ghi buổi học (không check-in = nợ bài)
 ```
 
-Mọi việc trên cũng bấm được trên **trang của khóa** (cổng → tên khóa): mỗi buổi trong lịch có nút **✨ Soạn bài**, **📝 Ra đề**, **✅ Check-in**; thanh trên cùng dẫn tới Lịch, Chủ đề, Kết quả, Đề thi, Flashcards, Exam Guide, Tự đánh giá, Câu mẫu, Skilljar. Các nút này chạy ngầm Claude Code (`claude -p`) bằng hạn mức của bạn.
+Mọi việc trên cũng bấm được trên web, không cần gõ lệnh. Các nút ✨ 📝 🃏 ✅ 🗓 chạy ngầm Claude Code (`claude -p`) bằng hạn mức của bạn; tick agenda, ✅ Áp dụng / ✗ Bỏ đề xuất và 🔄 Cập nhật trang thì không.
 
-![Trang của khóa CCDV-F: tiến độ và lịch theo ngày](docs/images/03-trang-khoa.png)
+**Trang của khóa** (cổng → tên khóa) — thanh trên cùng dẫn tới Lịch, Chủ đề, Kết quả, Đề thi, Flashcards, Exam Guide, Tự đánh giá, Câu mẫu, Skilljar. Mỗi buổi trong lịch:
 
-*Trang của một khóa: trạng thái tiến độ, lịch theo ngày (hôm nay được tô màu), nút soạn bài / ra đề / check-in.*
+| Nút / mục | Việc |
+|---|---|
+| **✨ Soạn bài** | buổi học chưa có bài → tutor soạn bài + flashcard (`/hoc`) |
+| **📝 Ra đề** | buổi có `/quiz` / `/mock` → ra đề, làm trên web. Đề đã ra hiện thành **✍️ Làm bài: <id>**, chấm xong thành **✅ <id> điểm%** |
+| **Agenda x/n** | các mục nhiệm vụ của buổi, tick khi làm xong. Mục `/quiz` / `/mock` tự tick khi đề của buổi đã có kết quả |
+| **✅ Check-in** | chỉ hiện khi agenda đã tick đủ → form trạng thái, số phút, mức hiểu, ghi chú (`/checkin`). Check-in làm dở (`partial`) hay bỏ buổi (`skipped`) thì làm trong chat |
+| **📋** | lịch chi tiết của ngày (`/lich`) |
+
+Đầu trang có **📅 Lịch hôm nay**, **📊 Tiến độ tuần**, **📈 Tiến độ toàn bộ** (`/tiendo`) và **🗓 Replan**: Claude lập lịch bù (có thể ghi thêm yêu cầu, vd "dồn bài sang cuối tuần") vào `schedule.proposed.csv`. Lịch hiện tại chưa đổi; trang hiện khung **Lịch đề xuất** với bảng các ngày thay đổi (Trước / Sau) → **✅ Áp dụng lịch mới** (bản cũ được sao lưu) hoặc **✗ Bỏ đề xuất**.
+
+![Trang của khóa CCDV-F: tiến độ, lịch đề xuất và lịch theo ngày](docs/images/03-trang-khoa.png)
+
+*Trang của một khóa: trạng thái tiến độ, nút 🗓 Replan và khung lịch đề xuất chờ áp dụng; trong lịch, buổi hôm nay (tô màu) có link bài học, đề của buổi và agenda 1/3 — nút ✅ Check-in còn ẩn.*
+
+**Trang bài học** (📖 Bài học trong lịch) — đầu trang là nhiệm vụ của buổi:
+
+- agenda tick được (đồng bộ với trang khóa); tick đủ thì hiện nút **✅ Check-in**;
+- **Đề của buổi**: đề đã ra cho buổi này (kể cả đề ra trước ngày học, vd học trước bài ngày mai);
+- **📝 Tạo quiz**: buổi có `/quiz` thì ra đúng đề đó, không có thì ra 10 câu theo chủ đề bài;
+- **🃏 Tạo flashcard**: tutor so bài với `flashcards.md`, chỉ thêm thẻ cho ý chưa có thẻ.
+
+![Trang bài học: agenda, đề của buổi, nút tạo quiz / flashcard](docs/images/06-bai-hoc.png)
+
+*Trang bài học: agenda 1/3 (chưa hiện nút Check-in), đề của buổi, nút 📝 Tạo quiz và 🃏 Tạo flashcard.*
+
+Đề tạo từ nút của buổi nào được ghi vào `progress/exam-days.json` (đề thuộc buổi nào); agenda đã tick ở `progress/agenda.json`. Cả hai là dữ liệu cá nhân, được sao lưu như phần còn lại (mục 5).
+
+### 4.5 Ngôn ngữ giao diện và bản dịch — nút 🌐
+
+Hai loại ngôn ngữ, chọn riêng:
+
+| | Chọn ở đâu | Đổi thì |
+|---|---|---|
+| **Giao diện web** (nút, tiêu đề, thông báo) | ô **🌐** góc trên bên phải mọi trang: **日本語** (mặc định) · **English** · **Tiếng Việt** | đổi ngay, không tải lại trang, không tốn hạn mức Claude. Lưu trong trình duyệt và `learner.json` → `learner.ui_lang` |
+| **Nội dung** (bài học, đề quiz / mock, flashcard, tiêu đề buổi và agenda trong lịch) | lúc khởi tạo hồ sơ (`/hoso`, mục 4.1); đổi sau bằng `/hoso ngonngu` | chỉ áp dụng cho nội dung tạo sau; **đổi giao diện không đổi nội dung** |
+
+Khi giao diện đang chọn một ngôn ngữ mà bài học / đề / bộ flashcard chưa có bản ngôn ngữ đó:
+
+- trang hiện bản có sẵn theo thứ tự ưu tiên **ngôn ngữ đang chọn > English > 日本語 > Tiếng Việt**;
+- đầu nội dung có thanh **🌐 Dịch** (vd "日本語版はまだありません（Englishで表示中）· 🌐 日本語に翻訳"). Bấm thì Claude Code dịch riêng bài / đề / bộ thẻ đó (chạy ngầm vài phút, **tốn hạn mức** của bạn) rồi trang tự tải lại. Bài nào cần mới dịch, không dịch hàng loạt.
+
+| Nội dung | Bản dịch lưu ở (dữ liệu cá nhân, được sao lưu như phần còn lại) | Ghi chú |
+|---|---|---|
+| Bài học, trang chủ đề, Exam Guide, sổ bẫy | `notes/i18n/<chủ-đề>.<ja\|en\|vi>.md` | bài gốc sửa sau khi dịch → thanh báo bản dịch đã cũ, nút **Dịch lại** |
+| Đề quiz / mock | `exams/<ngày>/i18n/<id-đề>.<lang>.md` | giữ số câu và chữ cái lựa chọn nên vẫn chấm như cũ; trang kết quả (giải thích) theo ngôn ngữ bài học |
+| Lịch (tiêu đề buổi, mục agenda) | `plan/i18n/schedule.<lang>.json` | thanh 🌐 ở đầu bảng "Theo ngày học" trên trang khóa; một lần dịch cả lịch. Lệnh (`/hoc f …`) giữ nguyên. Replan thêm buổi mới → nút **Dịch phần còn thiếu** |
+| Flashcard | `flashcards/i18n/flashcards.<lang>.md` | dịch theo từng thẻ; thêm thẻ mới thì thanh báo còn thẻ chưa dịch, bấm để dịch phần thiếu. Tiến độ ôn giữ nguyên khi đổi ngôn ngữ |
+
+![Giao diện tiếng Nhật: bài học chưa có bản tiếng Nhật nên hiện bản English kèm nút 🌐 dịch](docs/images/07-ngon-ngu.png)
+
+*Giao diện 日本語 (ô 🌐 góc phải). Bài học có bản gốc tiếng Việt và bản English, chưa có bản tiếng Nhật → hiện bản English và thanh 「🌐 日本語に翻訳」. Ảnh ở các mục khác chụp với giao diện Tiếng Việt.*
 
 ## 5. Sao lưu dữ liệu sang repo private
 

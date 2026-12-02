@@ -28,6 +28,7 @@ import csv
 import hashlib
 import html
 import json
+import os
 import re
 from urllib.parse import quote
 import shutil
@@ -42,7 +43,8 @@ import markdown
 from export_exam_docx import APEX_TYPES, KEYWORDS_BY_KIND, LANGS, TOKEN
 
 from courselib import (PROFILE_MD, ROOT, add_course_arg, agenda_items, agenda_status, exam_day, exam_done_days,
-                       load_agenda, load_exam_days, selected_courses)
+                       load_agenda, load_exam_days, selected_courses, source_lang, translation_file, ui_lang, UI_LANGS,
+                       load_schedule_tr, schedule_strings)
 from selfcheck import parse_samples
 from exam_web import exam_meta, parse_exam
 from skilljar_index import load as skilljar_load, skilljar_body
@@ -67,10 +69,13 @@ def use_course(course):
         (NOTES / 'self-assessment.md', 'self-assessment', 'Tự đánh giá theo Exam Guide'),
         (COURSE_DIR / 'exam-guide.md', 'exam-guide', 'Exam Guide (bản chép)'),
     ]
+    global SCHED
+    SCHED = load_schedule_tr(COURSE_DIR, course.languages)
 TYPE_LABEL = {'setup': 'Khởi động', 'study': 'Học', 'practice': 'Luyện', 'quiz': 'Quiz',
               'mock': 'Mock', 'review': 'Ôn', 'final': 'Nước rút', 'exam': 'Thi', 'rest': 'Nghỉ'}
 
 CSS = """
+[hidden]{display:none!important}
 button#refresh{font:inherit;font-size:12px;padding:1px 8px;margin-left:6px;border-radius:6px;border:1px solid var(--accent);background:var(--soft);color:var(--fg);cursor:pointer}button#refresh:disabled{opacity:.6;cursor:default}
 ul.agenda{list-style:none;padding-left:4px}ul.agenda input{margin:0 6px 0 0;vertical-align:-1px}ul.agenda input:disabled{opacity:.8}details.ag summary{cursor:pointer;color:var(--muted);font-size:13px}
 a.ckbtn{display:inline-block;font-size:13px;padding:1px 10px;border-radius:6px;border:1px solid var(--accent);background:var(--soft);color:var(--fg);text-decoration:none}a.ckbtn:hover{background:var(--line)}
@@ -259,7 +264,7 @@ def refs_html(md_text):
         f'<li><a href="{html.escape(url)}" target="_blank" rel="noopener">{html.escape(text)}</a> '
         f'<span class="badge">{next((label for host, label in SITES if host in url), "Khác")}</span></li>'
         for text, url in links)
-    return f'<details class="toc"><summary>🔗 Tài liệu chính thức ({len(links)})</summary><ul>{lis}</ul></details>'
+    return f'<details class="toc"><summary data-i18n>🔗 Tài liệu chính thức ({len(links)})</summary><ul>{lis}</ul></details>'
 
 
 def toc_html(tokens):
@@ -269,7 +274,7 @@ def toc_html(tokens):
         lis = ''.join(f'<li><a href="#{t["id"]}">{t["name"]}</a>{walk(t["children"])}</li>' for t in items)
         return f'<ul>{lis}</ul>'
     inner = walk(tokens)
-    return f'<details class="toc"><summary>Mục lục bài</summary>{inner}</details>' if inner else ''
+    return f'<details class="toc"><summary data-i18n>Mục lục bài</summary>{inner}</details>' if inner else ''
 
 
 def nav_html(depth, crumbs=''):
@@ -309,7 +314,7 @@ def task_list(tasks, done, day=None, states=None):
     """Như scripts/day.ps1: "/hoc X phần N: a; b" → mục "/hoc X phần N" có ý con a, b.
     Có day + states (agenda_status) → mỗi mục là ô tick (lưu progress/agenda.json); mục /quiz, /mock tự tick khi ngày đó có điểm."""
     def fmt(s):
-        return html.escape(s) if not s.startswith('/') else re.sub(
+        return tx(s) if not s.startswith('/') else re.sub(
             r'^(\S.*?)( \(.*)?$', lambda m: f'<code>{html.escape(m.group(1))}</code>{html.escape(m.group(2) or "")}', s)
 
     def box(i):
@@ -320,9 +325,9 @@ def task_list(tasks, done, day=None, states=None):
         return (f'<input type="checkbox" class="ag" data-date="{day}" data-i="{i}"'
                 f'{" checked" if st else ""}{" disabled" if st == "auto" else ""}{tip}>')
     lis = ''.join(f'<li><label>{box(i)} {fmt(head)}</label>'
-                  + (f'<ul>{"".join(f"<li>{html.escape(s)}</li>" for s in kids)}</ul>' if kids else '') + '</li>'
+                  + (f'<ul>{"".join(f"<li>{tx(s)}</li>" for s in kids)}</ul>' if kids else '') + '</li>'
                   for i, (head, kids) in enumerate(agenda_items(tasks)))
-    return f'<ul class="agenda">{lis}</ul>'
+    return f'<ul class="agenda" data-noi18n>{lis}</ul>'
 
 
 def note_parts(md_text):
@@ -502,8 +507,8 @@ function show() {
   $('cgroup').textContent = c.group;
   $('ccount').textContent = `Thẻ ${pos + 1}/${deck.length}`;
   $('cstate').textContent = st ? `Lần trước: ${MARK[st.g]}` : 'Chưa ôn';
-  $('q').innerHTML = c.q;
-  $('a').innerHTML = c.a; $('a').hidden = true;
+  $('q').innerHTML = txt(c).q;
+  $('a').innerHTML = txt(c).a; $('a').hidden = true;
   $('guess').value = ''; $('guess').hidden = false; $('yours').hidden = true;
   $('flip').hidden = false; $('grade').hidden = true;
   $('pbar').style.width = `${100 * pos / deck.length}%`;
@@ -532,8 +537,11 @@ function summary() {
   const miss = session.filter(s => s.g < 2);
   $('again').hidden = !miss.length;
   $('review').innerHTML = miss.map(s =>
-    `<li><b>${MARK[s.g]}</b> · <span class="badge">${s.c.group}</span><div>${s.c.q}</div><div class="muted">${s.c.a}</div></li>`).join('');
+    `<li><b>${MARK[s.g]}</b> · <span class="badge">${s.c.group}</span><div>${txt(s.c).q}</div><div class="muted">${txt(s.c).a}</div></li>`).join('');
 }
+// Bản dịch của thẻ (flashcards/i18n): đúng ngôn ngữ giao diện > en > ja > vi
+function txt(c) { return window.CCD_PICK ? window.CCD_PICK({...(c.tr || {}), [c.l]: {q: c.q, a: c.a}}) : c; }
+window.addEventListener('ccd-lang', () => { const c = deck[pos]; if (!c || $('card').hidden) return; $('q').innerHTML = txt(c).q; $('a').innerHTML = txt(c).a; });
 $('flip').onclick = flip;
 document.querySelectorAll('#grade button').forEach(b => b.onclick = () => grade(+b.dataset.g));
 $('group').onchange = () => { history.replaceState(null, '', $('group').value ? '#g=' + encodeURIComponent($('group').value) : '#'); build(); };
@@ -556,7 +564,7 @@ build();
 """
 
 
-def flashcards_page(cards):
+def flashcards_page(cards, have=(), partial=()):
     data = json.dumps(cards, ensure_ascii=False).replace('</', '<\\/')
     body = (f'<div class="fc"><h1>🃏 Flashcards {SHORT}</h1>'
             f'<p class="muted">{len(cards)} thẻ từ <code>flashcards/flashcards.md</code>. '
@@ -564,12 +572,13 @@ def flashcards_page(cards):
             f'<div class="bar"><select id="group"></select>'
             f'<label><input type="checkbox" id="weak" checked> Thẻ chưa thuộc trước</label>'
             f'<button id="shuffle">🔀 Xáo lại</button><button id="reset">Xóa tiến độ</button></div>'
+            f'{trbar("flashcards", "flashcards", list(have) + list(partial), partial) if cards else ""}'
             f'<div class="progress"><div id="pbar"></div></div>'
             f'<section id="card" class="card">'
             f'<div class="muted"><span class="badge" id="cgroup"></span> <span id="ccount"></span> · <span id="cstate"></span></div>'
-            f'<div id="q" class="q"></div>'
+            f'<div id="q" class="q" data-noi18n></div>'
             f'<textarea id="guess" placeholder="Gõ câu trả lời của bạn (không bắt buộc) rồi lật thẻ — Ctrl+Enter"></textarea>'
-            f'<div id="yours" class="yours" hidden></div><div id="a" class="a" hidden></div>'
+            f'<div id="yours" class="yours" hidden data-noi18n></div><div id="a" class="a" hidden data-noi18n></div>'
             f'<div class="actions"><button id="flip">Lật thẻ (Space)</button>'
             f'<span id="grade" hidden><button data-g="0" class="bad">❌ Chưa nhớ (1)</button> '
             f'<button data-g="1" class="warn">◐ Một phần (2)</button> '
@@ -578,7 +587,7 @@ def flashcards_page(cards):
             f'</section>'
             f'<section id="done" class="card" hidden><h2 style="margin-top:0">Hết lượt ôn</h2><p id="sumline"></p>'
             f'<div class="actions"><button id="again">🔁 Ôn lại thẻ chưa nhớ</button><button id="restart">Ôn lại cả nhóm</button></div>'
-            f'<ol id="review" class="review"></ol></section></div>'
+            f'<ol id="review" class="review" data-noi18n></ol></section></div>'
             f'<script type="application/json" id="data">{data}</script>'
             f'<script>{FLASH_JS.replace("__FLASH_KEY__", f"{COURSE_ID}-flashcards-v1")}</script>')
     return (f'<!doctype html><html lang="vi"><head><meta charset="utf-8">'
@@ -1010,6 +1019,358 @@ def main():
         use_course(course)
         build_course()
     write_portal()
+    write_i18n_asset()
+    inject_i18n()
+
+
+# ---------- ngôn ngữ giao diện (switch 🌐) và bản dịch nội dung ----------
+# Trang xuất bằng tiếng Việt (chuỗi gốc); courses/assets/i18n.js đổi chữ giao diện sang ja / en theo scripts/i18n_ui.json
+# (khóa = chuỗi tiếng Việt, {0} {1} = phần thay đổi). Vùng nội dung (bài học, đề, thẻ, output của Claude) có data-noi18n.
+# Nội dung có nhiều bản: <div class="lvs"><div class="lv" data-l="vi">…</div><div class="lv" data-l="ja">…</div></div>;
+# i18n.js hiện đúng ngôn ngữ đang chọn > en > ja > vi, thiếu bản thì thanh .trbar hiện nút 🌐 Dịch (job translate).
+
+I18N_DICT = ROOT / 'scripts' / 'i18n_ui.json'
+ASSET_DIR = ROOT / 'courses' / 'assets'
+
+
+def versions(target, ref, src):
+    """({ngôn ngữ: nội dung} gồm bản gốc + bản dịch, [ngôn ngữ có bản dịch cũ hơn bản gốc])."""
+    orig = source_lang(COURSE.languages, target, ref)
+    out, stale = {orig: src.read_text(encoding='utf-8-sig')}, []
+    for lang in UI_LANGS:
+        if lang == orig:
+            continue
+        p = translation_file(COURSE_DIR, target, ref, lang)
+        if p.exists():
+            out[lang] = p.read_text(encoding='utf-8-sig')
+            if target == 'note' and p.stat().st_mtime < src.stat().st_mtime:
+                stale.append(lang)
+    return out, stale
+
+
+def lv_block(parts, tag='div'):
+    """Các bản ngôn ngữ của cùng một nội dung; i18n.js chỉ hiện một bản."""
+    if len(parts) == 1:
+        (lang, body), = parts.items()
+        return f'<{tag} class="lvs"><{tag} class="lv" data-l="{lang}" data-noi18n>{body}</{tag}></{tag}>'
+    return (f'<{tag} class="lvs">' + ''.join(f'<{tag} class="lv" data-l="{lang}" data-noi18n>{body}</{tag}>'
+                                          for lang, body in parts.items()) + f'</{tag}>')
+
+
+def trbar(target, ref, have, stale=()):
+    """Thanh 🌐 Dịch: hiện khi ngôn ngữ đang chọn chưa có bản (hoặc bản dịch đã cũ)."""
+    return (f'<div class="trbar" hidden data-noi18n data-course="{COURSE_ID}" data-target="{target}" data-ref="{ref}" '
+            f'data-have="{",".join(have)}" data-stale="{",".join(stale)}"></div>')
+
+
+SCHED = ('vi', {})   # (ngôn ngữ gốc của lịch, {ngôn ngữ: {chuỗi gốc: bản dịch}}) của khóa đang xuất
+
+
+def tx(s, sched=None):
+    """Chuỗi của lịch (tiêu đề buổi, mục agenda) kèm các bản dịch plan/i18n/schedule.<lang>.json (nếu có)."""
+    src, maps = sched or SCHED
+    s = s or ''
+    vers = {lang: m[s.strip()] for lang, m in maps.items() if s.strip() in m}
+    if not vers:
+        return f'<span data-noi18n>{html.escape(s)}</span>'
+    return lv_block({src: html.escape(s), **{lang: html.escape(v) for lang, v in vers.items()}}, 'span')
+
+
+def schedule_trbar():
+    """Trang khóa: 🌐 Dịch lịch (tiêu đề buổi, agenda) sang ngôn ngữ giao diện; thiếu chuỗi (lịch mới) → dịch phần thiếu."""
+    src, maps = SCHED
+    need = schedule_strings(COURSE_DIR)
+    if not need:
+        return ''
+    full = [lang for lang, m in maps.items() if all(x in m for x in need)]
+    part = [lang for lang, m in maps.items() if m and lang not in full]
+    return trbar('schedule', 'schedule', [src] + full + part, part)
+
+
+def pick_part(text, row):
+    """Phần của note dùng cho buổi học (theo "Phần N" / "Part N" / "パート N"); None nếu bản này không có phần đó."""
+    pre, parts = note_parts(text)
+    numbered = {int(m.group(1)): body for title, body in parts if (m := re.search(r'(?:Phần|Part|パート)\s*(\d+)', title, re.I))}
+    nums = part_numbers(row['title'] + ' ' + row['tasks'])
+    if numbered and len(nums) == 1:
+        n = nums.pop()
+        return pre + numbered[n] if n in numbered else None
+    return text
+
+
+def note_content(target, ref, src, row=None):
+    """trbar + các bản ngôn ngữ (tài liệu chính thức, mục lục, nội dung) của một note."""
+    vers, stale = versions(target, ref, src)
+    parts = {}
+    for lang, text in vers.items():
+        if row is not None:
+            text = pick_part(text, row)
+            if text is None:
+                continue
+        body, toc = render(text, 1)
+        parts[lang] = refs_html(text) + toc_html(toc) + body
+    return trbar(target, ref, list(parts), stale) + lv_block(parts)
+
+
+def flashcard_translations():
+    """{ngôn ngữ: {id thẻ: {q, a}}} từ flashcards/i18n/flashcards.<lang>.md (dòng <!-- id:... --> trước mỗi thẻ)."""
+    out = {}
+    orig = source_lang(COURSE.languages, 'flashcards', 'flashcards')
+    for lang in UI_LANGS:
+        p = translation_file(COURSE_DIR, 'flashcards', 'flashcards', lang)
+        if lang == orig or not p.exists():
+            continue
+        lines, cur, i, found = p.read_text(encoding='utf-8-sig').splitlines(), None, 0, {}
+        while i < len(lines):
+            m = re.match(r'<!--\s*id:([0-9a-f]+)\s*-->', lines[i].strip())
+            if m:
+                cur = m.group(1)
+            elif lines[i].startswith('Q:') and cur:
+                q, a, i = [lines[i][2:].strip()], [], i + 1
+                while i < len(lines) and lines[i].strip() and not lines[i].startswith(('A:', 'Q:', '#', '<!--')):
+                    q.append(lines[i].strip())
+                    i += 1
+                if i < len(lines) and lines[i].startswith('A:'):
+                    a.append(lines[i][2:].strip())
+                    i += 1
+                    while i < len(lines) and lines[i].strip() and not lines[i].startswith(('Q:', '#', '<!--')):
+                        a.append(lines[i].strip())
+                        i += 1
+                found[cur] = {'q': md_inline('\n'.join(q)), 'a': md_inline('\n'.join(a))}
+                cur = None
+                continue
+            i += 1
+        out[lang] = found
+    return out
+
+
+def md_inline(text):
+    out = markdown.markdown(text, extensions=['nl2br'])
+    return re.sub(r'^<p>|</p>$', '', out.strip())
+
+
+def write_i18n_asset():
+    """courses/assets/i18n.js: từ điển giao diện + runtime đổi ngôn ngữ (mặc định = learner.json → learner.ui_lang)."""
+    try:
+        data = json.loads(I18N_DICT.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        data = {}
+    data = {k: v for k, v in data.items() if not k.startswith('_')}
+    ASSET_DIR.mkdir(parents=True, exist_ok=True)
+    cfg = json.dumps({'def': ui_lang(), 'dict': data}, ensure_ascii=False, separators=(',', ':'))
+    (ASSET_DIR / 'i18n.js').write_text(f'window.CCD_I18N={cfg};\n{I18N_JS}', encoding='utf-8')
+
+
+I18N_HEAD = ('<script>document.documentElement.classList.add("i18n-wait");setTimeout(function(){'
+             'document.documentElement.classList.remove("i18n-wait")},1500)</script>'
+             '<style>html.i18n-wait body{visibility:hidden}</style>')
+
+
+def inject_i18n():
+    """Gắn i18n.js vào mọi trang HTML đã xuất (cổng + trang các khóa)."""
+    pages = [ROOT / 'courses' / 'index.html'] + sorted((ROOT / 'courses').glob('*/notes/html/**/*.html'))
+    for p in pages:
+        if not p.exists():
+            continue
+        t = p.read_text(encoding='utf-8')
+        if 'ccd-i18n' in t or '<head>' not in t or '</body>' not in t:
+            continue
+        rel = os.path.relpath(ASSET_DIR / 'i18n.js', p.parent).replace(os.sep, '/')
+        t = t.replace('<head>', '<head>' + I18N_HEAD, 1)
+        i = t.rfind('</body>')
+        t = t[:i] + f'<script id="ccd-i18n" src="{rel}"></script>' + t[i:]
+        p.write_text(t, encoding='utf-8')
+
+
+I18N_JS = r"""
+(() => {
+const C = window.CCD_I18N || {def: 'ja', dict: {}};
+const NAMES = {ja: '日本語', en: 'English', vi: 'Tiếng Việt'};
+const ORDER = ['en', 'ja', 'vi'];
+const KEY = 'ccd-ui-lang';
+let lang = C.def;
+try { lang = localStorage.getItem(KEY) || C.def; } catch (e) {}
+if (!NAMES[lang]) lang = 'ja';
+window.CCD_LANG = lang;
+const exact = {}, pats = [];
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+for (const [k, v] of Object.entries(C.dict)) {
+  if (!/\{\d+\}/.test(k)) { exact[k] = v; continue; }
+  const ph = k.match(/\{\d+\}/g);
+  if (new Set(ph).size !== ph.length) continue;   // {n} lặp lại: bỏ
+  const names = [];
+  const re = new RegExp('^' + k.split(/(\{\d+\})/).map(p => {
+    const m = p.match(/^\{(\d+)\}$/);
+    if (m) { names.push(m[1]); return '([^·—]+?)'; }   // phần thay đổi không vượt qua dấu · —
+    return esc(p);
+  }).join('') + '$');
+  pats.push({re, names, v, w: k.replace(/\{\d+\}/g, '').length});
+}
+pats.sort((a, b) => b.w - a.w);
+function tr(s, L = lang) {
+  if (L === 'vi' || !s) return s;
+  const m = String(s).match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2];
+  if (!core || !/[A-Za-zÀ-ỹ]/.test(core)) return s;
+  let out = exact[core] && exact[core][L];
+  if (!out) for (const p of pats) {
+    const r = core.match(p.re);
+    if (r && p.v[L]) {
+      out = p.v[L].replace(/\{(\d+)\}/g, (_, i) => { const j = p.names.indexOf(i); return j >= 0 ? tr(r[j + 1], L) : ''; });
+      break;
+    }
+  }
+  if (!out) {   // bỏ dấu câu ở hai đầu ("Trạng thái:", "· chưa soạn", "Không có nợ bài.") rồi thử lại
+    const q = core.match(/^([·—:;,.\s]*)([\s\S]*?)([·—:;,.…\s]*)$/);
+    if (q[2] && q[2] !== core) {
+      const x = tr(q[2], L);
+      if (x !== q[2]) out = (L === 'ja' ? q[1].replace(/\.\s*$/, '。') : q[1]) + x + (L === 'ja' ? q[3].replace(/^\./, '。').replace(/:/, '：') : q[3]);
+    }
+  }
+  if (!out) {   // "12 thẻ", "3 buổi": số + chữ
+    const q = core.match(/^([\d.,/%]+)\s+([\s\S]+)$/);
+    if (q) { const x = tr(q[2], L); if (x !== q[2]) out = q[1] + ' ' + x; }
+  }
+  if (!out) for (const sep of [' · ', ' — ']) {   // chuỗi ghép: dịch từng đoạn
+    if (!core.includes(sep)) continue;
+    const parts = core.split(sep), done = parts.map(x => tr(x, L));
+    if (done.some((x, i) => x !== parts[i])) { out = done.join(sep); break; }
+  }
+  return out ? m[1] + out + m[3] : s;
+}
+const trm = s => String(s).split('\n').map(x => tr(x)).join('\n');
+window.CCD_TR = tr;
+const orig = new WeakMap();
+const skipped = el => { const s = el.closest('[data-noi18n],[data-i18n],script,style,textarea,code,pre,kbd'); return s && !s.hasAttribute('data-i18n'); };
+function doText(n) {
+  const p = n.parentElement;
+  if (!p || skipped(p)) return;
+  if (!orig.has(n)) orig.set(n, n.nodeValue);
+  const v = tr(orig.get(n));
+  if (n.nodeValue !== v) n.nodeValue = v;
+}
+const ATTRS = ['title', 'placeholder', 'aria-label'];
+function doEl(el) {
+  if (!ATTRS.some(a => el.hasAttribute(a)) || skipped(el)) return;
+  for (const a of ATTRS) {
+    if (!el.hasAttribute(a)) continue;
+    const k = 'i18nO' + a.replace('-', '');
+    if (!(k in el.dataset)) el.dataset[k] = el.getAttribute(a);
+    el.setAttribute(a, tr(el.dataset[k]));
+  }
+}
+function walk(root) {
+  if (!root) return;
+  if (root.nodeType === 3) return doText(root);
+  if (root.nodeType !== 1) return;
+  doEl(root);
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) n.nodeType === 3 ? doText(n) : doEl(n);
+}
+const pickLang = have => have.includes(lang) ? lang : (ORDER.find(l => have.includes(l)) || have[0]);
+window.CCD_PICK = map => map[pickLang(Object.keys(map))];
+function versions() {
+  document.querySelectorAll('.lvs').forEach(box => {
+    const kids = [...box.children].filter(c => c.dataset && c.dataset.l);
+    const L = pickLang(kids.map(c => c.dataset.l));
+    kids.forEach(c => { c.hidden = c.dataset.l !== L; });
+  });
+}
+const TXT = {
+  ja: {miss: L => `日本語版はまだありません（${NAMES[L]}で表示中）。`, stale: '日本語訳は原文の更新前のものです。',
+       go: '🌐 日本語に翻訳', redo: '🌐 再翻訳', part: 'まだ日本語に翻訳されていない部分があります。', more: '🌐 残りを翻訳', run: '⏳ 翻訳中…（数分）', fail: '翻訳できませんでした: ',
+       ask: 'Claude Code に日本語へ翻訳させますか？\nバックグラウンドで数分かかり、Claude Code の利用枠を使います。',
+       need: 'ローカルサーバー（保存モード）が必要です。プロジェクトで Claude Code のセッションを開いてください。'},
+  en: {miss: L => `No English version yet (showing ${NAMES[L]}).`, stale: 'The English translation is older than the original.',
+       go: '🌐 Translate into English', redo: '🌐 Translate again', part: 'Some parts are not in English yet.', more: '🌐 Translate the rest', run: '⏳ Translating… (a few minutes)', fail: 'Translation failed: ',
+       ask: 'Ask Claude Code to translate this into English?\nRuns in the background for a few minutes and uses your Claude Code quota.',
+       need: 'The local server (save mode) is required — open a Claude Code session in the project.'},
+  vi: {miss: L => `Chưa có bản tiếng Việt (đang hiện bản ${NAMES[L]}).`, stale: 'Bản tiếng Việt cũ hơn bản gốc.',
+       go: '🌐 Dịch sang tiếng Việt', redo: '🌐 Dịch lại', part: 'Còn phần chưa có bản tiếng Việt.', more: '🌐 Dịch phần còn thiếu', run: '⏳ Đang dịch… (vài phút)', fail: 'Không dịch được: ',
+       ask: 'Nhờ Claude Code dịch sang tiếng Việt?\nChạy ngầm vài phút, dùng hạn mức Claude Code của bạn.',
+       need: 'Cần chế độ lưu (server cục bộ) — mở một phiên Claude Code trong dự án.'},
+};
+const HTTP = location.protocol === 'http:' && /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+const jobKey = b => `${b.dataset.target}-${b.dataset.ref}-${lang}`;
+async function jobState(b) {
+  const j = await (await fetch(`/api/${encodeURIComponent(b.dataset.course)}/job`, {cache: 'no-store'})).json();
+  return (j.jobs || []).find(x => x.kind === 'translate' && x.key === jobKey(b));
+}
+function watch(b, btn) {
+  const T = TXT[lang];
+  btn.disabled = true; btn.textContent = T.run;
+  const iv = setInterval(async () => {
+    let job; try { job = await jobState(b); } catch (e) { return; }
+    if (!job || job.state === 'running') return;
+    clearInterval(iv);
+    if (job.state === 'done') location.reload();
+    else { _alert(T.fail + (job.error || '')); btn.disabled = false; btn.textContent = T.go; }
+  }, 5000);
+}
+async function translate(b, btn) {
+  const T = TXT[lang];
+  if (!HTTP) { _alert(T.need); return; }
+  if (!_confirm(T.ask)) return;
+  try {
+    const r = await fetch(`/api/${encodeURIComponent(b.dataset.course)}/job`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({kind: 'translate', key: '', target: b.dataset.target, ref: b.dataset.ref, lang})});
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  } catch (e) { _alert(T.fail + tr(e.message)); return; }
+  watch(b, btn);
+}
+function trbars() {
+  document.querySelectorAll('.trbar').forEach(b => {
+    const have = (b.dataset.have || '').split(',').filter(Boolean), stale = (b.dataset.stale || '').split(',').filter(Boolean);
+    const miss = !have.includes(lang), old = stale.includes(lang);
+    b.hidden = !(miss || old);
+    if (b.hidden) return;
+    const T = TXT[lang];
+    const part = ['flashcards', 'schedule'].includes(b.dataset.target);   // stale = còn mục chưa dịch
+    b.innerHTML = `<span>${miss ? T.miss(pickLang(have)) : (part ? T.part : T.stale)}</span> <button type="button">${miss ? T.go : (part ? T.more : T.redo)}</button>`;
+    const btn = b.querySelector('button');
+    btn.onclick = () => translate(b, btn);
+    if (HTTP) jobState(b).then(job => { if (job && job.state === 'running') watch(b, btn); }).catch(() => {});
+  });
+}
+const _confirm = window.confirm.bind(window), _prompt = window.prompt.bind(window), _alert = window.alert.bind(window);
+window.confirm = m => _confirm(trm(m));
+window.prompt = (m, d) => _prompt(trm(m), d);
+window.alert = m => _alert(trm(m));
+const title0 = document.title;
+function apply() {
+  document.documentElement.lang = lang;
+  walk(document.body);
+  document.title = tr(title0);
+  versions();
+  trbars();
+}
+function setLang(L) {
+  lang = window.CCD_LANG = L;
+  try { localStorage.setItem(KEY, L); } catch (e) {}
+  apply();
+  window.dispatchEvent(new CustomEvent('ccd-lang', {detail: L}));
+  if (HTTP) fetch('/api/ui', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({lang: L})}).catch(() => {});
+}
+const css = document.createElement('style');
+css.textContent = '.langsel{margin-left:auto;font:inherit;font-size:13px;padding:1px 4px;border:1px solid var(--line);border-radius:6px;'
+  + 'background:var(--bg);color:var(--fg)}.langsel.float{position:fixed;top:10px;right:14px;z-index:9}'
+  + '.trbar{border:1px dashed var(--accent);border-radius:8px;padding:6px 12px;margin:10px 0;color:var(--muted);font-size:14px}'
+  + '.trbar button{font:inherit;font-size:13px;margin-left:6px;padding:2px 10px;border-radius:6px;border:1px solid var(--accent);'
+  + 'background:var(--soft);color:var(--accent);cursor:pointer}.trbar button:disabled{opacity:.7;cursor:default}';
+document.head.appendChild(css);
+const sel = document.createElement('select');
+sel.setAttribute('data-noi18n', ''); sel.title = '🌐';
+for (const l of ['ja', 'en', 'vi']) sel.add(new Option('🌐 ' + NAMES[l], l));
+sel.value = lang;
+sel.onchange = () => setLang(sel.value);
+const nav = document.querySelector('nav.top');
+if (nav) { sel.className = 'langsel'; nav.appendChild(sel); } else { sel.className = 'langsel float'; document.body.appendChild(sel); }
+apply();
+new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(walk); }).observe(document.body, {childList: true, subtree: true});
+document.documentElement.classList.remove('i18n-wait');
+window.dispatchEvent(new CustomEvent('ccd-lang', {detail: lang}));
+})();
+"""
 
 
 def proposed_box():
@@ -1021,7 +1382,7 @@ def proposed_box():
     new = {r['date']: r for r in prop}
     sig = lambda r: (r['type'], r['title'], r['minutes']) if r else None
     changed = [d for d in sorted(set(cur) | set(new)) if sig(cur.get(d)) != sig(new.get(d))]
-    cell = lambda r: (f'{html.escape(r["title"])} <span class="muted">· {r["minutes"]}′</span>' if r else '<span class="muted">—</span>')
+    cell = lambda r: (f'{tx(r["title"])} <span class="muted">· {r["minutes"]}′</span>' if r else '<span class="muted">—</span>')
     rows = ''.join(f'<tr><td>{d[8:]}/{d[5:7]}</td><td>{cell(cur.get(d))}</td><td>{cell(new.get(d))}</td></tr>' for d in changed[:60])
     more = f'<p class="muted">… và {len(changed) - 60} ngày khác.</p>' if len(changed) > 60 else ''
     return (f'<section class="task"><b>🗓 Lịch đề xuất</b> — {len(prop)} buổi (lịch hiện tại {len(cur)} buổi), '
@@ -1052,7 +1413,14 @@ def build_course():
 
     cards = parse_flashcards()
     groups = list(dict.fromkeys(c['group'] for c in cards))
-    (OUT / 'flashcards.html').write_text(flashcards_page(cards), encoding='utf-8')
+    fc_lang = source_lang(COURSE.languages, 'flashcards', 'flashcards')
+    fc_tr = flashcard_translations()
+    for c in cards:
+        c['l'] = fc_lang
+        c['tr'] = {lang: m[c['id']] for lang, m in fc_tr.items() if c['id'] in m}
+    fc_have = [fc_lang] + [lang for lang, m in fc_tr.items() if m and all(c['id'] in m for c in cards)]
+    fc_part = [lang for lang, m in fc_tr.items() if m and lang not in fc_have]
+    (OUT / 'flashcards.html').write_text(flashcards_page(cards, fc_have, fc_part), encoding='utf-8')
     sa = parse_self_assessment()
     if sa:
         (OUT / 'self-assessment.html').write_text(self_assessment_page(sa), encoding='utf-8')
@@ -1068,10 +1436,8 @@ def build_course():
     sources = [(p, p.stem, topic_title(p.stem)) for p in sorted(NOTES.glob('*.md'))
                if p.stem not in {s for _, s, _ in EXTRA_PAGES}]
     for src, name, title in sources + [e for e in EXTRA_PAGES if e[0].exists()]:
-        text = src.read_text(encoding='utf-8-sig')
-        body, toc = render(text, 1)
-        (OUT / 'topics' / f'{name}.html').write_text(page(title, refs_html(text) + toc_html(toc) + body, 1),
-                                                     encoding='utf-8')
+        target = 'flashcards' if name == 'flashcards' else 'note'
+        (OUT / 'topics' / f'{name}.html').write_text(page(title, note_content(target, name, src), 1), encoding='utf-8')
         topic_pages[name] = title
 
     # Trang theo ngày học
@@ -1095,7 +1461,7 @@ def build_course():
         states, complete = agenda_status(COURSE_DIR, d, r['tasks'], ticks, score_days)
         ck = ('' if entry or d > today else
               f'<a class="ckbtn" href="../index.html#checkin={d}" data-ckfor="{d}"{"" if complete else " hidden"}>✅ Check-in</a>')
-        task = (f'<section class="task"><h2>{r["dow"]} {d[8:]}/{d[5:7]}/{d[:4]} · {html.escape(r["title"])}</h2>'
+        task = (f'<section class="task"><h2>{r["dow"]} {d[8:]}/{d[5:7]}/{d[:4]} · {tx(r["title"])}</h2>'
                 f'<div class="meta">Tuần {r["week"]} · {TYPE_LABEL.get(r["type"], r["type"])} · '
                 f'{r["minutes"]} phút{q} · {status}</div>{task_list(r["tasks"], bool(entry), d, states)}'
                 + ''.join(f'<div class="meta">Đọc thêm: {related_link(n, r, "../", groups)}</div>'
@@ -1105,10 +1471,10 @@ def build_course():
                   f'<button class="job ljob" data-kind="flashcard" title="Nhờ Claude Code bổ sung flashcard cho các ý của bài này chưa có thẻ">🃏 Tạo flashcard</button>'
                   f'{ck}</div>'
                 + (f'<div class="muted">Tick đủ agenda thì hiện nút ✅ Check-in.</div>' if ck and not complete else '')
-                + f'<div id="msg" class="muted"></div><div id="lout" class="task" style="white-space:pre-wrap" hidden></div>'
+                + f'<div id="msg" class="muted"></div><div id="lout" class="task" style="white-space:pre-wrap" hidden data-noi18n></div>'
                 + '</section>')
 
-        body, toc = render(text, 1)
+        content = note_content('note', s, NOTES / f'{s}.md', r)
         folder = OUT / d.replace('-', '')
         folder.mkdir(exist_ok=True)
         fname = f'{s}-phan-{label.split()[-1]}.html' if label else f'{s}.html'
@@ -1116,7 +1482,7 @@ def build_course():
         script = (f'<style>{JOBS_CSS}</style><script type="application/json" id="ls-data">'
                   f'{json.dumps({"course": COURSE_ID, "date": d, "page": page_url(f"{folder.name}/{fname}")})}</script>'
                   f'<script>{SAVER_JS}{AGENDA_JS}{LESSON_JS}</script>')
-        (folder / fname).write_text(page(f'{d} · {r["title"]}', task + refs_html(text) + toc_html(toc) + body + script,
+        (folder / fname).write_text(page(f'{d} · {r["title"]}', task + content + script,
                                          1, crumbs), encoding='utf-8')
         day_links[d] = (f'{folder.name}/{fname}', label)
         study_days.setdefault(s, []).append(d)
@@ -1364,11 +1730,11 @@ def build_index(plan, logs, scores, stats, moved, day_links, study_days, topic_p
         acts.append(f'<button class="job mini" data-kind="lich" data-key="{d}" title="Lịch chi tiết ngày này (/lich)">📋</button>')
         docs.append(''.join(acts))
         sc = ' · '.join(result_link(s) for s in score_by_date.get(d, []))
-        topic = '' if r['topic'] == 'Tổng hợp' else f'<div class="muted">{html.escape(r["topic"])}</div>'
+        topic = '' if r['topic'] == 'Tổng hợp' else f'<div class="muted" data-noi18n>{html.escape(r["topic"])}</div>'
         rows_html.append(
             f'<tr class="{cls.strip()}"><td style="white-space:nowrap">{r["dow"]} {d[8:]}/{d[5:7]}</td>'
             f'<td><span class="badge">{TYPE_LABEL.get(r["type"], r["type"])}</span></td>'
-            f'<td>{html.escape(r["title"])}{topic}</td><td>{r["minutes"]}′</td>'
+            f'<td>{tx(r["title"])}{topic}</td><td>{r["minutes"]}′</td>'
             f'<td>{status}{"<br>" + sc if sc else ""}</td><td>{"<br>".join(docs)}</td></tr>')
 
     topic_cards = []
@@ -1396,7 +1762,7 @@ def build_index(plan, logs, scores, stats, moved, day_links, study_days, topic_p
             f'<button class="job" data-kind="tiendo" data-key="replan" title="Nhờ Claude Code lập lịch bù (chưa áp dụng cho tới khi bạn bấm Áp dụng)">🗓 Replan</button></div>'
             + proposed_box() +
             f'<div id="msg" class="muted"></div>'
-            f'<section id="out" class="task" hidden><h2 id="outt"></h2><div id="outb"></div></section>'
+            f'<section id="out" class="task" hidden><h2 id="outt"></h2><div id="outb" data-noi18n></div></section>'
             f'<dialog id="ck"><form id="ckform"><b>✅ Check-in buổi <span id="ckdate"></span></b>'
             f'<label>Trạng thái <select id="ckstatus"><option value="done">Hoàn thành</option>'
             f'<option value="partial">Một phần</option><option value="skipped">Bỏ buổi</option></select></label>'
@@ -1411,6 +1777,7 @@ def build_index(plan, logs, scores, stats, moved, day_links, study_days, topic_p
             f'<tbody>{"".join(rows_html)}</tbody></table>'
             f'<h2 id="topics">Theo chủ đề</h2><div class="cards">{"".join(topic_cards)}</div>'
             f'<h2>Khác</h2><ul>{extras}</ul>')
+    body = body.replace('<h2>Theo ngày học</h2>', '<h2>Theo ngày học</h2>' + schedule_trbar(), 1)
     return (f'<!doctype html><html lang="vi"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>Tài liệu học {SHORT}</title><style>{CSS}{RESULT_CSS}{JOBS_CSS}</style></head><body>{nav_html(0)}<main>{body}</main>'
@@ -1523,18 +1890,25 @@ Saver.start(() => (Object.keys(st.ans).length ? st : null), setMsg, 'bấm Nộp
 """
 
 
-def exam_take_page(eid, text, results):
-    """Trang làm bài: dựng từ <id>.md (không có đáp án). results: [Path] các result đã có."""
+def exam_take_page(eid, text, results, src=None):
+    """Trang làm bài: dựng từ <id>.md (không có đáp án) + bản dịch exams/<ngày>/i18n/<id>.<lang>.md (cùng số câu, chữ cái).
+    results: [Path] các result đã có."""
     qs = parse_exam(text)
     meta = exam_meta(text)
+    vers = versions('exam', eid, src)[0] if src else {source_lang(COURSE.languages, 'exam', eid): text}
+    parsed = {lang: {q['n']: q for q in parse_exam(t)} for lang, t in vers.items()}
+    have = [lang for lang, m in parsed.items() if all(q['n'] in m for q in qs)]
     cards = []
     for q in qs:
         multi = q['multi']
+        bodies = {lang: render(m[q['n']]['body'], 1)[0] for lang, m in parsed.items() if q['n'] in m}
+        optx = {lang: dict(m[q['n']]['options']) for lang, m in parsed.items() if q['n'] in m}
         opts = ''.join(
             f'<label class="opt"><input class="o" type="{"checkbox" if multi > 1 else "radio"}" name="q{q["n"]}" value="{L}">'
-            f'<b>{L}.</b><div class="t">{render(t, 1)[0]}</div></label>' for L, t in q['options'])
+            f'<b>{L}.</b><div class="t">{lv_block({lang: render(o[L], 1)[0] for lang, o in optx.items() if L in o})}</div></label>'
+            for L, t in q['options'])
         cards.append(f'<section class="q" id="q{q["n"]}" data-n="{q["n"]}" data-multi="{multi}"><h3>Câu {q["n"]}</h3>'
-                     f'{render(q["body"], 1)[0]}<fieldset>{opts}'
+                     f'{lv_block(bodies)}<fieldset>{opts}'
                      f'<label class="muted"><input class="g" type="checkbox"> Đoán (?)</label></fieldset></section>')
     last = sorted(results)[-1] if results else None
     data = json.dumps({'course': COURSE_ID, 'id': eid, 'page': page_url(f'exams/{eid}.html'), 'minutes': meta['minutes'],
@@ -1548,6 +1922,7 @@ def exam_take_page(eid, text, results):
             f'<div class="bar"><span id="timer" class="timer"></span><span id="count" class="muted"></span>'
             f'<button id="submit" class="primary">📨 Nộp bài</button><button id="retake" hidden>🔁 Làm lại (retake)</button>'
             f'<span id="msg" class="muted"></span></div>'
+            f'{trbar("exam", eid, have) if src else ""}'
             f'{graded}<div id="result" class="sum" hidden></div><div id="nav" class="nav"></div>'
             + ''.join(cards) +
             f'<p><button id="submit2" class="primary">📨 Nộp bài</button></p></div>'
@@ -1609,7 +1984,7 @@ def build_exams(scores, today):
             text = e['q'].read_text(encoding='utf-8-sig')
             title = text.splitlines()[0].lstrip('# ').strip() if text.strip() else eid
             if parse_exam(text):
-                (OUT / 'exams' / f'{eid}.html').write_text(exam_take_page(eid, text, e['results']), encoding='utf-8')
+                (OUT / 'exams' / f'{eid}.html').write_text(exam_take_page(eid, text, e['results'], e['q']), encoding='utf-8')
                 links.append(f'<a href="exams/{eid}.html">{"📄 Đề" if e["results"] else "✍️ Làm bài"}</a>')
             else:
                 body, toc = render(text, 1)
@@ -1623,7 +1998,7 @@ def build_exams(scores, today):
         for r in sorted(e['results']):
             rname = r.name[:-3]
             body, toc = render(r.read_text(encoding='utf-8-sig'), 1)
-            (OUT / 'exams' / f'{rname}.html').write_text(page(f'{SHORT} · {rname}', toc_html(toc) + body, 1),
+            (OUT / 'exams' / f'{rname}.html').write_text(page(f'{SHORT} · {rname}', toc_html(toc) + f'<div data-noi18n>{body}</div>', 1),
                                                        encoding='utf-8')
             links.append(f'<a href="exams/{rname}.html">✅ {html.escape(rname.split(".", 1)[1])}</a>')
         sc = by_id.get(eid, [])
@@ -2038,7 +2413,7 @@ def build_results(plan, logs, scores, today):
         states, complete = agenda_status(COURSE_DIR, r['date'], r['tasks'])
         return (f'<a class="ckbtn" href="index.html#checkin={r["date"]}">✅ Check-in</a>' if complete else
                 f'<span class="muted">agenda {sum(map(bool, states))}/{len(states)} — tick ở <a href="index.html">trang lịch</a></span>')
-    debt = ''.join(f'<li>{r["date"][8:]}/{r["date"][5:7]} · {html.escape(r["title"])} · {debt_act(r)}</li>'
+    debt = ''.join(f'<li>{r["date"][8:]}/{r["date"][5:7]} · {tx(r["title"])} · {debt_act(r)}</li>'
                    for r in st['backlog'])
     recent = sorted(logs.values(), key=lambda r: r['date'])[-10:]
     mark = {'done': ('good', 'done'), 'partial': ('warning', 'partial'), 'skipped': ('critical', 'skipped')}
@@ -2461,7 +2836,7 @@ def write_portal():
             total += mins if r['type'] != 'exam' else 0
             st = (f'<span class="ok">✅ {info["today_entry"]["status"]}</span>' if info['today_entry']
                   else '<span class="warn">chưa check-in</span>')
-            today_rows.append(f'<tr><td><b>{html.escape(c.short)}</b></td><td>{html.escape(r["title"])}</td>'
+            today_rows.append(f'<tr><td><b>{html.escape(c.short)}</b></td><td>{tx(r["title"], load_schedule_tr(c.dir, c.languages))}</td>'
                               f'<td>{mins}′</td><td>{st}</td><td>'
                               + ('' if info['today_entry'] else today_ck(c, base, r, today))
                               + '</td></tr>')

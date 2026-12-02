@@ -32,6 +32,8 @@ courses/*/notes/html/
 
 # Cổng tổng hợp các khóa (scripts/export_notes_html.py)
 courses/index.html
+# Từ điển + runtime đổi ngôn ngữ giao diện (tạo từ scripts/i18n_ui.json)
+courses/assets/
 
 # Log các job chạy từ trang web (scripts/notes_server.py) và cache
 .cache/
@@ -41,8 +43,9 @@ courses/index.html
 .vscode/
 .idea/
 
-# Bản thuyết trình
+# Bản thuyết trình: chỉ slide giới thiệu hệ thống trong docs/ là tài liệu chung (lên repo public)
 *.pptx
+!docs/*.pptx
 ~$*
 
 # Python cache

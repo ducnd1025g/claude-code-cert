@@ -42,7 +42,9 @@ Repo này là **khung dùng chung**: mỗi người clone về và có bộ dữ
 
 Ngày mock chạy `/mock <khóa> N` theo lịch, sau đó `/tiendo <khóa> tuan`. Không cần nhớ lệnh: nói "hôm nay học gì", "học xong rồi", "cho mình làm quiz"… Claude tự gọi lệnh tương ứng.
 
-Các nút trên trang web (✨ soạn bài, 📝 ra đề, ✅ check-in, 🗓 lập lịch) chạy ngầm `claude -p` bằng **hạn mức Claude Code của chính bạn** (không cần API key).
+Giao diện web mặc định **日本語**, đổi sang English / Tiếng Việt bằng ô **🌐** góc trên bên phải (chỉ đổi giao diện). Bài học, đề, flashcard, tiêu đề buổi trong lịch giữ ngôn ngữ chọn lúc khởi tạo; chưa có bản đúng ngôn ngữ giao diện thì hiện bản theo thứ tự ngôn ngữ đang chọn > English > 日本語 > Tiếng Việt, kèm nút **🌐 Dịch** để Claude dịch riêng bài đó ([HUONG-DAN.md](HUONG-DAN.md) mục 4.5).
+
+Trên web làm được hết mà không gõ lệnh: mỗi buổi trong lịch có agenda để tick, **✅ Check-in** chỉ hiện khi tick đủ agenda; trang bài học có **📝 Tạo quiz** và **🃏 Tạo flashcard**, đề ra cho buổi nào hiện ở buổi đó; trang khóa có **🗓 Replan** (lịch đề xuất → ✅ Áp dụng / ✗ Bỏ). Các nút gọi Claude (✨ 📝 🃏 ✅ 🗓) chạy ngầm `claude -p` bằng **hạn mức Claude Code của chính bạn** (không cần API key). Chi tiết, có hình: [HUONG-DAN.md](HUONG-DAN.md) mục 4.4.
 
 ## Lệnh
 
@@ -62,16 +64,16 @@ Tham số khóa đặt ở đầu và có thể bỏ qua (khi đó tự chọn k
 
 `/skilljar` cần tài khoản Skilljar (Claude Partner Network) và extension Claude in Chrome kết nối với trình duyệt đang đăng nhập. Claude chỉ đọc, không nộp checkpoint, chỉ bấm đăng ký course khi bạn thêm `dangky`.
 
-Bỏ lỡ buổi học: `/checkin f 2026-12-05 skip`. Học bù ngày cũ: `/checkin f 2026-12-05 done 45`.
+Bỏ lỡ buổi học: `/checkin f 2026-12-05 skip`. Học bù ngày cũ: `/checkin f 2026-12-05 done 45`. Check-in `partial` / `skip` làm trong chat (trên web nút Check-in chỉ hiện khi agenda đã xong).
 
-**Web:** mở `courses/index.html` → danh sách khóa → từng khóa: 📊 kết quả · 📅 lịch · 📚 chủ đề · 📝 đề thi · 🃏 flashcards · 📘 Exam Guide · 🎓 Skilljar (danh mục prep course, đã đọc / chưa). Tạo lại: `python scripts/export_notes_html.py`. **Excel:** `courses/<id>/Lich-hoc-*.xlsx`, tự cập nhật sau mỗi `/checkin`.
+**Web:** mở `courses/index.html` → danh sách khóa → từng khóa: 📊 kết quả · 📅 lịch · 📚 chủ đề · 📝 đề thi · 🃏 flashcards · 📘 Exam Guide · 🎓 Skilljar (danh mục prep course, đã đọc / chưa). Tạo lại: nút **🔄 Cập nhật trang** đầu trang, hoặc `python scripts/export_notes_html.py`. **Excel:** `courses/<id>/Lich-hoc-*.xlsx`, tự cập nhật sau mỗi `/checkin`.
 
 ## Dữ liệu của bạn
 
 | Dùng chung (có trong repo này) | Cá nhân (`.gitignore`, chỉ trên máy bạn) |
 |---|---|
 | `courses.json` (danh mục khóa, giá trị mặc định) | `learner.json` (quỹ phút, ngôn ngữ, trạng thái + ngày thi từng khóa), `learner.md` (hồ sơ) |
-| `courses/<id>/course.json`, `COURSE.md`, `exam-guide.md` (bản tóm tắt + link Skilljar) | `courses/<id>/plan/`, `progress/`, `exams/`, `reports/`, `flashcards/` |
+| `courses/<id>/course.json`, `COURSE.md`, `exam-guide.md` (bản tóm tắt + link Skilljar) | `courses/<id>/plan/`, `progress/` (gồm agenda đã tick, đề thuộc buổi nào), `exams/`, `reports/`, `flashcards/` (kể cả bản dịch `*/i18n/`) |
 | `courses/<id>/notes/release-updates.md` | các file khác trong `notes/` (bài học, sổ bẫy, tự đánh giá, note Skilljar), `notes/html/` |
 | `.claude/` (agent, skill, hook), `scripts/`, `templates/` | PDF tự tải về `docs/`, Excel, `.cache/` (log), `.vscode/`, `.data-git/` |
 
@@ -123,6 +125,7 @@ Rồi vào repo dữ liệu trên GitHub → Settings → Secrets and variables 
 | `scripts/` | `learner.py` (dữ liệu cá nhân), `data_sync.py` (sao lưu), `status.ps1`, `day.ps1`, `export_*.py`, `notes_server.py` (web), `git_sync.py` (maintainer), `skilljar_index.py` (danh mục Skilljar trong `COURSE.md`), `course.ps1` / `courselib.py` |
 | `.claude/` | Agent dùng chung (`ccd-coach`, `ccd-tutor`, `ccd-examiner`, `ccd-grader`), skill (lệnh), hook SessionStart |
 | `templates/data-repo/` | Mẫu workflow nhắc học cho repo dữ liệu private |
+| `scripts/i18n_ui.json` | Từ điển giao diện web vi → ja / en (nút 🌐); kiểm tra chuỗi thiếu: `python scripts/i18n_check.py` |
 | `docs/images/` | Ảnh chụp màn hình dùng trong hướng dẫn (dữ liệu demo, không phải dữ liệu thật) |
 | `.github/workflows/guard.yml` | CI: chặn dữ liệu cá nhân / PDF / secret, thử khởi tạo bản clone sạch |
 

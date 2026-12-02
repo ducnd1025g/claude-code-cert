@@ -152,7 +152,7 @@ KEEP_IN_NOTES = {'release-updates.md'}   # file của repo khung trong thư mụ
 def reset_targets() -> list[Path]:
     """Mọi dữ liệu cá nhân trên máy (khớp .gitignore). File của repo khung (git theo dõi) không bao giờ nằm trong danh sách."""
     out = [ROOT / p for p in ('learner.json', 'learner.md', '.line-secret.json', '.slack-secret.json',
-                              '.data-git', '.data-git.tmp', 'courses/index.html')]
+                              '.data-git', '.data-git.tmp', 'courses/index.html', 'courses/assets')]
     for d in sorted(p for p in (ROOT / 'courses').glob('*') if p.is_dir()):
         out += [d / part for part in COURSE_PERSONAL]
         if (d / 'notes').is_dir():

@@ -30,6 +30,7 @@ Phục vụ thư mục courses/ tại http://127.0.0.1:<cổng>/ (cổng đầu 
     POST /api/git                          {message, push} → git_sync.commit (chỉ phần dùng chung theo .gitignore; chỉ maintainer)
     POST /api/<khóa>/agenda                {date, done: [chỉ số mục]} → progress/agenda.json (tick agenda của buổi; xong hết thì
                                            trang hiện nút ✅ Check-in), xuất lại HTML của khóa
+    POST /api/ui                           {lang: ja|en|vi} → learner.json learner.ui_lang (ngôn ngữ giao diện, nút 🌐)
     POST /api/export                       {course?} → nút 🔄 Cập nhật trang: chạy lại export_notes_html.py (một khóa, hoặc
                                            mọi khóa đang học + cổng khi không truyền course)
 Sau mỗi lần ghi, xuất lại HTML của khóa (export_notes_html.py) sau vài giây.
@@ -53,7 +54,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from courselib import (PROFILE_MD, ROOT, agenda_items, agenda_status, is_maintainer, registry, resolve,  # noqa: E402
-                       save_agenda, save_exam_day, save_profile, save_settings, set_course_state)
+                       save_agenda, save_exam_day, save_profile, save_settings, set_course_state,
+                       annotate_flashcards, set_ui_lang, source_lang, translation_file, translation_source, UI_LANGS,
+                       schedule_strings)
 from selfcheck import apply_samples, apply_self_assessment  # noqa: E402
 from exam_web import grade  # noqa: E402
 import git_sync  # noqa: E402
@@ -114,7 +117,9 @@ def export_now(course_id, exam_id=None):
 def export_pages(course_id=''):
     """Xuất lại HTML theo yêu cầu từ trang: một khóa (kèm cổng), hoặc mọi khóa đang học + cổng."""
     args = [sys.executable, str(ROOT / 'scripts' / 'export_notes_html.py')]
-    if course_id:
+    if course_id == '__portal__':
+        args.append('--portal')
+    elif course_id:
         try:
             args += ['--course', resolve(course_id).id]
         except SystemExit as e:
@@ -136,7 +141,8 @@ def export_pages(course_id=''):
 
 JOBS, JOB_LOCK = {}, threading.Lock()      # (course_id, kind, key) → {kind, key, state, started, log, error, page, output}
 JOB_TIMEOUT = 40 * 60
-KINDS = ('hoc', 'quiz', 'mock', 'checkin', 'lich', 'tiendo', 'plan', 'activate', 'examdate', 'applyplan', 'flashcard')
+KINDS = ('hoc', 'quiz', 'mock', 'checkin', 'lich', 'tiendo', 'plan', 'activate', 'examdate', 'applyplan', 'flashcard',
+         'translate')
 NO_LESSON_TYPES = {'mock', 'quiz', 'exam', 'setup', 'rest'}
 ALLOWED_TOOLS = [
     'Read', 'Write', 'Edit', 'Glob', 'Grep', 'WebSearch', 'WebFetch', 'Agent', 'Task', 'Skill', 'SendMessage',
@@ -200,6 +206,8 @@ def build_job(course, kind, key, data):
         return course_job(course, kind)
     if kind in ('examdate', 'applyplan'):
         return active_course_job(course, kind, data)
+    if kind == 'translate':
+        return translate_job(course, data)
     if kind == 'tiendo' and key == 'replan':
         return replan_job(course, data)
     if kind == 'tiendo':
@@ -397,6 +405,67 @@ def replan_job(course, data):
     return prompt, lambda: (prop.exists() and prop.stat().st_mtime != before, None)
 
 
+LANG_FULL = {'ja': 'tiếng Nhật (日本語)', 'en': 'tiếng Anh (English)', 'vi': 'tiếng Việt'}
+
+
+def translate_key(data):
+    return f"{data.get('target', '')}-{data.get('ref', '')}-{data.get('lang', '')}"
+
+
+def translate_job(course, data):
+    """Nút 🌐 Dịch: Claude dịch một bài học / đề / bộ flashcard sang ngôn ngữ đang chọn trên giao diện."""
+    target, ref, lang = str(data.get('target', '')), str(data.get('ref', '')), str(data.get('lang', ''))
+    if lang not in UI_LANGS:
+        raise ValueError('ngôn ngữ đích không hợp lệ')
+    src, _, _ = translation_source(course.dir, target, ref)
+    if not src.exists():
+        raise ValueError('không có bản gốc để dịch')
+    if source_lang(course.languages, target, ref) == lang:
+        raise ValueError('bản gốc đã là ngôn ngữ này')
+    dst = translation_file(course.dir, target, ref, lang)
+    rel = lambda p: p.relative_to(ROOT).as_posix()
+    common = (f'{WEB_NOTE} Dịch sang {LANG_FULL[lang]} và ghi vào `{rel(dst)}` (tạo thư mục nếu chưa có). Quy tắc: giữ nguyên '
+              f'cấu trúc Markdown (số lượng và cấp heading, bảng, danh sách, link, khối `<details>`); KHÔNG dịch khối code, '
+              f'lệnh, tên file, tên tham số, model ID, con số; thuật ngữ kỹ thuật (Claude API, MCP, agent, prompt caching, '
+              f'tool use, eval...) giữ tiếng Anh như dev bản xứ vẫn viết. Chỉ ghi đúng file đó, không sửa file nào khác. ')
+    if target == 'note':
+        prompt = (common + f'File gốc: `{rel(src)}` (bài học). Heading "Phần N" dịch thành "Part N" (en) / "パート N" (ja) / '
+                  f'"Phần N" (vi), giữ số N. Sau đó chạy `python scripts/export_notes_html.py --course {course.id}`. '
+                  f'Trả lời 1 dòng: đã dịch file nào.')
+    elif target == 'exam':
+        prompt = (common + f'File gốc: `{rel(src)}` (đề thi, không có đáp án; KHÔNG đọc file *.key.md). Giữ nguyên dòng đầu '
+                  f'(`# <id> · ...`), các nhãn `### Câu N`, số câu, thứ tự và chữ cái lựa chọn (`A.` `B.` ...) để dùng chung '
+                  f'đáp án. Câu chọn nhiều ghi đúng cụm của ngôn ngữ đích: "2つ選択" (ja) / "Choose two" (en) / "Chọn 2" (vi). '
+                  f'Sau đó chạy `python scripts/export_notes_html.py --course {course.id}`. Trả lời 1 dòng: đã dịch đề nào.')
+    elif target == 'schedule':
+        try:
+            done = json.loads(dst.read_text(encoding='utf-8-sig')) if dst.exists() else {}
+        except ValueError:
+            done = {}
+        todo = [s for s in schedule_strings(course.dir) if s not in done]
+        if not todo:
+            raise ValueError('lịch đã dịch hết')
+        work = ROOT / '.cache' / 'i18n' / f'{course.id}-schedule.json'
+        work.parent.mkdir(parents=True, exist_ok=True)
+        work.write_text(json.dumps(todo, ensure_ascii=False, indent=1), encoding='utf-8')
+        prompt = (f'{WEB_NOTE} Dịch các chuỗi của lịch học (tiêu đề buổi, nhiệm vụ) sang {LANG_FULL[lang]}. Nguồn: '
+                  f'`{rel(work)}` (mảng JSON). Ghi `{rel(dst)}` là object JSON {{"chuỗi gốc": "bản dịch"}}: khóa chép '
+                  f'nguyên văn từng ký tự; file đã có thì giữ các mục cũ, thêm mục mới. Giữ nguyên lệnh (`/quiz f ...`), tên '
+                  f'file, tên chủ đề / domain tiếng Anh, con số, thuật ngữ kỹ thuật tiếng Anh. Câu ngắn, kiểu nhãn lịch học. '
+                  f'Chỉ ghi đúng file đó. Sau đó chạy `python scripts/export_notes_html.py --course {course.id}`. '
+                  f'Trả lời 1 dòng: số chuỗi đã dịch.')
+    else:
+        work = ROOT / '.cache' / 'i18n' / f'{course.id}-flashcards.md'
+        work.parent.mkdir(parents=True, exist_ok=True)
+        work.write_text(annotate_flashcards(src.read_text(encoding='utf-8-sig')), encoding='utf-8')
+        prompt = (common + f'File gốc: `{rel(work)}` (bộ flashcard; mỗi thẻ có dòng `<!-- id:... -->` ngay trước `Q:`). '
+                  f'Giữ nguyên các dòng `<!-- id:... -->`, heading `##` / `###` (tên nhóm, KHÔNG dịch), tiền tố `Q:` / `A:`. '
+                  f'File đích đã có thì giữ các thẻ đã dịch, chỉ thêm thẻ có id chưa có trong file đích (đặt đúng nhóm). '
+                  f'Sau đó chạy `python scripts/export_notes_html.py --course {course.id}`. Trả lời 1 dòng: số thẻ đã dịch thêm.')
+    before = dst.stat().st_mtime if dst.exists() else None
+    return prompt, lambda: (dst.exists() and dst.stat().st_mtime != before, None)
+
+
 def set_agenda(course, data):
     """Người học tick agenda của một buổi trên web → progress/agenda.json, xuất lại HTML (nút Check-in hiện khi xong hết)."""
     day = str(data.get('date', ''))
@@ -429,6 +498,8 @@ def discard_proposed(course):
 def start_job(course, kind, key, data):
     if kind not in KINDS:
         raise ValueError('loại lệnh không hỗ trợ')
+    if kind == 'translate':
+        key = translate_key(data)
     prompt, check = build_job(course, kind, str(key), data)
     cmd = claude_cmd()
     if not cmd:
@@ -545,7 +616,8 @@ class Handler(SimpleHTTPRequestHandler):
         is_learner = parts == ['api', 'learner']
         is_data = parts == ['api', 'data']
         is_export = parts == ['api', 'export']
-        if not (is_git or is_learner or is_data or is_export) and (len(parts) != 3 or parts[0] != 'api' or parts[2] not in ('self-assessment', 'samples', 'exam', 'job', 'course', 'discard', 'agenda')):
+        is_ui = parts == ['api', 'ui']
+        if not (is_git or is_learner or is_data or is_export or is_ui) and (len(parts) != 3 or parts[0] != 'api' or parts[2] not in ('self-assessment', 'samples', 'exam', 'job', 'course', 'discard', 'agenda')):
             return self._json(404, {'ok': False, 'error': 'không có API này'})
         if 'application/json' not in (self.headers.get('Content-Type') or ''):
             return self._json(415, {'ok': False, 'error': 'cần Content-Type: application/json'})
@@ -564,6 +636,10 @@ class Handler(SimpleHTTPRequestHandler):
                     subprocess.run([sys.executable, str(ROOT / 'scripts' / 'export_notes_html.py'), '--portal'], cwd=ROOT,
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
                 return self._json(200, {'ok': True, 'languages': learner['languages']})
+            if is_ui:   # nút 🌐 đổi ngôn ngữ giao diện: lưu lựa chọn, xuất lại i18n.js (mặc định cho trình duyệt khác)
+                lang = set_ui_lang(str(data.get('lang', '')))
+                threading.Thread(target=export_pages, args=('__portal__',), daemon=True).start()
+                return self._json(200, {'ok': True, 'lang': lang})
             if is_export:   # nút 🔄 Cập nhật trang
                 return self._json(*export_pages(str(data.get('course') or '')))
             if is_data:   # sao lưu / khôi phục dữ liệu cá nhân qua repo private (scripts/data_sync.py)
