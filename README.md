@@ -35,7 +35,7 @@ Repo này là **khung dùng chung**: mỗi người clone về và có bộ dữ
 
 ## Mỗi ngày
 
-1. Mở Claude Code tại thư mục này. Nhiệm vụ hôm nay của mọi khóa và nợ bài (nếu có) tự hiện ra, kèm tổng phút so với quỹ.
+1. Mở Claude Code tại thư mục này (terminal: `cd claude-code-cert` rồi `claude`; VS Code: Open Folder → khung Claude Code — xem [HUONG-DAN.md](HUONG-DAN.md) mục 3.1). Nhiệm vụ hôm nay của mọi khóa và nợ bài (nếu có) tự hiện ra, kèm tổng phút so với quỹ; server web `http://127.0.0.1:8765` tự bật và chạy tiếp cả khi đóng Claude Code (không mở Claude Code thì `python scripts/notes_server.py --ensure`).
 2. `/hoc` — bài học của hôm nay (tự chọn khóa có lịch; chỉ định bằng `/hoc f`, `/hoc p`).
 3. `/quiz` — làm câu hỏi (mặc định làm trên web, bấm Nộp bài là chấm ngay; trong chat trả lời `1A 2C 3BD ...`, thêm `?` sau câu đoán).
 4. `/checkin` — ghi lại buổi học. **Không check-in thì hệ thống tính là nợ bài.**
@@ -127,6 +127,7 @@ Rồi vào repo dữ liệu trên GitHub → Settings → Secrets and variables 
 | `templates/data-repo/` | Mẫu workflow nhắc học cho repo dữ liệu private |
 | `scripts/i18n_ui.json` | Từ điển giao diện web vi → ja / en (nút 🌐); kiểm tra chuỗi thiếu: `python scripts/i18n_check.py` |
 | `docs/images/` | Ảnh chụp màn hình dùng trong hướng dẫn (dữ liệu demo, không phải dữ liệu thật) |
+| `docs/Claude認定資格_学習支援システム紹介.pptx` | Slide giới thiệu, cài đặt và cách dùng (tiếng Nhật) |
 | `.github/workflows/guard.yml` | CI: chặn dữ liệu cá nhân / PDF / secret, thử khởi tạo bản clone sạch |
 
 ## Báo lỗi và đề xuất

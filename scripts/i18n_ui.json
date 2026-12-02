@@ -3251,5 +3251,13 @@
  "lịch đã dịch hết": {
   "ja": "スケジュールはすべて翻訳済みです",
   "en": "the schedule is fully translated"
+ },
+ "bám kế hoạch — ({0}/{1} buổi)": {
+  "ja": "計画遵守 —（{0}/{1} 学習日）",
+  "en": "plan adherence — ({0}/{1} sessions)"
+ },
+ "agenda {0}/{1}": {
+  "ja": "アジェンダ {0}/{1}",
+  "en": "agenda {0}/{1}"
  }
 }

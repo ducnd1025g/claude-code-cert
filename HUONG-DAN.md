@@ -6,7 +6,7 @@ Hướng dẫn từng bước cho người mới: cài công cụ → clone repo
 
 1. [Mô hình: repo khung + dữ liệu của bạn](#1-mô-hình-repo-khung--dữ-liệu-của-bạn)
 2. [Công cụ cần cài](#2-công-cụ-cần-cài)
-3. [Clone repo và chạy lần đầu](#3-clone-repo-và-chạy-lần-đầu)
+3. [Clone repo và chạy lần đầu](#3-clone-repo-và-chạy-lần-đầu) (3.1 [Mỗi lần học: mở Claude Code trong thư mục repo](#31-mỗi-lần-học-mở-claude-code-trong-thư-mục-repo))
 4. [Khởi tạo hồ sơ và khóa học](#4-khởi-tạo-hồ-sơ-và-khóa-học) (4.5 [Ngôn ngữ giao diện và bản dịch](#45-ngôn-ngữ-giao-diện-và-bản-dịch--nút-))
 5. [Sao lưu dữ liệu sang repo private](#5-sao-lưu-dữ-liệu-sang-repo-private)
 6. [Nhắc học: Windows, LINE, Slack](#6-nhắc-học-windows-line-slack)
@@ -95,6 +95,35 @@ Kiểm tra nhanh (ngoài Claude Code):
 python scripts/learner.py show
 ```
 
+### 3.1 Mỗi lần học: mở Claude Code trong thư mục repo
+
+Claude Code phải mở **đúng thư mục đã clone** (thư mục có `CLAUDE.md`). Mở ở thư mục khác thì hook, skill (`/hoc`, `/quiz`...) và hồ sơ người học đều không được nạp.
+
+| Cách | Làm |
+|---|---|
+| **Terminal** | Windows: mở thư mục `claude-code-cert` trong Explorer → chuột phải chỗ trống → **Open in Terminal** (Mở trong Terminal); hoặc mở PowerShell / Terminal rồi `cd` tới thư mục. macOS / Linux: mở Terminal rồi `cd`. Sau đó gõ `claude` |
+| **VS Code** | **File → Open Folder…** chọn `claude-code-cert` (hoặc `code claude-code-cert` trong terminal) → mở khung Claude Code (biểu tượng Claude ở thanh bên / góc trên, hoặc Command Palette → *Claude Code*). Cần cài extension Claude Code |
+| **JetBrains, ứng dụng desktop** | Chọn thư mục `claude-code-cert` làm project / thư mục làm việc |
+
+```bash
+cd "<nơi bạn clone>/claude-code-cert"
+claude
+```
+
+Mở xong, hook tự làm:
+
+- **nhiệm vụ hôm nay** của mọi khóa và nợ bài hiện ở câu trả lời đầu tiên;
+- **server web** `http://127.0.0.1:8765` được bật. Server chạy nền: **đóng Claude Code vẫn chạy**, chỉ dừng khi tắt máy / đăng xuất hoặc `python scripts/notes_server.py --stop`.
+
+Hôm nào chỉ muốn làm bài trên web mà không mở Claude Code (vd mới bật máy):
+
+```bash
+python scripts/notes_server.py --ensure      # bật server (đang chạy thì thôi)
+python scripts/notes_server.py --url f       # in địa chỉ các trang của khóa f
+```
+
+rồi mở `http://127.0.0.1:8765/` trên trình duyệt. Server chưa chạy thì trang báo "chưa bật chế độ lưu": vẫn đọc được bài, nhưng chưa nộp bài / bấm nút được. Các nút ✨ 📝 🃏 ✅ 🗓 trên web vẫn cần Claude Code CLI đã đăng nhập trên máy (server gọi `claude -p`), nhưng không cần mở cửa sổ Claude Code.
+
 ## 4. Khởi tạo hồ sơ và khóa học
 
 ### 4.1 Hồ sơ người học — trên web hoặc `/hoso`
@@ -144,6 +173,8 @@ Học nhiều khóa cùng lúc: lịch tự tính tổng phút của mọi khóa
 *Trang 🎓 Skilljar: danh mục prep course và trạng thái đã đọc của bạn.*
 
 ### 4.4 Mỗi ngày
+
+Bắt đầu bằng việc mở Claude Code trong thư mục repo (mục 3.1).
 
 ```text
 (mở Claude Code)  → nhiệm vụ hôm nay tự hiện
