@@ -18,7 +18,7 @@ Hướng dẫn từng bước cho người mới: cài công cụ → clone repo
 ## 1. Mô hình: repo khung + dữ liệu của bạn
 
 ```text
-github.com/ducnd1025g/claude-code-cert  (public, chỉ đọc)      github.com/<bạn>/ccd-data  (PRIVATE, của riêng bạn)
+github.com/ducnd1025g/claude-code-cert  (public, chỉ đọc)      github.com/<bạn>/claude-code-cert-data  (PRIVATE, của riêng bạn)
   code, agent, skill, khóa học, Exam Guide tóm tắt                learner.json, learner.md, lịch, check-in,
                 │ git clone / git pull                             điểm, đề, bài học, flashcard, note Skilljar
                 ▼                                                  + workflow nhắc LINE / Slack mỗi sáng
@@ -100,6 +100,10 @@ python scripts/learner.py show
 
 **Cách 1 · trên web (không tốn hạn mức Claude):** mở **cổng** `http://127.0.0.1:8765/index.html` (địa chỉ chính xác: `python scripts/notes_server.py --url f`; server tự bật khi mở Claude Code, hoặc chạy `python scripts/notes_server.py --ensure`). Khung **👋 Bước 1 · Khởi tạo hồ sơ** ở đầu trang: điền các mục mô tả bản thân (bỏ trống mục nào cũng được), chọn ngôn ngữ bài học / đề / flashcard, quỹ phút, trần replan, giờ nhắc, múi giờ → **💾 Lưu hồ sơ**. Sau này sửa ở khung **👤 Hồ sơ người học** cuối trang.
 
+![Cổng web lúc vừa clone: Bước 0 khôi phục dữ liệu, Bước 1 khởi tạo hồ sơ](docs/images/01-khoi-tao.png)
+
+*Repo vừa clone: Bước 0 (đã có dữ liệu trên repo private → khôi phục) và Bước 1 (khởi tạo hồ sơ). Hai bước này chỉ hiện khi máy chưa có hồ sơ.*
+
 **Cách 2 · trong Claude Code:** gõ `/hoso` (hoặc nói "mình muốn giới thiệu bản thân"):
 
 1. **Tự mô tả bằng lời**, một tin nhắn: nghề nghiệp, số năm kinh nghiệm, công nghệ đang dùng; đã dùng Claude / Claude Code / Claude API tới đâu; điểm mạnh, điểm yếu; giờ học được trong ngày, ngày bận / nghỉ sắp tới; chứng chỉ muốn thi và ngày dự kiến.
@@ -122,10 +126,19 @@ Hoặc trên web: `python scripts/notes_server.py --url f` in địa chỉ trang
 
 Học nhiều khóa cùng lúc: lịch tự tính tổng phút của mọi khóa, không vượt quỹ thời gian chung.
 
+![Cổng web sau khi khởi tạo: việc hôm nay và thẻ các khóa](docs/images/02-cong-web.png)
+
+*Cổng web sau khi khởi tạo: bảng việc hôm nay; thẻ khóa đang học (chốt ngày thi, link tới lịch, chủ đề, đề, flashcard) và thẻ khóa draft (chọn ngày → 💾 Lưu ngày → 🗓 Lập lịch → 🚀 Khởi động).*
+
 ### 4.3 (Tùy chọn) Exam Guide gốc và Skilljar
 
 - PDF Exam Guide chính thức: link Skilljar trong `courses/<id>/course.json` → `exam_guide_url`. Tải về để đọc thì để ở `courses/<id>/docs/` (không bị commit).
 - Có tài khoản Skilljar partner: cài extension **Claude in Chrome**, đăng nhập Skilljar trên Chrome, rồi `/skilljar ds f live` → `/skilljar doc f 1`. Claude đọc từng màn và ghi note vào `courses/<id>/notes/skilljar-*.md` (dữ liệu cá nhân).
+- Trang **🎓 Skilljar** của mỗi khóa (thanh điều hướng trên cùng) liệt kê các course trong prep path: tên tiếng Anh / tiếng Nhật, link, số màn, và **đã đọc / chưa đọc** (có file note = đã đọc). Danh mục course lấy từ `.claude/skills/skilljar/paths.json`; cùng danh mục đó được ghi vào mục "Tài liệu Skilljar" cuối `COURSE.md` bằng `python scripts/skilljar_index.py`.
+
+![Trang Skilljar của khóa CCDV-F](docs/images/04-skilljar.png)
+
+*Trang 🎓 Skilljar: danh mục prep course và trạng thái đã đọc của bạn.*
 
 ### 4.4 Mỗi ngày
 
@@ -136,6 +149,12 @@ Học nhiều khóa cùng lúc: lịch tự tính tổng phút của mọi khóa
 /checkin          → ghi buổi học (không check-in = nợ bài)
 ```
 
+Mọi việc trên cũng bấm được trên **trang của khóa** (cổng → tên khóa): mỗi buổi trong lịch có nút **✨ Soạn bài**, **📝 Ra đề**, **✅ Check-in**; thanh trên cùng dẫn tới Lịch, Chủ đề, Kết quả, Đề thi, Flashcards, Exam Guide, Tự đánh giá, Câu mẫu, Skilljar. Các nút này chạy ngầm Claude Code (`claude -p`) bằng hạn mức của bạn.
+
+![Trang của khóa CCDV-F: tiến độ và lịch theo ngày](docs/images/03-trang-khoa.png)
+
+*Trang của một khóa: trạng thái tiến độ, lịch theo ngày (hôm nay được tô màu), nút soạn bài / ra đề / check-in.*
+
 ## 5. Sao lưu dữ liệu sang repo private
 
 Dữ liệu học chỉ nằm trên máy bạn. Kết nối một repo private để sao lưu, dùng nhiều máy, và chạy nhắc LINE / Slack (mục 6).
@@ -145,10 +164,10 @@ Dữ liệu học chỉ nằm trên máy bạn. Kết nối một repo private �
 Bằng GitHub CLI (đăng nhập một lần: `gh auth login`, rồi `gh auth setup-git` để git dùng chung đăng nhập):
 
 ```bash
-gh repo create ccd-data --private --description "Dữ liệu học Claude Certified (cá nhân)"
+gh repo create claude-code-cert-data --private --description "Dữ liệu học Claude Certified (cá nhân)"
 ```
 
-Hoặc trên web: GitHub → **New repository** → tên `ccd-data` → chọn **Private** → **không** thêm README / .gitignore / license → Create.
+Hoặc trên web: GitHub → **New repository** → tên `claude-code-cert-data` → chọn **Private** → **không** thêm README / .gitignore / license → Create.
 
 > Repo này chứa hồ sơ, điểm và bài làm của bạn: **luôn để Private**.
 
@@ -156,10 +175,14 @@ Hoặc trên web: GitHub → **New repository** → tên `ccd-data` → chọn *
 
 **Trên web:** cổng `index.html` → khung **☁ Sao lưu dữ liệu** (cuối trang) → dán URL repo → **🔗 Kết nối & sao lưu lần đầu**. Sau đó khung hiện số file chưa sao lưu và hai nút **⬆ Sao lưu** / **⬇ Lấy về**.
 
+![Khung hồ sơ và khung Sao lưu dữ liệu khi chưa kết nối repo private](docs/images/05-ho-so-sao-luu.png)
+
+*Cuối cổng web: khung 👤 Hồ sơ người học (sửa hồ sơ, ngôn ngữ, quỹ thời gian) và khung ☁ Sao lưu dữ liệu — chưa kết nối thì hiện cảnh báo đỏ.*
+
 **Bằng lệnh:**
 
 ```bash
-python scripts/data_sync.py init https://github.com/<tài-khoản>/ccd-data.git
+python scripts/data_sync.py init https://github.com/<tài-khoản>/claude-code-cert-data.git
 ```
 
 Repo phải **tạo trước** trên GitHub và máy phải đăng nhập được (mục 5.1): nếu repo chưa có, sai URL, hoặc chưa đăng nhập, script **dừng và không commit gì** — dữ liệu vẫn nguyên trên máy, chỉ hiện cảnh báo. Khi chưa kết nối, đầu mỗi phiên Claude Code và khung ☁ trên web đều cảnh báo "chưa sao lưu".
@@ -185,7 +208,7 @@ git clone https://github.com/ducnd1025g/claude-code-cert.git
 cd claude-code-cert
 python -m pip install -r requirements.txt
 python scripts/learner.py init                                   # hoặc mở Claude Code một lần
-python scripts/data_sync.py clone https://github.com/<tài-khoản>/ccd-data.git
+python scripts/data_sync.py clone https://github.com/<tài-khoản>/claude-code-cert-data.git
 python scripts/learner.py show                                   # kiểm tra hồ sơ, khóa, ngày thi đã về
 ```
 
@@ -240,12 +263,12 @@ python scripts/data_sync.py reminder line      # tạo .github/workflows/data-li
 python scripts/data_sync.py push               # đưa workflow lên repo dữ liệu
 
 # đặt secret cho repo dữ liệu (dán giá trị khi được hỏi)
-gh secret set LINE_CHANNEL_ACCESS_TOKEN --repo <tài-khoản>/ccd-data
-gh secret set LINE_USER_ID --repo <tài-khoản>/ccd-data
+gh secret set LINE_CHANNEL_ACCESS_TOKEN --repo <tài-khoản>/claude-code-cert-data
+gh secret set LINE_USER_ID --repo <tài-khoản>/claude-code-cert-data
 
 # chạy thử ngay
-gh workflow run data-line-reminder.yml --repo <tài-khoản>/ccd-data
-gh run list --repo <tài-khoản>/ccd-data --limit 3
+gh workflow run data-line-reminder.yml --repo <tài-khoản>/claude-code-cert-data
+gh run list --repo <tài-khoản>/claude-code-cert-data --limit 3
 ```
 
 (Không dùng `gh`: repo dữ liệu → **Settings → Secrets and variables → Actions → New repository secret**; chạy thử ở tab **Actions** → workflow → **Run workflow**.)
@@ -274,8 +297,8 @@ powershell -ExecutionPolicy Bypass -File scripts\send-slack.ps1
 ```bash
 python scripts/data_sync.py reminder slack
 python scripts/data_sync.py push
-gh secret set SLACK_WEBHOOK_URL --repo <tài-khoản>/ccd-data
-gh workflow run data-slack-reminder.yml --repo <tài-khoản>/ccd-data
+gh secret set SLACK_WEBHOOK_URL --repo <tài-khoản>/claude-code-cert-data
+gh workflow run data-slack-reminder.yml --repo <tài-khoản>/claude-code-cert-data
 ```
 
 ### 6.4 Ghi chú về nhắc tự động

@@ -9,7 +9,9 @@ Repo dựng sẵn một "trợ lý ôn thi" chạy trong Claude Code: lập lị
 | `ccar-f` (`arf`) | Claude Certified Architect – Foundations | [exam-guide.md](courses/ccar-f/exam-guide.md) |
 | `ccar-p` (`arp`) | Claude Certified Architect – Professional | [exam-guide.md](courses/ccar-p/exam-guide.md) |
 
-**Hướng dẫn cài đặt đầy đủ** (công cụ cần cài, khởi tạo, sao lưu dữ liệu, nhắc LINE / Slack): [HUONG-DAN.md](HUONG-DAN.md).
+**Hướng dẫn cài đặt đầy đủ, có hình** (công cụ cần cài, khởi tạo, sao lưu dữ liệu, nhắc LINE / Slack): [HUONG-DAN.md](HUONG-DAN.md).
+
+![Cổng web: việc hôm nay và các khóa học](docs/images/02-cong-web.png)
 
 Repo này là **khung dùng chung**: mỗi người clone về và có bộ dữ liệu học riêng trên máy mình (lịch, điểm, bài học, flashcard, hồ sơ). Dữ liệu đó không bao giờ được đưa vào repo này.
 
@@ -62,7 +64,7 @@ Tham số khóa đặt ở đầu và có thể bỏ qua (khi đó tự chọn k
 
 Bỏ lỡ buổi học: `/checkin f 2026-12-05 skip`. Học bù ngày cũ: `/checkin f 2026-12-05 done 45`.
 
-**Web:** mở `courses/index.html` → danh sách khóa → từng khóa: 📊 kết quả · 📅 lịch · 📚 chủ đề · 📝 đề thi · 🃏 flashcards · 📘 Exam Guide. Tạo lại: `python scripts/export_notes_html.py`. **Excel:** `courses/<id>/Lich-hoc-*.xlsx`, tự cập nhật sau mỗi `/checkin`.
+**Web:** mở `courses/index.html` → danh sách khóa → từng khóa: 📊 kết quả · 📅 lịch · 📚 chủ đề · 📝 đề thi · 🃏 flashcards · 📘 Exam Guide · 🎓 Skilljar (danh mục prep course, đã đọc / chưa). Tạo lại: `python scripts/export_notes_html.py`. **Excel:** `courses/<id>/Lich-hoc-*.xlsx`, tự cập nhật sau mỗi `/checkin`.
 
 ## Dữ liệu của bạn
 
@@ -79,15 +81,15 @@ Thiếu file nào thì hook SessionStart (`python scripts/learner.py init`) tạ
 
 Dữ liệu cá nhân chỉ nằm trên máy bạn. Để sao lưu hoặc học trên nhiều máy, đưa nó lên **một repo GitHub private của riêng bạn**:
 
-1. Trên GitHub tạo repo mới, chọn **Private**, không thêm README (vd `ccd-data`).
+1. Trên GitHub tạo repo mới, chọn **Private**, không thêm README (vd `claude-code-cert-data`).
 2. Trên máy đang có dữ liệu:
 
    ```bash
-   python scripts/data_sync.py init https://github.com/<bạn>/ccd-data.git   # lần đầu
+   python scripts/data_sync.py init https://github.com/<bạn>/claude-code-cert-data.git   # lần đầu
    python scripts/data_sync.py push                                          # các lần sau (/checkin tự chạy nếu đã bật)
    ```
 
-3. Máy khác: clone repo này, mở Claude Code một lần, rồi `python scripts/data_sync.py clone https://github.com/<bạn>/ccd-data.git`. Từ đó dùng `pull` / `push`.
+3. Máy khác: clone repo này, mở Claude Code một lần, rồi `python scripts/data_sync.py clone https://github.com/<bạn>/claude-code-cert-data.git`. Từ đó dùng `pull` / `push`.
 
 Làm được trên **cổng web**: repo vừa clone có **Bước 0** để khôi phục dữ liệu; sau đó khung **☁ Sao lưu dữ liệu** để kết nối, sao lưu, lấy về. Repo dữ liệu chưa có hoặc không truy cập được thì không commit gì và hiện cảnh báo. `data_sync.py` dùng một repo git riêng ở `.data-git/` trỏ vào cùng thư mục, nên dữ liệu vẫn ở chỗ cũ, không lẫn vào repo này. File bí mật (`.line-secret.json`, `.slack-secret.json`) không bao giờ được sao lưu.
 
@@ -118,9 +120,10 @@ Rồi vào repo dữ liệu trên GitHub → Settings → Secrets and variables 
 | `courses/<id>/COURSE.md` | Quy tắc riêng của khóa: bảng domain/chủ đề, ghi chú cho tutor, quy tắc ra đề, mốc mock |
 | `courses/<id>/exam-guide.md` | Exam Guide (bản tóm tắt; PDF gốc trên Skilljar: `course.json` → `exam_guide_url`) |
 | `courses/<id>/plan/`, `progress/`, `exams/`, `notes/`, `flashcards/`, `reports/` | Dữ liệu học cá nhân (tạo trên máy bạn) |
-| `scripts/` | `learner.py` (dữ liệu cá nhân), `data_sync.py` (sao lưu), `status.ps1`, `day.ps1`, `export_*.py`, `notes_server.py` (web), `git_sync.py` (maintainer), `course.ps1` / `courselib.py` |
+| `scripts/` | `learner.py` (dữ liệu cá nhân), `data_sync.py` (sao lưu), `status.ps1`, `day.ps1`, `export_*.py`, `notes_server.py` (web), `git_sync.py` (maintainer), `skilljar_index.py` (danh mục Skilljar trong `COURSE.md`), `course.ps1` / `courselib.py` |
 | `.claude/` | Agent dùng chung (`ccd-coach`, `ccd-tutor`, `ccd-examiner`, `ccd-grader`), skill (lệnh), hook SessionStart |
 | `templates/data-repo/` | Mẫu workflow nhắc học cho repo dữ liệu private |
+| `docs/images/` | Ảnh chụp màn hình dùng trong hướng dẫn (dữ liệu demo, không phải dữ liệu thật) |
 | `.github/workflows/guard.yml` | CI: chặn dữ liệu cá nhân / PDF / secret, thử khởi tạo bản clone sạch |
 
 ## Báo lỗi và đề xuất
