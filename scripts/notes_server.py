@@ -24,6 +24,9 @@ Phục vụ thư mục courses/ tại http://127.0.0.1:<cổng>/ (cổng đầu 
     GET  /api/git                          → git_sync.state(): nhánh, file sẽ commit, file cá nhân bị chặn (chỉ maintainer)
     POST /api/learner                      {profile: {mục: nội dung}, languages, weekday_minutes, ..., timezone} → learner.md +
                                            learner.json (khởi tạo / sửa hồ sơ trên cổng web, không gọi Claude)
+    GET  /api/data                         → data_sync.info(): đã kết nối repo dữ liệu private chưa, URL, số file chưa sao lưu
+    POST /api/data                         {action: init|clone|push|pull, url} → scripts/data_sync.py (sao lưu / khôi phục
+                                           dữ liệu cá nhân); clone / pull xong thì tạo file còn thiếu và xuất lại HTML
     POST /api/git                          {message, push} → git_sync.commit (chỉ phần dùng chung theo .gitignore; chỉ maintainer)
 Sau mỗi lần ghi, xuất lại HTML của khóa (export_notes_html.py) sau vài giây.
 Không phục vụ *.key.md (đáp án) và file .bak.
@@ -50,6 +53,7 @@ from courselib import (PROFILE_MD, ROOT, is_maintainer, registry, resolve, save_
 from selfcheck import apply_samples, apply_self_assessment  # noqa: E402
 from exam_web import grade  # noqa: E402
 import git_sync  # noqa: E402
+import data_sync  # noqa: E402
 
 PORTS = range(8765, 8770)
 APP = 'ccd-notes'
@@ -57,6 +61,7 @@ SERVE_DIR = ROOT / 'courses'
 MAX_BODY = 1 << 20
 EXPORT_LOCK = threading.Lock()
 GIT_LOCK = threading.Lock()
+DATA_LOCK = threading.Lock()
 
 
 def find_running():
@@ -430,6 +435,11 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(200, {'ok': True, 'jobs': course_jobs(resolve(lm.group(1)))})
             except SystemExit as e:
                 return self._json(400, {'ok': False, 'error': str(e)})
+        if path == '/api/data':
+            try:
+                return self._json(200, {'ok': True, **data_sync.info()})
+            except (RuntimeError, OSError, subprocess.SubprocessError) as e:
+                return self._json(500, {'ok': False, 'error': str(e)})
         if path == '/api/git':
             if not is_maintainer():
                 return self._json(403, {'ok': False, 'error': git_sync.NOT_MAINTAINER})
@@ -455,7 +465,8 @@ class Handler(SimpleHTTPRequestHandler):
             return
         is_git = parts == ['api', 'git']
         is_learner = parts == ['api', 'learner']
-        if not (is_git or is_learner) and (len(parts) != 3 or parts[0] != 'api' or parts[2] not in ('self-assessment', 'samples', 'exam', 'job', 'course', 'discard')):
+        is_data = parts == ['api', 'data']
+        if not (is_git or is_learner or is_data) and (len(parts) != 3 or parts[0] != 'api' or parts[2] not in ('self-assessment', 'samples', 'exam', 'job', 'course', 'discard')):
             return self._json(404, {'ok': False, 'error': 'không có API này'})
         if 'application/json' not in (self.headers.get('Content-Type') or ''):
             return self._json(415, {'ok': False, 'error': 'cần Content-Type: application/json'})
@@ -474,6 +485,8 @@ class Handler(SimpleHTTPRequestHandler):
                     subprocess.run([sys.executable, str(ROOT / 'scripts' / 'export_notes_html.py'), '--portal'], cwd=ROOT,
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
                 return self._json(200, {'ok': True, 'languages': learner['languages']})
+            if is_data:   # sao lưu / khôi phục dữ liệu cá nhân qua repo private (scripts/data_sync.py)
+                return self._json(*data_action(data))
             if is_git:   # người học bấm Commit trên cổng: chỉ phần dùng chung (theo .gitignore), push khi được chọn
                 with GIT_LOCK:
                     try:
@@ -513,6 +526,38 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(400, {'ok': False, 'error': str(e)})
         except OSError as e:
             return self._json(500, {'ok': False, 'error': f'không ghi được file: {e}'})
+
+
+def data_action(data):
+    """Chạy scripts/data_sync.py theo nút trên cổng web → (mã HTTP, kết quả)."""
+    action, url = str(data.get('action', '')), str(data.get('url', '')).strip()
+    if action not in ('init', 'clone', 'push', 'pull'):
+        raise ValueError('hành động không hợp lệ')
+    args = [action]
+    if action in ('init', 'clone'):
+        if not data_sync.valid_remote(url):
+            raise ValueError('URL phải là repo GitHub, dạng https://github.com/<tài-khoản>/<repo>.git')
+        args.append(url)
+    if action == 'push':
+        args += ['-m', 'Sao lưu từ cổng web']
+    run = dict(cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace',
+               env={**os.environ, 'PYTHONIOENCODING': 'utf-8', 'GIT_TERMINAL_PROMPT': '0'})
+    with DATA_LOCK:
+        try:
+            r = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'data_sync.py'), *args], timeout=300, **run)
+        except subprocess.TimeoutExpired:
+            return 504, {'ok': False, 'error': 'quá 5 phút — kiểm tra mạng / đăng nhập GitHub (gh auth login, gh auth setup-git)'}
+        out = (r.stdout + r.stderr).strip()
+        if r.returncode != 0:
+            msg = out.splitlines()[-1].lstrip('✗ ').strip() if out else f'lỗi {r.returncode}'
+            if re.search(r'Authentication|could not read Username|terminal prompts disabled|403|Repository not found', out):
+                msg += ' — máy chưa đăng nhập GitHub hoặc không có quyền với repo: chạy gh auth login rồi gh auth setup-git'
+            return 409, {'ok': False, 'error': msg}
+        if action in ('clone', 'pull'):   # dữ liệu mới về: tạo file còn thiếu, xuất lại HTML mọi khóa đang học
+            subprocess.run([sys.executable, str(ROOT / 'scripts' / 'learner.py'), 'init', '--quiet'], timeout=120, **run)
+            with EXPORT_LOCK:
+                subprocess.run([sys.executable, str(ROOT / 'scripts' / 'export_notes_html.py')], timeout=600, **run)
+    return 200, {'ok': True, 'message': out.splitlines()[-1].lstrip('✓ ').strip() if out else 'xong', **data_sync.info()}
 
 
 class Server(ThreadingHTTPServer):

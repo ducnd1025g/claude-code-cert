@@ -22,7 +22,7 @@ Tham số: $ARGUMENTS
    - `notes`: bọc trong `"`, đổi mọi `"` bên trong thành `'`
    - Đã có dòng cùng ngày → sửa dòng đó, không tạo dòng trùng
 5. Chạy `python scripts/export_schedule_xlsx.py --course <id>` để cập nhật file Excel của khóa. Nếu báo file đang mở trong Excel → nhắc người học đóng file rồi chạy lại; không coi là lỗi check-in. Chạy tiếp `python scripts/export_notes_html.py --course <id>` để mục lục `<khóa>/notes/html/index.html` cập nhật trạng thái và điểm.
-6. Sao lưu: nếu đã bật sao lưu dữ liệu (có thư mục `.data-git/`) thì chạy `python scripts/data_sync.py push -m "<việc vừa làm>"` (đưa dữ liệu cá nhân lên repo private riêng của người học, để nhắc LINE/Slack trong repo đó dùng dữ liệu mới); lỗi → báo 1 dòng, không chặn. Không bao giờ commit dữ liệu học vào repo khung.
+6. Sao lưu: có thư mục `.data-git/` thì chạy `python scripts/data_sync.py push -m "<việc vừa làm>"` (đưa dữ liệu cá nhân lên repo private riêng của người học, để nhắc LINE/Slack trong repo đó dùng dữ liệu mới). Script kiểm tra repo truy cập được TRƯỚC khi commit; không được thì không commit gì. Lỗi → **cảnh báo 1 dòng** (dữ liệu chỉ nằm trên máy, cách sửa trong thông báo), không chặn. Chưa có `.data-git/` → cảnh báo 1 dòng: chưa sao lưu, kết nối ở cổng web (khung ☁) hoặc `python scripts/data_sync.py init <url>`. Không bao giờ commit dữ liệu học vào repo khung.
 7. Chạy lại `scripts/status.ps1` và trả lời **ngắn, ≤ 10 dòng**:
    - ✅ Đã ghi <khóa> · streak hiện tại
    - Ngày quiz/mock mà `<khóa>/progress/scores.csv` chưa có điểm ngày đó → nhắc lệnh cần chạy (`/quiz <id> ...`, `/mock <id> N`)

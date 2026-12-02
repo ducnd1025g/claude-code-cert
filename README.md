@@ -89,7 +89,7 @@ Dữ liệu cá nhân chỉ nằm trên máy bạn. Để sao lưu hoặc học 
 
 3. Máy khác: clone repo này, mở Claude Code một lần, rồi `python scripts/data_sync.py clone https://github.com/<bạn>/ccd-data.git`. Từ đó dùng `pull` / `push`.
 
-`data_sync.py` dùng một repo git riêng ở `.data-git/` trỏ vào cùng thư mục, nên dữ liệu vẫn ở chỗ cũ, không lẫn vào repo này. File bí mật (`.line-secret.json`, `.slack-secret.json`) không bao giờ được sao lưu.
+Làm được trên **cổng web**: repo vừa clone có **Bước 0** để khôi phục dữ liệu; sau đó khung **☁ Sao lưu dữ liệu** để kết nối, sao lưu, lấy về. Repo dữ liệu chưa có hoặc không truy cập được thì không commit gì và hiện cảnh báo. `data_sync.py` dùng một repo git riêng ở `.data-git/` trỏ vào cùng thư mục, nên dữ liệu vẫn ở chỗ cũ, không lẫn vào repo này. File bí mật (`.line-secret.json`, `.slack-secret.json`) không bao giờ được sao lưu.
 
 ## Nhắc học (tùy chọn)
 

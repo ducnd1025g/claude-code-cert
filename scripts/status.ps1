@@ -146,6 +146,9 @@ function Get-DailyCap([datetime]$day) {
 
 $langs   = $learner.languages
 $langTxt = "Ngôn ngữ: bài học $($langs.lesson) · đề $($langs.quiz) · flashcard $($langs.flashcard) (đổi: /hoso ngonngu)"
+$noBackup = if ((Test-LearnerProfile) -and -not (Test-Path (Join-Path (Get-StudyRoot) '.data-git'))) {
+    '⚠ CHƯA SAO LƯU: chưa kết nối repo dữ liệu private — dữ liệu học chỉ nằm trên máy này. Kết nối ở cổng web (khung ☁ Sao lưu dữ liệu) hoặc: python scripts/data_sync.py init <url-repo-private>'
+} else { $null }
 $onboard = if (Test-LearnerProfile) { $null } else {
     'CHƯA KHỞI TẠO HỒ SƠ NGƯỜI HỌC (learner.md). Câu trả lời đầu tiên: mời người học khởi tạo hồ sơ — chạy /hoso trong chat, hoặc mở cổng web (python scripts/notes_server.py --url f → trang index.html, khung "Bước 1 · Khởi tạo hồ sơ") — để mô tả bản thân, quỹ thời gian và chọn ngôn ngữ bài học / đề / flashcard.'
 }
@@ -156,6 +159,7 @@ if ($all.Count -eq 0) {
     if ($Line -or $Short) { return }
     $msg = 'Chưa có khóa học nào đang active. Xem các khóa có sẵn: /khoa · khởi động: /khoa batdau <id> · thêm khóa mới: /khoa them <id>'
     if ($onboard) { $msg = "$onboard`n$msg" } else { $msg = "$msg`n$langTxt" }
+    if ($noBackup) { $msg = "$msg`n$noBackup" }
     if ($Hook) {
         [ordered]@{ systemMessage = $msg; hookSpecificOutput = [ordered]@{ hookEventName = 'SessionStart'; additionalContext = $msg } } | ConvertTo-Json -Depth 3 -Compress
     } else { $msg }
@@ -240,6 +244,7 @@ function Emit($lines) {
         if ($s.Badge -eq 'CẢNH BÁO') { $notice.Add("  Nên chạy /tiendo $($s.Course.Id) replan") }
     }
     if ($todayMinutes -gt $cap) { $notice.Add("⚠ Tổng lịch hôm nay $todayMinutes phút > trần $cap phút") }
+    if ($noBackup) { $notice.Add('⚠ Chưa sao lưu dữ liệu học (chưa kết nối repo private)') }
     if ($onboard) { $notice.Add('Chưa có hồ sơ người học → /hoso hoặc cổng web (Bước 1 · Khởi tạo hồ sơ)') }
     [ordered]@{
         systemMessage      = $notice -join "`n"
@@ -254,6 +259,7 @@ $out = New-Object System.Collections.Generic.List[string]
 $out.Add("=== STUDY MONITOR · $today ($($dowNames[[int]$todayDate.DayOfWeek])) · $tag ===")
 if ($onboard) { $out.Add($onboard) }
 $out.Add($langTxt)
+if ($noBackup) { $out.Add($noBackup) }
 foreach ($s in $all) {
     $c = $s.Course
     $out.Add("--- $($s.Short) · $($s.Cfg.exam_name) · thư mục $($c.RelDir) ---")

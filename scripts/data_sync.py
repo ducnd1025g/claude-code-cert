@@ -5,6 +5,7 @@
     python scripts/data_sync.py pull                       # lấy dữ liệu mới từ máy khác (chỉ fast-forward)
     python scripts/data_sync.py clone <url> [--force]      # máy mới / bản clone mới: tải dữ liệu về, ghi đè file trống
     python scripts/data_sync.py status                     # file cá nhân thay đổi chưa sao lưu
+    python scripts/data_sync.py info                       # trạng thái dạng JSON (cổng web: khung ☁ Sao lưu dữ liệu)
     python scripts/data_sync.py reminder line|slack        # thêm workflow nhắc học buổi sáng vào repo dữ liệu (GitHub Actions)
 
 Cách làm: repo dữ liệu là một git repo riêng nằm ở `.data-git/` (đã .gitignore), dùng chung thư mục làm việc với repo khung
@@ -15,6 +16,7 @@ learner.json, learner.md, courses/<id>/{plan,progress,exams,reports,flashcards,n
 Repo dữ liệu phải là **private** (tạo trên GitHub: New repository → Private, không thêm README). Không bỏ qua git hook.
 """
 import argparse
+import json
 import os
 import re
 import shutil
@@ -84,18 +86,48 @@ def stage():
     return staged
 
 
+def remote_error(url, timeout=30):
+    """None nếu repo dữ liệu truy cập được (git ls-remote), ngược lại là lý do. Không ghi gì."""
+    if not url:
+        return 'chưa có URL repo dữ liệu'
+    try:
+        r = subprocess.run(['git', 'ls-remote', '--heads', url], cwd=ROOT, capture_output=True, text=True, encoding='utf-8',
+                           errors='replace', env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'}, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return 'quá thời gian kết nối (mạng?)'
+    if r.returncode == 0:
+        return None
+    err = (r.stderr or r.stdout).strip()
+    if re.search(r'not found|does not exist|does not appear to be a git repository|correct access rights', err, re.I):
+        return 'repo không tồn tại hoặc tài khoản này không có quyền (đã tạo repo private chưa? đúng URL chưa?)'
+    if re.search(r'Authentication|could not read Username|terminal prompts disabled|403|Permission denied', err, re.I):
+        return 'chưa đăng nhập GitHub trên máy (chạy: gh auth login, rồi gh auth setup-git)'
+    return err.splitlines()[-1][:300] if err else f'git ls-remote lỗi {r.returncode}'
+
+
+def require_remote(url):
+    """Repo dữ liệu chưa có / không liên kết được → dừng, KHÔNG commit gì (dữ liệu vẫn nguyên trên máy)."""
+    err = remote_error(url)
+    if err:
+        raise RuntimeError(f'không liên kết được repo dữ liệu {url or ""} — {err}. Chưa commit / sao lưu gì; '
+                           'dữ liệu vẫn chỉ nằm trên máy này.')
+
+
+def current_remote():
+    return git('remote', 'get-url', 'origin', check=False).stdout.strip()
+
+
 def commit_and_push(message):
+    require_remote(current_remote())   # kiểm tra TRƯỚC khi commit
     staged = stage()
     if staged:
         r = git('commit', '-m', message, check=False)
         if r.returncode != 0:
             raise RuntimeError('commit lỗi: ' + (r.stderr or r.stdout).strip()[-600:])
-    has_remote = bool(git('remote', check=False).stdout.strip())
-    if has_remote:
-        r = git('push', '-u', 'origin', 'HEAD:main', check=False)
-        if r.returncode != 0:
-            raise RuntimeError(('đã commit trên máy nhưng ' if staged else '') + 'push lỗi: ' + (r.stderr or r.stdout).strip()[-600:])
-    return len(staged), has_remote
+    r = git('push', '-u', 'origin', 'HEAD:main', check=False)
+    if r.returncode != 0:
+        raise RuntimeError(('đã commit trên máy nhưng ' if staged else '') + 'push lỗi: ' + (r.stderr or r.stdout).strip()[-600:])
+    return len(staged)
 
 
 def cmd_init(a):
@@ -103,18 +135,22 @@ def cmd_init(a):
         raise RuntimeError('.data-git đã có — dùng push / pull')
     if not (ROOT / 'learner.json').exists():
         raise RuntimeError('chưa có learner.json — mở Claude Code một lần (hook tự tạo) hoặc chạy /hoso trước')
+    require_remote(a.url)   # repo private phải tạo trước và truy cập được; không thì không tạo .data-git, không commit
     subprocess.run(['git', 'init', '-q', '--bare', '-b', 'main', str(GIT_DIR)], check=True)
-    setup_local_config()
-    if a.url:
+    try:
+        setup_local_config()
         git('remote', 'add', 'origin', a.url)
-    n, pushed = commit_and_push('Sao lưu dữ liệu học lần đầu')
-    print(f'✓ Đã tạo repo dữ liệu .data-git, sao lưu {n} file' + (' và push lên ' + a.url if pushed else ' (chưa có remote)'))
+        n = commit_and_push('Sao lưu dữ liệu học lần đầu')
+    except Exception:
+        shutil.rmtree(GIT_DIR, ignore_errors=True)   # lần đầu thất bại: bỏ .data-git dở dang để thử lại sạch
+        raise
+    print(f'✓ Đã kết nối repo dữ liệu, sao lưu {n} file và push lên {a.url}')
 
 
 def cmd_push(a):
     require_repo()
-    n, pushed = commit_and_push(a.message or 'Sao lưu dữ liệu học')
-    print(f'✓ {n} file thay đổi đã sao lưu' + (' · đã push' if pushed else ' · chưa có remote (chỉ lưu trên máy)'))
+    n = commit_and_push(a.message or 'Sao lưu dữ liệu học')
+    print(f'✓ {n} file thay đổi đã sao lưu · đã push')
 
 
 def cmd_pull(a):
@@ -122,6 +158,7 @@ def cmd_pull(a):
     dirty = [p for p in git('status', '--porcelain').stdout.splitlines() if p.strip()]
     if dirty:
         raise RuntimeError(f'có {len(dirty)} file dữ liệu chưa sao lưu — chạy push trước (hoặc xem bằng status)')
+    require_remote(current_remote())
     git('fetch', 'origin')
     r = git('merge', '--ff-only', 'origin/main', check=False)
     if r.returncode != 0:
@@ -160,6 +197,32 @@ def cmd_status(a):
     print(changed or 'Không có thay đổi chưa sao lưu.')
 
 
+REMOTE_RE = re.compile(r'(https://github\.com/|git@github\.com:)[\w.-]+/[\w.-]+?(\.git)?/?')
+
+
+def valid_remote(url: str) -> bool:
+    """URL repo dữ liệu nhận từ trang web: chỉ GitHub (https://github.com/<chủ>/<repo>[.git] hoặc git@github.com:<chủ>/<repo>)."""
+    return bool(REMOTE_RE.fullmatch(url.strip()))
+
+
+def info() -> dict:
+    """Trạng thái cho trang web: đã kết nối chưa, URL repo, số file chưa sao lưu, lần sao lưu gần nhất."""
+    if not GIT_DIR.exists():
+        return {'connected': False, 'profile': (ROOT / 'learner.md').exists()}
+    remote = current_remote()
+    reach = remote_error(remote, timeout=15)
+    stage()
+    pending = [p for p in git('diff', '--cached', '--name-only').stdout.splitlines() if p]
+    git('reset', '-q')
+    last = git('log', '-1', '--format=%cI', check=False).stdout.strip()
+    return {'connected': True, 'remote': remote, 'reachable': reach is None, 'reach_error': reach or '', 'pending': len(pending), 'pending_files': pending[:20], 'last': last,
+            'profile': (ROOT / 'learner.md').exists()}
+
+
+def cmd_info(a):
+    print(json.dumps(info(), ensure_ascii=False))
+
+
 def cmd_reminder(a):
     require_repo()
     src = WORKFLOW_DIR / f'data-{a.kind}-reminder.yml'
@@ -184,7 +247,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('init')
-    p.add_argument('url', nargs='?', help='URL repo private (có thể thêm sau: git --git-dir=.data-git remote add origin <url>)')
+    p.add_argument('url', help='URL repo private đã tạo trên GitHub (phải truy cập được, không thì không commit gì)')
     p = sub.add_parser('push')
     p.add_argument('-m', '--message', default='')
     sub.add_parser('pull')
@@ -192,13 +255,14 @@ def main():
     p.add_argument('url')
     p.add_argument('--force', action='store_true')
     sub.add_parser('status')
+    sub.add_parser('info', help='trạng thái dạng JSON (trang web dùng)')
     p = sub.add_parser('reminder')
     p.add_argument('kind', choices=('line', 'slack'))
     p.add_argument('--app-repo', help='owner/repo của repo khung public (mặc định: lấy từ remote origin)')
     a = ap.parse_args()
     try:
         {'init': cmd_init, 'push': cmd_push, 'pull': cmd_pull, 'clone': cmd_clone, 'status': cmd_status,
-         'reminder': cmd_reminder}[a.cmd](a)
+         'info': cmd_info, 'reminder': cmd_reminder}[a.cmd](a)
     except RuntimeError as e:
         print('✗ ' + str(e))
         sys.exit(1)

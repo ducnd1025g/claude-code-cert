@@ -154,9 +154,15 @@ Hoặc trên web: GitHub → **New repository** → tên `ccd-data` → chọn *
 
 ### 5.2 Kết nối lần đầu (máy đang có dữ liệu)
 
+**Trên web:** cổng `index.html` → khung **☁ Sao lưu dữ liệu** (cuối trang) → dán URL repo → **🔗 Kết nối & sao lưu lần đầu**. Sau đó khung hiện số file chưa sao lưu và hai nút **⬆ Sao lưu** / **⬇ Lấy về**.
+
+**Bằng lệnh:**
+
 ```bash
 python scripts/data_sync.py init https://github.com/<tài-khoản>/ccd-data.git
 ```
+
+Repo phải **tạo trước** trên GitHub và máy phải đăng nhập được (mục 5.1): nếu repo chưa có, sai URL, hoặc chưa đăng nhập, script **dừng và không commit gì** — dữ liệu vẫn nguyên trên máy, chỉ hiện cảnh báo. Khi chưa kết nối, đầu mỗi phiên Claude Code và khung ☁ trên web đều cảnh báo "chưa sao lưu".
 
 Script tạo repo git riêng ở `.data-git/` (dùng chung thư mục làm việc, dữ liệu không phải dời đi đâu), commit và push. Sao lưu gồm: `learner.json`, `learner.md`, `courses/<id>/plan|progress|exams|reports|flashcards|notes|docs/`. **Không bao giờ** sao lưu `.line-secret.json`, `.slack-secret.json`, `notes/html/`, Excel, `.cache/`.
 
@@ -169,6 +175,10 @@ python scripts/data_sync.py pull       # lấy dữ liệu mới từ máy khác
 ```
 
 ### 5.4 Máy mới / clone lại
+
+**Trên web:** repo vừa clone, mở cổng `index.html` → khung **⬇ Bước 0 · Đã có dữ liệu học trên repo private?** → dán URL → **⬇ Khôi phục dữ liệu**. Hồ sơ, lịch, điểm, bài học về máy; trang không hiện bước khởi tạo nữa. Bước 0 chỉ có ở repo mới clone (chưa có hồ sơ).
+
+**Bằng lệnh:**
 
 ```bash
 git clone https://github.com/ducnd1025g/claude-code-cert.git
@@ -297,6 +307,7 @@ python -m pip install -r requirements.txt     # khi requirements.txt thay đổi
 | Trang web báo "Chưa bật chế độ lưu" | Server cục bộ chưa chạy: mở một phiên Claude Code trong thư mục repo, hoặc `python scripts/notes_server.py --ensure` |
 | Nút trên web báo "không tìm thấy lệnh claude" | Claude Code chưa nằm trong `PATH`: mở terminal mới sau khi cài, kiểm tra `claude --version` |
 | `data_sync.py push` lỗi đăng nhập | `gh auth login` rồi `gh auth setup-git`; hoặc dùng Git Credential Manager đi kèm Git for Windows |
+| Cảnh báo "không liên kết được repo dữ liệu" | Repo chưa tạo / sai URL / máy chưa đăng nhập GitHub (`gh auth login`, `gh auth setup-git`). Chưa có gì bị commit; sửa xong bấm ⬆ Sao lưu hoặc `data_sync.py push` |
 | `data_sync.py pull` báo "đã rẽ nhánh" | Hai máy cùng sửa mà chưa đồng bộ: `git --git-dir=.data-git --work-tree=. pull` rồi xử lý conflict như git thường |
 | LINE không nhận tin | Chưa kết bạn với Official Account; token hết hạn / sai; `user_id` phải là "Your user ID" của bạn trong kênh, không phải LINE ID |
 | Slack báo 403 / 404 | Webhook bị thu hồi hoặc app bị gỡ khỏi workspace: tạo webhook mới, cập nhật secret |

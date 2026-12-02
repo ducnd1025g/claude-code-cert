@@ -2017,6 +2017,51 @@ if ($('profsave')) $('profsave').addEventListener('click', async () => {
     setTimeout(() => location.reload(), 1200);
   } catch (e) { setMsg('Chưa lưu được: ' + e.message, 'bad'); $('profsave').disabled = false; }
 });
+// ---- Sao lưu dữ liệu cá nhân sang repo private (GET/POST /api/data → scripts/data_sync.py) ----
+async function dataLoad() {
+  if (!$('datainfo')) return;
+  if (!Saver.HTTP) { $('datainfo').textContent = 'Cần chế độ lưu (server cục bộ) — mở một phiên Claude Code trong dự án.'; return; }
+  try {
+    const r = await fetch('/api/data', {cache: 'no-store'}); const j = await r.json();
+    if (!j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+    $('datainit').hidden = j.connected; $('dataops').hidden = !j.connected;
+    if (!j.connected) {
+      $('datainfo').innerHTML = '<span class="bad">⚠ Chưa kết nối repo dữ liệu private — lịch, điểm, bài học chỉ nằm trên máy này, ' +
+        'mất máy là mất dữ liệu.</span>';
+      return;
+    }
+    const last = j.last ? new Date(j.last).toLocaleString() : 'chưa có';
+    if (!j.reachable) {
+      $('datainfo').innerHTML = `<span class="bad">⚠ Không liên kết được repo dữ liệu <code>${esc(j.remote || '(chưa có URL)')}</code>: ` +
+        `${esc(j.reach_error)}. Sẽ không commit / sao lưu gì cho tới khi sửa.</span> · lần sao lưu gần nhất: ${esc(last)}`;
+      $('datapush').disabled = $('datapull').disabled = true;
+      return;
+    }
+    $('datapush').disabled = $('datapull').disabled = false;
+    $('datainfo').innerHTML = `Repo: <code>${esc(j.remote)}</code> · lần sao lưu gần nhất: ${esc(last)} · ` +
+      (j.pending ? `<span class="warn"><b>${j.pending}</b> file chưa sao lưu</span>` : '<span class="ok">✓ đã sao lưu hết</span>');
+  } catch (e) { $('datainfo').innerHTML = `<span class="bad">Không đọc được trạng thái sao lưu: ${esc(e.message)}</span>`; }
+}
+async function dataDo(action, url, btn, ask) {
+  if (!Saver.HTTP) { setMsg('Cần chế độ lưu (server cục bộ) — mở một phiên Claude Code trong dự án.', 'warn'); return; }
+  if (ask && !confirm(ask)) return;
+  btn.disabled = true; setMsg('Đang chạy… (có thể mất vài chục giây)');
+  try {
+    const r = await fetch('/api/data', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action, url})});
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+    setMsg('✓ ' + (j.message || 'xong'), 'ok');
+    if (action === 'clone' || action === 'pull') { setTimeout(() => location.reload(), 1200); return; }
+  } catch (e) { setMsg('⚠ ' + e.message, 'bad'); }
+  btn.disabled = false; dataLoad();
+}
+if ($('dataclone')) $('dataclone').addEventListener('click', e => dataDo('clone', $('dataurl0').value.trim(), e.target,
+  'Tải dữ liệu học từ repo private về máy này? Các file trống do lần khởi tạo tạo ra sẽ được thay bằng dữ liệu của bạn.'));
+if ($('datainitgo')) $('datainitgo').addEventListener('click', e => dataDo('init', $('dataurl').value.trim(), e.target,
+  'Kết nối repo này và sao lưu toàn bộ dữ liệu học lên đó?\nChỉ dùng repo PRIVATE của riêng bạn.'));
+if ($('datapush')) $('datapush').addEventListener('click', e => dataDo('push', '', e.target));
+if ($('datapull')) $('datapull').addEventListener('click', e => dataDo('pull', '', e.target, 'Lấy dữ liệu mới nhất từ repo private về máy này?'));
+if ($('datare')) $('datare').addEventListener('click', dataLoad);
 // ---- Đồng bộ GitHub: commit phần dùng chung (git_sync.py), dữ liệu cá nhân bị .gitignore loại ----
 let GIT = null;
 function gitButton() {
@@ -2064,7 +2109,7 @@ if (HAS_GIT) $('gitgo').addEventListener('click', async () => {
   } catch (e) { setMsg('Chưa xong: ' + e.message, 'bad'); }
   gitLoad();
 });
-Saver.start(null, setMsg, 'khóa draft/paused: chọn ngày, lập lịch và khởi động ngay trên trang').then(ok => { if (ok && COURSES.length) poll(); if (HAS_GIT) gitLoad(); });
+Saver.start(null, setMsg, 'khóa draft/paused: chọn ngày, lập lịch và khởi động ngay trên trang').then(ok => { if (ok && COURSES.length) poll(); if (HAS_GIT) gitLoad(); dataLoad(); });
 """
 
 
@@ -2110,6 +2155,33 @@ def profile_form(learner, has_profile):
                 'chọn ngôn ngữ và quỹ thời gian. Cũng làm được trong Claude Code bằng <code>/hoso</code>.</p>'
                 f'{form}</section>')
     return f'<h2>👤 Hồ sơ người học</h2><details class="task"><summary>Xem / sửa hồ sơ, ngôn ngữ, quỹ thời gian</summary>{form}</details>'
+
+
+DATA_URL_HINT = 'https://github.com/&lt;tài-khoản&gt;/claude-code-cert-data.git'
+
+
+def data_sections(has_profile):
+    """(Bước 0 khôi phục — chỉ khi repo mới clone, khung ☁ sao lưu — khi đã có hồ sơ). Trạng thái thật nạp bằng GET /api/data."""
+    connected = (ROOT / '.data-git').exists()
+    step0 = '' if has_profile or connected else (
+        '<section class="task onboard"><h2>⬇ Bước 0 · Đã có dữ liệu học trên repo private?</h2>'
+        '<p>Đã học trên máy khác và sao lưu sang repo private (<code>scripts/data_sync.py</code>)? Nhập URL để tải hồ sơ, lịch, '
+        'điểm, bài học về máy này — xong là học tiếp, không cần Bước 1. <b>Học lần đầu thì bỏ qua bước này.</b></p>'
+        '<form class="cset prof" onsubmit="return false"><label>URL repo dữ liệu private'
+        f'<input id="dataurl0" placeholder="{DATA_URL_HINT}"></label>'
+        '<div class="row"><button type="button" id="dataclone">⬇ Khôi phục dữ liệu</button>'
+        '<span class="muted">Máy cần đăng nhập GitHub (<code>gh auth login</code> rồi <code>gh auth setup-git</code>).</span>'
+        '</div></form></section>')
+    cloud = '' if not has_profile else (
+        '<h2>☁ Sao lưu dữ liệu</h2><section class="task" id="datasec"><div id="datainfo" class="muted">Đang kiểm tra kết nối…</div>'
+        '<form class="cset prof" id="datainit" onsubmit="return false" hidden>'
+        '<p class="muted">Tạo một repo <b>Private</b> trên GitHub (New repository → Private, không thêm README), ví dụ '
+        '<code>claude-code-cert-data</code>, rồi dán URL vào đây. Repo chưa có hoặc không truy cập được thì không sao lưu gì.</p>'
+        f'<label>URL repo dữ liệu private<input id="dataurl" placeholder="{DATA_URL_HINT}"></label>'
+        '<div class="row"><button type="button" id="datainitgo">🔗 Kết nối &amp; sao lưu lần đầu</button></div></form>'
+        '<div class="row" id="dataops" hidden><button type="button" id="datapush">⬆ Sao lưu</button>'
+        '<button type="button" id="datapull">⬇ Lấy về</button> <button type="button" id="datare">↻</button></div></section>')
+    return step0, cloud
 
 
 def write_portal():
@@ -2213,17 +2285,18 @@ def write_portal():
                               'section.onboard{border:2px solid var(--accent)}')
     has_profile = PROFILE_MD.exists()
     prof = profile_form(learner, has_profile)
+    step0, cloud = data_sections(has_profile)
     body = (f'<h1>🎓 Các khóa ôn thi chứng chỉ Claude</h1>'
             f'<p class="muted">Cập nhật {today} · tạo bằng <code>python scripts/export_notes_html.py</code> · '
             f'danh sách khóa trong <code>courses.json</code></p>'
             f'<div id="msg" class="muted"></div><section id="out" class="task" hidden><h2 id="outt"></h2><div id="outb"></div></section>'
-            + ('' if has_profile else prof) +
+            + step0 + ('' if has_profile else prof) +
             f'{today_html}<h2>Khóa học</h2>'
             + ('' if has_profile else '<p class="muted"><b>Bước 2 · chọn khóa:</b> ở thẻ khóa muốn học, chọn ngày bắt đầu và ngày thi → '
                '💾 Lưu ngày → 🗓 Lập lịch → xem lịch đề xuất → ✅ Áp dụng lịch &amp; khởi động.</p>')
             + (f'<div class="cards wide">{"".join(cards_html)}</div>' if cards_html else
                '<p class="muted">Chưa có khóa học nào. Trong Claude Code gõ <code>/khoa them &lt;id&gt;</code> để thêm khóa đầu tiên.</p>')
-            + (prof if has_profile else '')
+            + (prof if has_profile else '') + cloud
             + ('' if not is_maintainer() else
               '<h2>🔁 Đồng bộ GitHub <span class="muted" style="font-size:.7em">· chỉ maintainer</span></h2>'
               '<section class="task"><p class="muted">Commit phần <b>dùng chung</b> của repo '
